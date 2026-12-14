@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "code": "triage", "name": { "en": "Triage" }, "targetWorkingDays": 1, "warningPercent": 50, "escalateToRole": "supervisor", "extension": { "allowed": false, "maxDays": 0 } },
+    { "code": "work", "name": { "en": "Department work" }, "targetWorkingDays": 10, "warningPercent": 80, "escalateToRole": "supervisor", "extension": { "allowed": true, "maxDays": 10 } },
+    { "code": "check", "name": { "en": "Quality check" }, "targetWorkingDays": 2, "warningPercent": 50, "escalateToRole": null, "extension": { "allowed": false, "maxDays": 0 } }
+  ],
+  "priorityMultipliers": { "hazard": 0.2, "important": 0.6 },
+  "progressUpdateIntervalDays": 7
+}

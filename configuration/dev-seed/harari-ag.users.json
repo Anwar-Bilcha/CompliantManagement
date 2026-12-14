@@ -1,0 +1,17 @@
+[
+  { "userName": "admin", "fullName": "Selamawit Desta", "email": "admin@harari-ag.example", "unit": "AG-OFFICE", "roles": ["tenant-admin"], "preferredLanguage": "en" },
+  { "userName": "registry", "fullName": "Hiwot Tadesse", "email": "registry@harari-ag.example", "phone": "+251911000001", "unit": "COMPLAINT-OFFICE", "roles": ["registry-officer"], "preferredLanguage": "am" },
+  { "userName": "office.head", "fullName": "Yusuf Ahmed", "email": "office.head@harari-ag.example", "unit": "COMPLAINT-OFFICE", "roles": ["complaint-office-head"], "preferredLanguage": "en" },
+  { "userName": "investigator", "fullName": "Lensa Gemechu", "email": "investigator@harari-ag.example", "unit": "COMPLAINT-INVESTIGATION", "roles": ["investigator"], "preferredLanguage": "om" },
+  { "userName": "investigator2", "fullName": "Meron Alemu", "email": "investigator2@harari-ag.example", "unit": "COMPLAINT-INVESTIGATION", "roles": ["investigator"], "preferredLanguage": "am" },
+  { "userName": "reviewer", "fullName": "Ibrahim Abdullahi", "email": "reviewer@harari-ag.example", "unit": "CRIMINAL-DIR", "roles": ["reviewer"], "preferredLanguage": "en" },
+  { "userName": "deputy", "fullName": "Tsion Haile", "email": "deputy@harari-ag.example", "unit": "AG-OFFICE", "roles": ["decision-maker"], "preferredLanguage": "am" },
+  { "userName": "ag", "fullName": "Dawit Girma", "email": "ag@harari-ag.example", "unit": "AG-OFFICE", "roles": ["attorney-general"], "preferredLanguage": "am" },
+  { "userName": "panel.chair", "fullName": "Fatuma Hassen", "email": "panel.chair@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-chair"], "preferredLanguage": "en" },
+  { "userName": "panel.member1", "fullName": "Chaltu Tolosa", "email": "panel.member1@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "om" },
+  { "userName": "panel.member2", "fullName": "Samuel Kebede", "email": "panel.member2@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "am" },
+  { "userName": "panel.member3", "fullName": "Hanna Wolde", "email": "panel.member3@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "en" },
+  { "userName": "panel.member4", "fullName": "Mohammed Ali", "email": "panel.member4@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "en" },
+  { "userName": "ethics", "fullName": "Abebe Bekele", "email": "ethics@harari-ag.example", "unit": "ETHICS-DIR", "roles": ["ethics-officer"], "preferredLanguage": "am" },
+  { "userName": "auditor", "fullName": "Rahel Mekonnen", "email": "auditor@harari-ag.example", "unit": "LEGAL-AUDIT", "roles": ["legal-auditor"], "preferredLanguage": "en" }
+]

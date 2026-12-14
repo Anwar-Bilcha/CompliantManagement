@@ -1,0 +1,17 @@
+{
+  "tenantId": "demo-municipality",
+  "name": { "en": "Riverside Municipal Services" },
+  "shortName": { "en": "Riverside" },
+  "status": "Active",
+  "defaultLanguage": "en",
+  "supportedLanguages": ["en", "so"],
+  "timezone": "Africa/Nairobi",
+  "calendar": "gregory",
+  "dateFormat": "medium",
+  "defaultLandingPage": "/tasks",
+  "deploymentMode": "DedicatedDatabase",
+  "connectionStringName": "DemoMunicipalityDb",
+  "hosts": ["demo-municipality.localhost"],
+  "referenceNumber": { "format": "{TENANT_PREFIX}-{YEAR}{MONTH}-{SEQUENCE:4}", "tenantPrefix": "RMS", "yearCalendar": "gregory", "sequenceScope": "year" },
+  "decisionNumber": { "format": "{TENANT_PREFIX}-RES-{YEAR}-{SEQUENCE:4}", "tenantPrefix": "RMS", "yearCalendar": "gregory", "sequenceScope": "year" }
+}

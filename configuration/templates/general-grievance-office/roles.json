@@ -1,0 +1,8 @@
+{
+  "roles": [
+    { "code": "council-admin", "name": { "en": "Council administrator" }, "scope": "tenant" },
+    { "code": "service-desk", "name": { "en": "Service desk agent" }, "scope": "unit" },
+    { "code": "field-officer", "name": { "en": "Field officer" }, "scope": "unit" },
+    { "code": "supervisor", "name": { "en": "Supervisor" }, "scope": "tenant" }
+  ]
+}

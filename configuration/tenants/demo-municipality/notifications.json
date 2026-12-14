@@ -1,0 +1,28 @@
+{
+  "fallbackLanguage": "en",
+  "delivery": { "maxRetries": 5, "retryDelaySeconds": 30, "smsMaxSegments": 2 },
+  "designatedEmail": null,
+  "additionalRecipients": [],
+  "events": [
+    { "code": "complaint-submitted", "enabled": true, "channels": ["email"], "recipients": ["complainant"] },
+    { "code": "complaint-assigned", "enabled": true, "channels": ["in-app"], "recipients": ["responsible-role"] },
+    { "code": "complaint-rejected", "enabled": true, "channels": ["email"], "recipients": ["complainant"] },
+    { "code": "complaint-closed", "enabled": true, "channels": ["email", "sms"], "recipients": ["complainant"] },
+    { "code": "deadline-exceeded", "enabled": true, "channels": ["in-app"], "recipients": ["responsible-role"] }
+  ],
+  "templates": [
+    { "code": "submitted-email-en", "name": "Request received (email)", "event": "complaint-submitted", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "We received your request {ReferenceNumber}",
+      "body": "Hello {ComplainantName},\n\nThank you for reporting this to us. Your request number is {ReferenceNumber} and your tracking code is {TrackingCode}.\n\n{InstitutionName}" },
+    { "code": "assigned-inapp-en", "name": "New request for your department", "event": "complaint-assigned", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "New request {ComplaintReference}", "body": "{ComplaintCategory} at {AssignedUnitName}. Due {ResponseDeadline}." },
+    { "code": "rejected-email-en", "name": "Request declined (email)", "event": "complaint-rejected", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Update on request {ReferenceNumber}", "body": "Hello {ComplainantName},\n\nWe are unable to take request {ReferenceNumber} forward.\n\n{InstitutionName}" },
+    { "code": "closed-email-en", "name": "Request resolved (email)", "event": "complaint-closed", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Request {ReferenceNumber} resolved", "body": "Hello {ComplainantName},\n\nYour request {ReferenceNumber} has been resolved: {ComplaintStatus}.\n\n{InstitutionName}" },
+    { "code": "closed-sms-en", "name": "Request resolved (SMS)", "event": "complaint-closed", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Riverside: request {ReferenceNumber} is resolved. Thank you." },
+    { "code": "overdue-inapp-en", "name": "Request overdue", "event": "deadline-exceeded", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Overdue: {ComplaintReference}", "body": "{CurrentStage} for {ComplaintReference} was due {ResponseDeadline}." }
+  ]
+}

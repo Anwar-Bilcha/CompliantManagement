@@ -1,0 +1,31 @@
+{
+  "tenantId": "harari-ag",
+  "name": {
+    "en": "Harari People's National Regional State Office of the Attorney General",
+    "am": "የሐረሪ ሕዝብ ብሔራዊ ክልላዊ መንግሥት ጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት",
+    "om": "Waajjira Abbaa Alangaa Olaanaa Mootummaa Naannoo Ummata Hararii"
+  },
+  "shortName": { "en": "Harari AG", "am": "ሐረሪ ጠ/ዐ/ሕግ", "om": "AAO Hararii" },
+  "status": "Active",
+  "defaultLanguage": "am",
+  "supportedLanguages": ["am", "en", "om", "har"],
+  "timezone": "Africa/Addis_Ababa",
+  "calendar": "ethiopic",
+  "dateFormat": "medium",
+  "defaultLandingPage": "/dashboard",
+  "deploymentMode": "SharedDatabase",
+  "connectionStringName": null,
+  "hosts": ["harari-ag.localhost"],
+  "referenceNumber": {
+    "format": "{TENANT_PREFIX}-{YEAR}-{CATEGORY}-{SEQUENCE:5}",
+    "tenantPrefix": "HRAG",
+    "yearCalendar": "gregory",
+    "sequenceScope": "year"
+  },
+  "decisionNumber": {
+    "format": "{TENANT_PREFIX}-DEC-{YEAR}-{SEQUENCE:5}",
+    "tenantPrefix": "HRAG",
+    "yearCalendar": "gregory",
+    "sequenceScope": "year"
+  }
+}

@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# Node / frontend
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
+
+# Secrets — never commit
+appsettings.*.local.json
+*.pfx
+.env
+.env.*
+!.env.example
+
+# SPA build copied into the API for single-host deployments
+src/backend/Gcmp.Api/wwwroot/

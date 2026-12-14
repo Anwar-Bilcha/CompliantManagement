@@ -1,0 +1,8 @@
+{
+  "sms": { "provider": "log", "senderId": "HRAG", "secretRef": null },
+  "email": { "provider": "log", "fromAddress": "no-reply@harari-ag.example", "fromName": "Harari AG Complaint Services", "secretRef": null },
+  "identity": { "provider": "local" },
+  "fileStorage": { "provider": "local" },
+  "translation": { "provider": "none" },
+  "external": []
+}

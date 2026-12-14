@@ -1,0 +1,15 @@
+{
+  "rules": [
+    { "code": "registration", "name": { "en": "Registration", "am": "ምዝገባ", "om": "Galmee" }, "targetWorkingDays": 2, "warningPercent": 75, "escalateToRole": "complaint-office-head", "extension": { "allowed": false, "maxDays": 0 } },
+    { "code": "assignment", "name": { "en": "Assignment", "am": "ምደባ", "om": "Ramaddii" }, "targetWorkingDays": 3, "warningPercent": 75, "escalateToRole": "decision-maker", "extension": { "allowed": false, "maxDays": 0 } },
+    { "code": "investigation", "name": { "en": "Investigation", "am": "ምርመራ", "om": "Qorannoo" }, "targetWorkingDays": 30, "warningPercent": 80, "escalateToRole": "complaint-office-head", "extension": { "allowed": true, "maxDays": 15 } },
+    { "code": "information-response", "name": { "en": "Complainant response", "am": "የቅሬታ አቅራቢ ምላሽ", "om": "Deebii komataa" }, "targetWorkingDays": 15, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": true, "maxDays": 10 } },
+    { "code": "review", "name": { "en": "Legal review", "am": "የሕግ ግምገማ", "om": "Gamaaggama seeraa" }, "targetWorkingDays": 10, "warningPercent": 75, "escalateToRole": "decision-maker", "extension": { "allowed": true, "maxDays": 5 } },
+    { "code": "panel-formation", "name": { "en": "Panel formation", "am": "የፓነል ምሥረታ", "om": "Hundeeffama paanaalii" }, "targetWorkingDays": 5, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": false, "maxDays": 0 } },
+    { "code": "panel", "name": { "en": "Panel deliberation", "am": "የፓነል ውይይት", "om": "Marii paanaalii" }, "targetWorkingDays": 15, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": true, "maxDays": 10 } },
+    { "code": "decision", "name": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" }, "targetWorkingDays": 10, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": true, "maxDays": 5 } },
+    { "code": "appeal", "name": { "en": "Appeal decision", "am": "የይግባኝ ውሳኔ", "om": "Murtii oliyyannoo" }, "targetWorkingDays": 30, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": true, "maxDays": 15 } }
+  ],
+  "priorityMultipliers": { "urgent": 0.5, "high": 0.75 },
+  "progressUpdateIntervalDays": 15
+}

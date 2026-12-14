@@ -1,0 +1,24 @@
+{
+  "defaultCalendar": "ethiopic",
+  "supportedCalendars": ["ethiopic", "gregory"],
+  "workingDays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  "workingHours": { "start": "08:30", "end": "17:30" },
+  "holidayNote": "Movable religious holidays depend on the lunar calendar and official announcements. Dates must be confirmed by the tenant administrator every year.",
+  "holidays": [
+    { "date": "2026-01-07", "name": { "en": "Ethiopian Christmas (Genna)", "am": "ገና", "om": "Qillee" } },
+    { "date": "2026-01-19", "name": { "en": "Epiphany (Timket)", "am": "ጥምቀት", "om": "Cuuphaa" } },
+    { "date": "2026-03-02", "name": { "en": "Victory of Adwa", "am": "የዓድዋ ድል በዓል", "om": "Injifannoo Adwaa" } },
+    { "date": "2026-03-20", "name": { "en": "Eid al-Fitr", "am": "ኢድ አል ፈጥር", "om": "Iid Al Fixir" } },
+    { "date": "2026-04-10", "name": { "en": "Good Friday", "am": "ስቅለት", "om": "Siqlata" } },
+    { "date": "2026-05-01", "name": { "en": "International Labour Day", "am": "የዓለም የሠራተኞች ቀን", "om": "Guyyaa Hojjettootaa Addunyaa" } },
+    { "date": "2026-05-05", "name": { "en": "Patriots' Victory Day", "am": "የአርበኞች ቀን", "om": "Guyyaa Injifannoo Gootota" } },
+    { "date": "2026-05-27", "name": { "en": "Eid al-Adha", "am": "ኢድ አል አድሐ (አረፋ)", "om": "Iid Al Adhaa (Arafaa)" } },
+    { "date": "2026-05-28", "name": { "en": "Downfall of the Derg", "am": "ግንቦት 20", "om": "Kufaatii Dergii" } },
+    { "date": "2026-08-26", "name": { "en": "Mawlid", "am": "መውሊድ", "om": "Mawliid" } },
+    { "date": "2026-09-11", "name": { "en": "Ethiopian New Year (Enkutatash)", "am": "እንቁጣጣሽ", "om": "Bara Haaraa" } },
+    { "date": "2026-09-27", "name": { "en": "Finding of the True Cross (Meskel)", "am": "መስቀል", "om": "Masqala" } },
+    { "date": "2027-01-07", "name": { "en": "Ethiopian Christmas (Genna)", "am": "ገና", "om": "Qillee" } },
+    { "date": "2027-01-19", "name": { "en": "Epiphany (Timket)", "am": "ጥምቀት", "om": "Cuuphaa" } }
+  ],
+  "holidayExceptions": []
+}

@@ -1,0 +1,23 @@
+{
+  "logo": "assets/logo.svg",
+  "favicon": "assets/logo.svg",
+  "colors": { "primary": "#0B5A8C", "secondary": "#1F6F50", "accent": "#A8741A" },
+  "fontFamily": null,
+  "header": {
+    "title": { "en": "Grievance and Complaint Services", "am": "የቅሬታና አቤቱታ አገልግሎት", "om": "Tajaajila Komii fi Iyyannoo" },
+    "subtitle": { "en": "Office of the Attorney General", "am": "ጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት", "om": "Waajjira Abbaa Alangaa Olaanaa" }
+  },
+  "footer": {
+    "text": { "en": "Harari People's National Regional State", "am": "የሐረሪ ሕዝብ ብሔራዊ ክልላዊ መንግሥት", "om": "Mootummaa Naannoo Ummata Hararii" }
+  },
+  "login": {
+    "title": { "en": "Staff sign in", "am": "የሠራተኞች መግቢያ", "om": "Seensa hojjettootaa" },
+    "message": { "en": "Use the account issued by your system administrator.", "am": "በሥርዓት አስተዳዳሪዎ የተሰጠዎትን መለያ ይጠቀሙ።", "om": "Herrega bulchaa sirnaa keessaniin isiniif kenname fayyadamaa." }
+  },
+  "contact": {
+    "address": { "en": "Harar, Ethiopia", "am": "ሐረር፣ ኢትዮጵያ", "om": "Harar, Itoophiyaa" },
+    "phone": "+251 25 000 0000",
+    "email": "complaints@harari-ag.example",
+    "website": "https://harari-ag.example"
+  }
+}

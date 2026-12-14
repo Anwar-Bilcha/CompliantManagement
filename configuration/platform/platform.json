@@ -1,0 +1,38 @@
+{
+  "productName": "Grievance and Complaint Management Platform",
+  "configurationSchemaVersion": "1.0",
+  "defaultLanguage": "en",
+  "defaultTimezone": "UTC",
+  "calendars": ["gregory", "ethiopic"],
+  "languages": [
+    { "code": "en", "name": "English", "nativeName": "English", "direction": "ltr", "script": "Latn", "locale": "en-GB", "uiResources": true },
+    { "code": "am", "name": "Amharic", "nativeName": "አማርኛ", "direction": "ltr", "script": "Ethi", "locale": "am-ET", "uiResources": true },
+    { "code": "om", "name": "Afaan Oromoo", "nativeName": "Afaan Oromoo", "direction": "ltr", "script": "Latn", "locale": "om-ET", "uiResources": true },
+    { "code": "har", "name": "Harari", "nativeName": "ሐረሪ", "direction": "ltr", "script": "Ethi", "locale": "am-ET", "uiResources": false },
+    { "code": "ti", "name": "Tigrinya", "nativeName": "ትግርኛ", "direction": "ltr", "script": "Ethi", "locale": "ti-ET", "uiResources": false },
+    { "code": "so", "name": "Somali", "nativeName": "Soomaali", "direction": "ltr", "script": "Latn", "locale": "so-ET", "uiResources": false },
+    { "code": "ar", "name": "Arabic", "nativeName": "العربية", "direction": "rtl", "script": "Arab", "locale": "ar", "uiResources": false }
+  ],
+  "sections": [
+    { "code": "tenant", "required": true },
+    { "code": "branding", "required": true },
+    { "code": "localization", "required": true },
+    { "code": "organization", "required": true },
+    { "code": "modules", "required": true },
+    { "code": "reference-data", "required": true },
+    { "code": "complaint-categories", "required": true },
+    { "code": "workflows", "required": true },
+    { "code": "legal-framework", "required": false },
+    { "code": "appeal-rules", "required": false },
+    { "code": "roles", "required": true },
+    { "code": "permissions", "required": true },
+    { "code": "sla-rules", "required": true },
+    { "code": "notifications", "required": true },
+    { "code": "document-templates", "required": false },
+    { "code": "calendars", "required": true },
+    { "code": "integrations", "required": false },
+    { "code": "data-retention", "required": false },
+    { "code": "reporting", "required": true },
+    { "code": "ui-configuration", "required": true }
+  ]
+}

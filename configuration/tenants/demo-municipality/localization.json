@@ -1,0 +1,12 @@
+{
+  "defaultLanguage": "en",
+  "fallback": { "so": ["en"], "en": [] },
+  "terminology": {
+    "terms.complaint": { "en": "Service request" },
+    "terms.complaints": { "en": "Service requests" },
+    "terms.case": { "en": "Request" },
+    "terms.complainant": { "en": "Resident" },
+    "terms.organizationUnit": { "en": "Department" }
+  },
+  "formats": { "en": { "locale": "en-GB" }, "so": { "locale": "so-KE" } }
+}

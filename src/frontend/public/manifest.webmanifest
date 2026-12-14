@@ -1,0 +1,10 @@
+{
+  "name": "Grievance and Complaint Management Platform",
+  "short_name": "GCMP",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0b5a8c",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,58 @@
+{
+  "templates": [
+    {
+      "code": "registration-receipt",
+      "type": "receipt",
+      "name": { "en": "Complaint registration receipt", "am": "የቅሬታ ምዝገባ ደረሰኝ", "om": "Ragaa galmee komii" },
+      "title": { "en": "Complaint registration receipt", "am": "የቅሬታ ምዝገባ ደረሰኝ", "om": "Ragaa galmee komii" },
+      "showLogo": true,
+      "sections": [
+        {
+          "heading": { "en": "Details", "am": "ዝርዝር", "om": "Bal'ina" },
+          "body": {
+            "en": "Reference number: {ReferenceNumber}\nSubmission date: {SubmissionDate}\nCategory: {ComplaintCategory}\nCurrent status: {ComplaintStatus}",
+            "am": "የመለያ ቁጥር፦ {ReferenceNumber}\nየቀረበበት ቀን፦ {SubmissionDate}\nዘርፍ፦ {ComplaintCategory}\nአሁን ያለበት ሁኔታ፦ {ComplaintStatus}",
+            "om": "Lakkoofsa eenyummaa: {ReferenceNumber}\nGuyyaa dhiyaate: {SubmissionDate}\nGosa: {ComplaintCategory}\nHaala amma: {ComplaintStatus}"
+          }
+        },
+        {
+          "heading": { "en": "Next steps", "am": "ቀጣይ ደረጃዎች", "om": "Tarkaanfiiwwan itti aanan" },
+          "body": {
+            "en": "Keep this receipt. You can follow your complaint online with the reference number and tracking code.",
+            "am": "ይህን ደረሰኝ ይያዙ። በመለያ ቁጥሩና በመከታተያ ኮዱ ቅሬታዎን በኦንላይን መከታተል ይችላሉ።",
+            "om": "Ragaa kana qabadhaa. Lakkoofsa eenyummaa fi koodii hordoffiitiin komii keessan marsariitiin hordofuu dandeessu."
+          }
+        }
+      ],
+      "signature": { "label": { "en": "Registry officer", "am": "መዝጋቢ", "om": "Ogeessa galmee" }, "required": false },
+      "footer": { "en": "{InstitutionName} · {InstitutionContactInformation}", "am": "{InstitutionName} · {InstitutionContactInformation}", "om": "{InstitutionName} · {InstitutionContactInformation}" },
+      "pageNumbers": true,
+      "qrVerification": false
+    },
+    {
+      "code": "decision-letter",
+      "type": "decision",
+      "name": { "en": "Decision letter", "am": "የውሳኔ ደብዳቤ", "om": "Xalayaa murtii" },
+      "title": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" },
+      "showLogo": true,
+      "sections": [
+        {
+          "heading": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" },
+          "body": {
+            "en": "Decision number: {DecisionNumber}\nDecision date: {DecisionDate}\nCase reference: {ReferenceNumber}\nDecision: {DecisionType}",
+            "am": "የውሳኔ ቁጥር፦ {DecisionNumber}\nየውሳኔ ቀን፦ {DecisionDate}\nየጉዳይ መለያ፦ {ReferenceNumber}\nውሳኔ፦ {DecisionType}",
+            "om": "Lakkoofsa murtii: {DecisionNumber}\nGuyyaa murtii: {DecisionDate}\nEenyummaa dhimmaa: {ReferenceNumber}\nMurtii: {DecisionType}"
+          }
+        },
+        {
+          "heading": { "en": "Summary", "am": "ማጠቃለያ", "om": "Cuunfaa" },
+          "body": { "en": "{DecisionSummary}", "am": "{DecisionSummary}", "om": "{DecisionSummary}" }
+        }
+      ],
+      "signature": { "label": { "en": "Approving authority", "am": "አጽዳቂ አካል", "om": "Qaama mirkaneessu" }, "required": true },
+      "footer": { "en": "{InstitutionName} · {InstitutionContactInformation}", "am": "{InstitutionName} · {InstitutionContactInformation}", "om": "{InstitutionName} · {InstitutionContactInformation}" },
+      "pageNumbers": true,
+      "qrVerification": false
+    }
+  ]
+}

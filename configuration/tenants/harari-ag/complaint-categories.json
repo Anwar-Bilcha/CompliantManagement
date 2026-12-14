@@ -1,0 +1,221 @@
+{
+  "description": { "minLength": 30, "maxLength": 5000 },
+  "subject": { "minLength": 5, "maxLength": 200 },
+  "complaintTypes": [
+    {
+      "code": "administrative",
+      "label": { "en": "Administrative complaint", "am": "አስተዳደራዊ ቅሬታ", "om": "Komii bulchiinsaa" },
+      "description": { "en": "Complaints about services, delays or conduct of staff of the institution.", "am": "በተቋሙ አገልግሎት፣ መዘግየት ወይም በሠራተኞች ሥነ ምግባር ላይ የሚቀርቡ ቅሬታዎች።", "om": "Komii tajaajila, turuu ykn naamusa hojjettoota dhaabbatichaa irratti dhiyaatu." },
+      "workflow": "administrative-complaint"
+    },
+    {
+      "code": "legal-appeal",
+      "label": { "en": "Appeal on a criminal justice decision", "am": "በወንጀል ፍትሕ ውሳኔ ላይ የሚቀርብ ይግባኝ", "om": "Oliyyannoo murtii haqa yakkaa irratti" },
+      "description": { "en": "Appeals against prosecution decisions, such as a decision not to prosecute or undue delay.", "am": "ክስ ላለመመሥረት በተሰጠ ውሳኔ ወይም ተገቢ ያልሆነ መጓተትን የመሳሰሉ የዐቃቤ ሕግ ውሳኔዎችን በመቃወም የሚቀርቡ ይግባኞች።", "om": "Oliyyannoo murtii abbaa alangaa kan akka himannaa dhiisuu ykn turtii malee irratti dhiyaatu." },
+      "workflow": "legal-appeal"
+    },
+    {
+      "code": "ethics",
+      "label": { "en": "Ethics and discipline", "am": "ሥነ ምግባርና ዲሲፕሊን", "om": "Naamusaa fi danaa" },
+      "description": { "en": "Reports of ethical violations by prosecutors or staff.", "am": "በዐቃቤያነ ሕግ ወይም በሠራተኞች የሚፈጸሙ የሥነ ምግባር ጥሰቶች ጥቆማ።", "om": "Gabaasa cabsaa naamusaa abbootii alangaa ykn hojjettootaa." },
+      "workflow": "ethics-discipline"
+    }
+  ],
+  "commonFields": [
+    {
+      "key": "region",
+      "type": "select",
+      "label": { "en": "Region where the matter occurred", "am": "ጉዳዩ የተፈጸመበት ክልል", "om": "Naannoo dhimmichi itti raawwatame" },
+      "required": true,
+      "options": { "list": "region" },
+      "audience": "all"
+    },
+    {
+      "key": "woreda",
+      "type": "select",
+      "label": { "en": "Woreda", "am": "ወረዳ", "om": "Aanaa" },
+      "required": true,
+      "options": { "list": "woreda", "dependsOn": "region" },
+      "visibleWhen": { "field": "fields.region", "op": "eq", "value": "HR" },
+      "audience": "all"
+    },
+    {
+      "key": "incidentDate",
+      "type": "date",
+      "label": { "en": "Date of the incident", "am": "ጉዳዩ የተፈጸመበት ቀን", "om": "Guyyaa dhimmichi raawwatame" },
+      "help": { "en": "An approximate date is acceptable.", "am": "ግምታዊ ቀን መጠቀም ይቻላል።", "om": "Guyyaa tilmaamaa fayyadamuun ni danda'ama." },
+      "required": false,
+      "validation": { "notAfter": "today" },
+      "audience": "all"
+    }
+  ],
+  "categories": [
+    {
+      "code": "ADM-SERVICE",
+      "complaintType": "administrative",
+      "label": { "en": "Service delay or denial", "am": "የአገልግሎት መዘግየት ወይም መከልከል", "om": "Tajaajila turuu ykn dhorkamuu" },
+      "description": { "en": "A service of the institution was delayed or refused.", "am": "የተቋሙ አገልግሎት ዘግይቷል ወይም ተከልክሏል።", "om": "Tajaajilli dhaabbatichaa turee ykn dhorkame." },
+      "referenceCode": "AD",
+      "defaultPriority": "normal",
+      "routingUnit": "COMPLAINT-OFFICE",
+      "active": true,
+      "subcategories": [
+        { "code": "DELAY", "label": { "en": "Unreasonable delay", "am": "ምክንያታዊ ያልሆነ መዘግየት", "om": "Turtii sababa hin qabne" } },
+        { "code": "DENIAL", "label": { "en": "Service refused", "am": "አገልግሎት መከልከል", "om": "Tajaajila dhorkamuu" } },
+        { "code": "OTHER", "label": { "en": "Other", "am": "ሌላ", "om": "Kan biraa" }, "requiresExplanation": true }
+      ],
+      "fields": [
+        {
+          "key": "serviceRequested",
+          "type": "text",
+          "label": { "en": "Service requested", "am": "የተጠየቀው አገልግሎት", "om": "Tajaajila gaafatame" },
+          "required": true,
+          "minLength": 3,
+          "maxLength": 200,
+          "audience": "all"
+        },
+        {
+          "key": "otherExplanation",
+          "type": "textarea",
+          "label": { "en": "Please explain", "am": "እባክዎ ያብራሩ", "om": "Maaloo ibsaa" },
+          "required": true,
+          "minLength": 10,
+          "maxLength": 1000,
+          "visibleWhen": { "field": "subcategory", "op": "eq", "value": "OTHER" },
+          "audience": "all"
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
+      "code": "ADM-CONDUCT",
+      "complaintType": "administrative",
+      "label": { "en": "Staff conduct", "am": "የሠራተኛ ሥነ ምግባር", "om": "Naamusa hojjetaa" },
+      "description": { "en": "Improper behaviour of a staff member while delivering a service.", "am": "አገልግሎት በሚሰጥበት ወቅት የሠራተኛ ተገቢ ያልሆነ ባሕሪ።", "om": "Amala sirrii hin taane hojjetaa tajaajila kennu." },
+      "referenceCode": "AD",
+      "defaultPriority": "normal",
+      "routingUnit": "COMPLAINT-OFFICE",
+      "active": true,
+      "subcategories": [
+        { "code": "DISRESPECT", "label": { "en": "Disrespectful treatment", "am": "ክብር የጎደለው አያያዝ", "om": "Kabaja dhabuu" } },
+        { "code": "ABUSE-OF-POWER", "label": { "en": "Abuse of authority", "am": "ሥልጣንን አላግባብ መጠቀም", "om": "Aangoo seeraan ala fayyadamuu" } }
+      ],
+      "fields": [],
+      "requiredAttachments": []
+    },
+    {
+      "code": "LGL-NON-PROSECUTION",
+      "complaintType": "legal-appeal",
+      "label": { "en": "Decision not to prosecute", "am": "ክስ ላለመመሥረት የተሰጠ ውሳኔ", "om": "Murtii himannaa dhiisuu" },
+      "description": { "en": "Appeal against a prosecutor's decision to close a file without charges.", "am": "ዐቃቤ ሕግ ያለ ክስ መዝገብ ለመዝጋት የሰጠውን ውሳኔ በመቃወም የሚቀርብ ይግባኝ።", "om": "Murtii abbaan alangaa himannaa malee galmee cufuuf kenne mormuun oliyyannoo dhiyaatu." },
+      "referenceCode": "CR",
+      "defaultPriority": "high",
+      "routingUnit": "COMPLAINT-OFFICE",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "caseFileNumber",
+          "type": "text",
+          "label": { "en": "Prosecution file number", "am": "የዐቃቤ ሕግ መዝገብ ቁጥር", "om": "Lakkoofsa galmee abbaa alangaa" },
+          "required": true,
+          "maxLength": 50,
+          "pattern": "^[A-Za-z0-9/\\-]+$",
+          "patternMessage": { "en": "Use letters, digits, '/' and '-' only.", "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።", "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa." },
+          "audience": "all"
+        },
+        {
+          "key": "decisionDate",
+          "type": "date",
+          "label": { "en": "Date of the contested decision", "am": "የተቃወሙት ውሳኔ የተሰጠበት ቀን", "om": "Guyyaa murtiin mormame kenname" },
+          "required": true,
+          "validation": { "notAfter": "today" },
+          "audience": "all"
+        },
+        {
+          "key": "isDetained",
+          "type": "checkbox",
+          "label": { "en": "A person concerned is currently in detention", "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው", "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira" },
+          "required": false,
+          "audience": "all"
+        }
+      ],
+      "requiredAttachments": ["decision-copy"]
+    },
+    {
+      "code": "LGL-DELAY",
+      "complaintType": "legal-appeal",
+      "label": { "en": "Undue delay in a criminal file", "am": "በወንጀል መዝገብ ላይ ያለአግባብ መጓተት", "om": "Galmee yakkaa irratti turtii malee" },
+      "description": { "en": "A criminal file has not progressed within a reasonable time.", "am": "የወንጀል መዝገብ በተገቢው ጊዜ ውስጥ አልተንቀሳቀሰም።", "om": "Galmeen yakkaa yeroo gahaa keessatti hin socho'in." },
+      "referenceCode": "CR",
+      "defaultPriority": "normal",
+      "routingUnit": "COMPLAINT-OFFICE",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "caseFileNumber",
+          "type": "text",
+          "label": { "en": "Prosecution file number", "am": "የዐቃቤ ሕግ መዝገብ ቁጥር", "om": "Lakkoofsa galmee abbaa alangaa" },
+          "required": true,
+          "maxLength": 50,
+          "pattern": "^[A-Za-z0-9/\\-]+$",
+          "patternMessage": { "en": "Use letters, digits, '/' and '-' only.", "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።", "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa." },
+          "audience": "all"
+        },
+        {
+          "key": "isDetained",
+          "type": "checkbox",
+          "label": { "en": "A person concerned is currently in detention", "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው", "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira" },
+          "required": false,
+          "audience": "all"
+        },
+        {
+          "key": "detentionStartDate",
+          "type": "date",
+          "label": { "en": "Detention start date", "am": "እስሩ የተጀመረበት ቀን", "om": "Guyyaa hidhaan jalqabe" },
+          "required": true,
+          "visibleWhen": { "field": "fields.isDetained", "op": "eq", "value": true },
+          "validation": { "notAfter": "today" },
+          "audience": "all"
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
+      "code": "ETH-PROSECUTOR",
+      "complaintType": "ethics",
+      "label": { "en": "Prosecutor ethics violation", "am": "የዐቃቤ ሕግ ሥነ ምግባር ጥሰት", "om": "Cabsaa naamusa abbaa alangaa" },
+      "description": { "en": "Conduct of a prosecutor that breaches the professional code of ethics.", "am": "የሙያ ሥነ ምግባር ደንብን የሚጥስ የዐቃቤ ሕግ ድርጊት።", "om": "Gocha abbaa alangaa seera naamusa ogummaa cabsu." },
+      "referenceCode": "ET",
+      "defaultPriority": "normal",
+      "routingUnit": "ETHICS-DIR",
+      "active": true,
+      "subcategories": [
+        { "code": "CORRUPTION", "label": { "en": "Suspected corruption", "am": "የሙስና ጥርጣሬ", "om": "Shakkii malaammaltummaa" } },
+        { "code": "CONFLICT-OF-INTEREST", "label": { "en": "Conflict of interest", "am": "የጥቅም ግጭት", "om": "Walitti bu'iinsa fedhii" } },
+        { "code": "MISCONDUCT", "label": { "en": "Professional misconduct", "am": "የሙያ ሥነ ምግባር ጉድለት", "om": "Naamusa ogummaa dhabuu" } }
+      ],
+      "fields": [
+        {
+          "key": "officeConcerned",
+          "type": "select",
+          "label": { "en": "Directorate concerned", "am": "የሚመለከተው ዳይሬክቶሬት", "om": "Daarektoreetii ilaallatu" },
+          "required": false,
+          "options": { "list": "organization-units" },
+          "audience": "all"
+        }
+      ],
+      "requiredAttachments": []
+    }
+  ],
+  "priorityRules": [
+    {
+      "code": "detainee-priority",
+      "when": { "field": "fields.isDetained", "op": "eq", "value": true },
+      "priority": "urgent",
+      "reason": { "en": "A person concerned is in detention.", "am": "ጉዳዩ የሚመለከተው ሰው በእስር ላይ ነው።", "om": "Namni dhimmichi ilaallatu hidhaa keessa jira." }
+    }
+  ],
+  "duplicateDetection": { "enabled": true, "windowDays": 30, "matchOn": ["category", "complainantPhone", "fields.caseFileNumber"] }
+}

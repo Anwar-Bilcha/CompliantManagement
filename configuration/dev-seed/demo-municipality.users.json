@@ -1,0 +1,7 @@
+[
+  { "userName": "admin", "fullName": "Alex Morgan", "email": "admin@riverside.example", "unit": "CITY-HALL", "roles": ["council-admin"] },
+  { "userName": "desk", "fullName": "Jordan Lee", "email": "desk@riverside.example", "unit": "SERVICE-DESK", "roles": ["service-desk"] },
+  { "userName": "roads", "fullName": "Sam Patel", "email": "roads@riverside.example", "unit": "ROADS", "roles": ["field-officer"] },
+  { "userName": "sanitation", "fullName": "Chris Okafor", "email": "sanitation@riverside.example", "unit": "SANITATION", "roles": ["field-officer"] },
+  { "userName": "supervisor", "fullName": "Taylor Brooks", "email": "supervisor@riverside.example", "unit": "CITY-HALL", "roles": ["supervisor"] }
+]

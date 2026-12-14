@@ -1,0 +1,21 @@
+{
+  "navigation": [
+    { "key": "dashboard", "order": 1 },
+    { "key": "tasks", "order": 2 },
+    { "key": "complaints", "order": 3 },
+    { "key": "reports", "order": 4 },
+    { "key": "admin-users", "order": 10 },
+    { "key": "admin-configuration", "order": 11 },
+    { "key": "admin-notification-templates", "order": 12 },
+    { "key": "admin-audit", "order": 13 }
+  ],
+  "labels": {},
+  "listing": { "pageSizeOptions": [10, 25, 50, 100], "defaultPageSize": 25, "maxPageSize": 100, "maxExportRows": 50000 },
+  "publicPortal": {
+    "introText": {
+      "en": "Submit a complaint or appeal to the Office of the Attorney General, or follow one you have already submitted.",
+      "am": "ለጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት ቅሬታ ወይም ይግባኝ ያቅርቡ፣ ወይም ያቀረቡትን ይከታተሉ።",
+      "om": "Waajjira Abbaa Alangaa Olaanaatiif komii ykn oliyyannoo dhiyeessaa, ykn kan dhiyeessitan hordofaa."
+    }
+  }
+}

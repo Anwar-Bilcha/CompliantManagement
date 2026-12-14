@@ -1,0 +1,10 @@
+{
+  "logo": "assets/logo.svg",
+  "favicon": "assets/logo.svg",
+  "colors": { "primary": "#2F5D3A", "secondary": "#355C7D", "accent": "#B5651D" },
+  "fontFamily": null,
+  "header": { "title": { "en": "Report a problem · Track a request" }, "subtitle": { "en": "Riverside Municipal Services" } },
+  "footer": { "text": { "en": "Riverside Municipal Services (fictional demonstration tenant)" } },
+  "login": { "title": { "en": "Council staff sign in" }, "message": { "en": "Use your council account." } },
+  "contact": { "address": { "en": "1 River Road, Riverside" }, "phone": "+000 000 0000", "email": "help@riverside.example", "website": "https://riverside.example" }
+}

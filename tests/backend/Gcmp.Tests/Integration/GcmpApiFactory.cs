@@ -1,0 +1,62 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Gcmp.Tests.Integration;
+
+/// <summary>Boots the real API (Development settings) against temporary SQLite databases.</summary>
+public sealed class GcmpApiFactory : WebApplicationFactory<Program>
+{
+    public const string Password = "Gcmp!Dev2026";
+    private readonly string _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", Guid.NewGuid().ToString("N"));
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        Directory.CreateDirectory(_data);
+        builder.UseEnvironment("Development");
+        builder.UseContentRoot(Path.Combine(TestPaths.RepositoryRoot, "src", "backend", "Gcmp.Api"));
+        builder.UseSetting("ConnectionStrings:Platform", $"Data Source={Path.Combine(_data, "platform.db")}");
+        builder.UseSetting("ConnectionStrings:TenantShared", $"Data Source={Path.Combine(_data, "shared.db")}");
+        builder.UseSetting("ConnectionStrings:DemoMunicipalityDb", $"Data Source={Path.Combine(_data, "demo.db")}");
+        builder.UseSetting("Storage:Root", Path.Combine(_data, "storage"));
+        builder.UseSetting("BackgroundWorkers", "false");
+        builder.UseSetting("Seed:SampleData", "false");
+        builder.UseSetting("RateLimitOverrides:LoginAttemptsPerMinute", "1000");
+        builder.UseSetting("RateLimitOverrides:PublicSubmissionsPerHour", "1000");
+        builder.UseSetting("RateLimitOverrides:TrackingRequestsPerMinute", "1000");
+    }
+
+    public HttpClient Client(string tenant, string? token = null, string language = "en")
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", tenant);
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+        if (token is not null) client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    public async Task<HttpClient> LoginAsync(string tenant, string userName, string language = "en")
+    {
+        var response = await Client(tenant).PostAsJsonAsync("/api/v1/auth/login", new { userName, password = Password });
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return Client(tenant, json.GetProperty("accessToken").GetString(), language);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        try { Directory.Delete(_data, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}
+
+public static class HttpJson
+{
+    public static async Task<JsonElement> JsonAsync(this HttpResponseMessage response) =>
+        await response.Content.ReadFromJsonAsync<JsonElement>();
+
+    public static Task<HttpResponseMessage> ActAsync(this HttpClient client, string id, string action, string stage, object values, object? checklist = null) =>
+        client.PostAsJsonAsync($"/api/v1/complaints/{id}/actions/{action}", new { expectedStage = stage, values, checklist });
+}

@@ -1,0 +1,53 @@
+{
+  "statuses": [
+    { "code": "new", "label": { "en": "New" }, "tone": "info", "icon": "inbox" },
+    { "code": "in-progress", "label": { "en": "In progress" }, "tone": "accent", "icon": "loader" },
+    { "code": "quality-check", "label": { "en": "Quality check" }, "tone": "warning", "icon": "search" },
+    { "code": "resolved", "label": { "en": "Resolved" }, "tone": "success", "icon": "check-circle" },
+    { "code": "rejected", "label": { "en": "Not accepted" }, "tone": "danger", "icon": "x-circle" }
+  ],
+  "workflows": [
+    {
+      "code": "service-request",
+      "name": { "en": "Service request" },
+      "initialStage": "new",
+      "stages": [
+        { "code": "new", "name": { "en": "Triage" }, "status": "new", "responsibleRole": "service-desk", "responsibleUnit": "routing", "sla": "triage", "taskLabel": { "en": "Triage and route to a department" } },
+        { "code": "work", "name": { "en": "Department work" }, "status": "in-progress", "responsibleRole": "field-officer", "responsibleUnit": "assigned", "sla": "work", "taskLabel": { "en": "Carry out the work" } },
+        { "code": "check", "name": { "en": "Quality check" }, "status": "quality-check", "responsibleRole": "supervisor", "responsibleUnit": "any", "sla": "check", "taskLabel": { "en": "Confirm the work is complete" } },
+        { "code": "resolved", "name": { "en": "Resolved" }, "status": "resolved", "final": true },
+        { "code": "rejected", "name": { "en": "Not accepted" }, "status": "rejected", "final": true }
+      ],
+      "transitions": [
+        { "code": "route", "from": ["new"], "to": "work", "label": { "en": "Route to department" }, "outcome": { "en": "The department's field officers receive the request in their queue." },
+          "roles": ["service-desk"], "permission": "complaints.assign", "tone": "primary", "assignment": { "mode": "unit", "field": "department" },
+          "fields": [
+            { "key": "department", "type": "select", "label": { "en": "Department" }, "required": true, "options": { "list": "organization-units" } },
+            { "key": "priority", "type": "select", "label": { "en": "Priority" }, "required": true, "options": { "list": "priority" }, "bind": "priority" }
+          ], "notify": "complaint-assigned" },
+        { "code": "decline", "from": ["new"], "to": "rejected", "label": { "en": "Decline request" }, "outcome": { "en": "The request is closed and the resident is informed." },
+          "roles": ["service-desk"], "permission": "cases.close", "tone": "danger", "confirm": { "message": { "en": "Decline and close this request?" } },
+          "fields": [
+            { "key": "closureReason", "type": "select", "label": { "en": "Reason" }, "required": true, "options": { "list": "closure-reason" }, "bind": "closureReason" },
+            { "key": "comment", "type": "textarea", "label": { "en": "Message to the resident" }, "required": true, "minLength": 5, "maxLength": 1000 }
+          ], "notify": "complaint-rejected" },
+        { "code": "complete-work", "from": ["work"], "to": "check", "label": { "en": "Mark work complete" }, "outcome": { "en": "A supervisor confirms the result." },
+          "roles": ["field-officer"], "tone": "primary",
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Work carried out" }, "required": true, "minLength": 5, "maxLength": 2000 } ] },
+        { "code": "close", "from": ["check"], "to": "resolved", "label": { "en": "Confirm and close" }, "outcome": { "en": "The request is resolved and the resident is informed." },
+          "roles": ["supervisor"], "permission": "decisions.approve", "tone": "success", "decision": { "typeField": "resolution", "summaryField": "summary" },
+          "confirm": { "message": { "en": "Close this request as resolved?" } },
+          "fields": [
+            { "key": "resolution", "type": "select", "label": { "en": "Resolution" }, "required": true, "options": { "list": "decision-type" } },
+            { "key": "summary", "type": "textarea", "label": { "en": "Summary for the resident" }, "required": true, "minLength": 5, "maxLength": 1000 }
+          ], "notify": "complaint-closed" },
+        { "code": "send-back", "from": ["check"], "to": "work", "label": { "en": "Send back to department" }, "outcome": { "en": "The department continues the work." },
+          "roles": ["supervisor"], "tone": "secondary",
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "What is still needed" }, "required": true, "minLength": 5, "maxLength": 1000 } ] },
+        { "code": "reopen", "from": ["resolved", "rejected"], "to": "new", "label": { "en": "Reopen" }, "outcome": { "en": "The request returns to triage." },
+          "roles": ["service-desk", "supervisor"], "permission": "cases.reopen", "tone": "secondary", "confirm": { "message": { "en": "Reopen this request?" } },
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Reason" }, "required": true, "minLength": 5, "maxLength": 1000 } ] }
+      ]
+    }
+  ]
+}

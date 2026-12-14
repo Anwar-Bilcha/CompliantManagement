@@ -1,0 +1,28 @@
+{
+  "description": { "minLength": 10, "maxLength": 2000 },
+  "subject": { "minLength": 3, "maxLength": 120 },
+  "complaintTypes": [
+    { "code": "service-request", "label": { "en": "Report a problem" }, "description": { "en": "Something in a public space needs attention." }, "workflow": "service-request" }
+  ],
+  "commonFields": [
+    { "key": "district", "type": "select", "label": { "en": "District" }, "required": true, "options": { "list": "district" } },
+    { "key": "location", "type": "text", "label": { "en": "Street address or landmark" }, "required": true, "minLength": 3, "maxLength": 200 }
+  ],
+  "categories": [
+    { "code": "POTHOLE", "complaintType": "service-request", "label": { "en": "Pothole or damaged road" }, "referenceCode": "RD", "defaultPriority": "routine", "routingUnit": "SERVICE-DESK", "subcategories": [], "fields": [
+      { "key": "blockingTraffic", "type": "checkbox", "label": { "en": "It is blocking traffic or dangerous" }, "required": false }
+    ], "requiredAttachments": [] },
+    { "code": "MISSED-COLLECTION", "complaintType": "service-request", "label": { "en": "Missed bin collection" }, "referenceCode": "WS", "defaultPriority": "routine", "routingUnit": "SERVICE-DESK", "subcategories": [
+      { "code": "GENERAL", "label": { "en": "General waste" } }, { "code": "RECYCLING", "label": { "en": "Recycling" } }
+    ], "fields": [
+      { "key": "collectionDate", "type": "date", "label": { "en": "Scheduled collection date" }, "required": true, "validation": { "notAfter": "today" } }
+    ], "requiredAttachments": [] },
+    { "code": "PERMIT-DELAY", "complaintType": "service-request", "label": { "en": "Delay in a permit application" }, "referenceCode": "LC", "defaultPriority": "routine", "routingUnit": "SERVICE-DESK", "subcategories": [], "fields": [
+      { "key": "applicationNumber", "type": "text", "label": { "en": "Application number" }, "required": true, "maxLength": 30, "pattern": "^[A-Z0-9-]+$", "patternMessage": { "en": "Use capital letters, digits and '-' only." } }
+    ], "requiredAttachments": [] }
+  ],
+  "priorityRules": [
+    { "code": "traffic-hazard", "when": { "field": "fields.blockingTraffic", "op": "eq", "value": true }, "priority": "hazard" }
+  ],
+  "duplicateDetection": { "enabled": false, "windowDays": 14, "matchOn": [] }
+}

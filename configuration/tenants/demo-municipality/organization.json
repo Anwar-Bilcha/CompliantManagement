@@ -1,0 +1,13 @@
+{
+  "unitTypes": [
+    { "code": "office", "label": { "en": "Office" } },
+    { "code": "department", "label": { "en": "Department" } }
+  ],
+  "units": [
+    { "code": "CITY-HALL", "name": { "en": "City Hall" }, "type": "office", "parent": null, "assignmentEligible": false, "headRole": "supervisor" },
+    { "code": "SERVICE-DESK", "name": { "en": "Customer Service Desk" }, "type": "department", "parent": "CITY-HALL", "assignmentEligible": true, "headRole": "supervisor" },
+    { "code": "ROADS", "name": { "en": "Roads and Transport" }, "type": "department", "parent": "CITY-HALL", "assignmentEligible": true, "headRole": "supervisor" },
+    { "code": "SANITATION", "name": { "en": "Waste and Sanitation" }, "type": "department", "parent": "CITY-HALL", "assignmentEligible": true, "headRole": "supervisor" },
+    { "code": "LICENSING", "name": { "en": "Licensing and Permits" }, "type": "department", "parent": "CITY-HALL", "assignmentEligible": true, "headRole": "supervisor" }
+  ]
+}

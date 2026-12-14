@@ -1,0 +1,29 @@
+{
+  "lists": [
+    { "code": "priority", "label": { "en": "Priority" }, "items": [
+      { "code": "routine", "label": { "en": "Routine" }, "rank": 1, "tone": "neutral" },
+      { "code": "important", "label": { "en": "Important" }, "rank": 2, "tone": "warning" },
+      { "code": "hazard", "label": { "en": "Safety hazard" }, "rank": 3, "tone": "danger" }
+    ] },
+    { "code": "district", "label": { "en": "District" }, "public": true, "items": [
+      { "code": "NORTH", "label": { "en": "North" } }, { "code": "SOUTH", "label": { "en": "South" } },
+      { "code": "EAST", "label": { "en": "East" } }, { "code": "WEST", "label": { "en": "West" } }, { "code": "CENTRAL", "label": { "en": "Central" } }
+    ] },
+    { "code": "intake-channel", "label": { "en": "Channel" }, "items": [
+      { "code": "web", "label": { "en": "Website" } }, { "code": "phone", "label": { "en": "Phone" } }, { "code": "counter", "label": { "en": "Service counter" } }
+    ] },
+    { "code": "closure-reason", "label": { "en": "Reason" }, "items": [
+      { "code": "not-council", "label": { "en": "Not a council responsibility" } },
+      { "code": "duplicate", "label": { "en": "Already reported" } },
+      { "code": "no-fault", "label": { "en": "No fault found" } }
+    ] },
+    { "code": "evidence-type", "label": { "en": "Attachment type" }, "public": true, "items": [
+      { "code": "photo", "label": { "en": "Photo" } }, { "code": "document", "label": { "en": "Document" } }
+    ] },
+    { "code": "decision-type", "label": { "en": "Resolution" }, "items": [
+      { "code": "fixed", "label": { "en": "Fixed" }, "tone": "success" },
+      { "code": "scheduled", "label": { "en": "Scheduled for repair" }, "tone": "info" },
+      { "code": "declined", "label": { "en": "Declined" }, "tone": "danger" }
+    ] }
+  ]
+}

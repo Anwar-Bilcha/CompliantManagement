@@ -1,0 +1,27 @@
+{
+  "enabled": [
+    "administration",
+    "workflow",
+    "complaint-registry",
+    "case-management",
+    "public-portal",
+    "investigation",
+    "evidence",
+    "review-panels",
+    "decisions",
+    "appeals",
+    "audit-management",
+    "sla",
+    "notifications",
+    "documents",
+    "reporting"
+  ],
+  "features": {
+    "anonymousSubmission": true,
+    "confidentialSubmission": true,
+    "citizenRegistration": false,
+    "publicTracking": true,
+    "assistedRegistration": true,
+    "duplicateDetection": true
+  }
+}

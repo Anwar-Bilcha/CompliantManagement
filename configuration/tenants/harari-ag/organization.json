@@ -1,0 +1,75 @@
+{
+  "unitTypes": [
+    { "code": "office", "label": { "en": "Office", "am": "ጽሕፈት ቤት", "om": "Waajjira" } },
+    { "code": "directorate", "label": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daarektoreetii" } },
+    { "code": "team", "label": { "en": "Team", "am": "ቡድን", "om": "Garee" } },
+    { "code": "secretariat", "label": { "en": "Secretariat", "am": "ጽሕፈት ቤት", "om": "Sekretariyaatii" } }
+  ],
+  "units": [
+    {
+      "code": "AG-OFFICE",
+      "name": { "en": "Office of the Attorney General", "am": "የጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት", "om": "Waajjira Abbaa Alangaa Olaanaa" },
+      "type": "office",
+      "parent": null,
+      "assignmentEligible": false,
+      "headRole": "attorney-general"
+    },
+    {
+      "code": "COMPLAINT-OFFICE",
+      "name": { "en": "Complaint Handling Directorate", "am": "የቅሬታ ሰሚ ዳይሬክቶሬት", "om": "Daarektoreetii Komii Dhaggeeffannaa" },
+      "type": "directorate",
+      "parent": "AG-OFFICE",
+      "responsibilities": { "en": "Receives, registers and routes complaints and appeals.", "am": "ቅሬታዎችንና ይግባኞችን ይቀበላል፣ ይመዘግባል፣ ያስተላልፋል።" },
+      "assignmentEligible": true,
+      "headRole": "complaint-office-head"
+    },
+    {
+      "code": "COMPLAINT-INVESTIGATION",
+      "name": { "en": "Complaint Investigation Team", "am": "የቅሬታ ምርመራ ቡድን", "om": "Garee Qorannoo Komii" },
+      "type": "team",
+      "parent": "COMPLAINT-OFFICE",
+      "assignmentEligible": true,
+      "headRole": "complaint-office-head"
+    },
+    {
+      "code": "CRIMINAL-DIR",
+      "name": { "en": "Criminal Justice Directorate", "am": "የወንጀል ፍትሕ ዳይሬክቶሬት", "om": "Daarektoreetii Haqa Yakkaa" },
+      "type": "directorate",
+      "parent": "AG-OFFICE",
+      "assignmentEligible": true,
+      "headRole": "reviewer"
+    },
+    {
+      "code": "CIVIL-DIR",
+      "name": { "en": "Civil Justice Directorate", "am": "የፍትሐ ብሔር ፍትሕ ዳይሬክቶሬት", "om": "Daarektoreetii Haqa Hariiroo Hawaasaa" },
+      "type": "directorate",
+      "parent": "AG-OFFICE",
+      "assignmentEligible": true,
+      "headRole": "reviewer"
+    },
+    {
+      "code": "ETHICS-DIR",
+      "name": { "en": "Ethics and Discipline Directorate", "am": "የሥነ ምግባርና ዲሲፕሊን ዳይሬክቶሬት", "om": "Daarektoreetii Naamusaa fi Danaa" },
+      "type": "directorate",
+      "parent": "AG-OFFICE",
+      "assignmentEligible": true,
+      "headRole": "ethics-officer"
+    },
+    {
+      "code": "LEGAL-AUDIT",
+      "name": { "en": "Legal Audit Directorate", "am": "የሕግ ኦዲት ዳይሬክቶሬት", "om": "Daarektoreetii Odiitii Seeraa" },
+      "type": "directorate",
+      "parent": "AG-OFFICE",
+      "assignmentEligible": false,
+      "headRole": "legal-auditor"
+    },
+    {
+      "code": "APPEAL-PANEL",
+      "name": { "en": "Appeal Review Panel Secretariat", "am": "የይግባኝ ሰሚ ፓነል ጽሕፈት ቤት", "om": "Sekretariyaatii Paanaalii Oliyyannoo" },
+      "type": "secretariat",
+      "parent": "AG-OFFICE",
+      "assignmentEligible": true,
+      "headRole": "panel-chair"
+    }
+  ]
+}

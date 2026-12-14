@@ -1,0 +1,34 @@
+{
+  "widgets": [
+    { "code": "my-open-tasks", "type": "stat", "metric": "tasks.mine.open", "title": { "en": "My open tasks", "am": "የእኔ ክፍት ተግባራት", "om": "Hojiiwwan koo banaa" }, "link": "/tasks?scope=mine", "tone": "info" },
+    { "code": "my-overdue-tasks", "type": "stat", "metric": "tasks.mine.overdue", "title": { "en": "My overdue tasks", "am": "ጊዜያቸው ያለፈ ተግባራቴ", "om": "Hojiiwwan koo yeroon darbe" }, "link": "/tasks?scope=mine&overdue=true", "tone": "danger" },
+    { "code": "team-open-tasks", "type": "stat", "metric": "tasks.team.open", "title": { "en": "Team queue", "am": "የቡድን ወረፋ", "om": "Tarree garee" }, "link": "/tasks?scope=team", "tone": "accent" },
+    { "code": "new-submissions", "type": "stat", "metric": "complaints.status.submitted", "title": { "en": "New submissions", "am": "አዲስ የቀረቡ", "om": "Kan haaraa dhiyaatan" }, "link": "/complaints?status=submitted", "tone": "info" },
+    { "code": "open-complaints", "type": "stat", "metric": "complaints.open", "title": { "en": "Open complaints", "am": "ክፍት ቅሬታዎች", "om": "Komiiwwan banaa" }, "link": "/complaints?open=true", "tone": "accent" },
+    { "code": "overdue-complaints", "type": "stat", "metric": "complaints.overdue", "title": { "en": "Overdue complaints", "am": "ጊዜያቸው ያለፈ ቅሬታዎች", "om": "Komiiwwan yeroon darbe" }, "link": "/complaints?overdue=true", "tone": "danger" },
+    { "code": "closed-complaints", "type": "stat", "metric": "complaints.closed", "title": { "en": "Closed complaints", "am": "የተዘጉ ቅሬታዎች", "om": "Komiiwwan cufaman" }, "link": "/complaints?status=closed", "tone": "success" },
+    { "code": "awaiting-decision", "type": "stat", "metric": "complaints.status.awaiting-decision", "title": { "en": "Awaiting decision", "am": "ውሳኔ በመጠባበቅ ላይ", "om": "Murtii eegaa jiran" }, "link": "/complaints?status=awaiting-decision", "tone": "warning" },
+    { "code": "by-category", "type": "bar", "metric": "complaints.byCategory", "title": { "en": "Complaints by category", "am": "ቅሬታዎች በዘርፍ", "om": "Komiiwwan gosaan" } },
+    { "code": "by-status", "type": "bar", "metric": "complaints.byStatus", "title": { "en": "Complaints by status", "am": "ቅሬታዎች በሁኔታ", "om": "Komiiwwan haalaan" } },
+    { "code": "by-priority", "type": "bar", "metric": "complaints.byPriority", "title": { "en": "Complaints by priority", "am": "ቅሬታዎች በቅድሚያ", "om": "Komiiwwan dursaan" } },
+    { "code": "my-recent-tasks", "type": "list", "metric": "tasks.mine.recent", "title": { "en": "Next tasks", "am": "ቀጣይ ተግባራት", "om": "Hojiiwwan itti aanan" }, "link": "/tasks?scope=mine" }
+  ],
+  "dashboards": [
+    { "roles": ["registry-officer"], "widgets": ["my-open-tasks", "team-open-tasks", "new-submissions", "my-overdue-tasks", "my-recent-tasks", "by-category"] },
+    { "roles": ["complaint-office-head", "ethics-officer"], "widgets": ["team-open-tasks", "open-complaints", "overdue-complaints", "my-open-tasks", "my-recent-tasks", "by-status", "by-priority"] },
+    { "roles": ["investigator", "reviewer", "panel-chair", "panel-member"], "widgets": ["my-open-tasks", "my-overdue-tasks", "my-recent-tasks"] },
+    { "roles": ["decision-maker", "attorney-general"], "widgets": ["awaiting-decision", "open-complaints", "overdue-complaints", "closed-complaints", "my-recent-tasks", "by-category", "by-status"] },
+    { "roles": ["legal-auditor"], "widgets": ["open-complaints", "overdue-complaints", "closed-complaints", "by-category", "by-status", "by-priority"] },
+    { "roles": ["tenant-admin"], "widgets": ["open-complaints", "overdue-complaints", "closed-complaints", "by-status"] }
+  ],
+  "reports": [
+    { "code": "complaints-by-category", "metric": "complaints.byCategory", "title": { "en": "Complaints by category", "am": "ቅሬታዎች በዘርፍ", "om": "Komiiwwan gosaan" }, "description": { "en": "Number of complaints per category in the selected period.", "am": "በተመረጠው ጊዜ ውስጥ በእያንዳንዱ ዘርፍ የቀረቡ ቅሬታዎች ብዛት።" }, "exportable": true },
+    { "code": "complaints-by-unit", "metric": "complaints.byUnit", "title": { "en": "Complaints by directorate", "am": "ቅሬታዎች በዳይሬክቶሬት", "om": "Komiiwwan daarektoreetiin" }, "description": { "en": "Workload per organizational unit.", "am": "በእያንዳንዱ የሥራ ክፍል ያለ የሥራ ጫና።" }, "exportable": true },
+    { "code": "complaints-by-status", "metric": "complaints.byStatus", "title": { "en": "Complaints by status", "am": "ቅሬታዎች በሁኔታ", "om": "Komiiwwan haalaan" }, "description": { "en": "Current distribution of complaints by status.", "am": "የቅሬታዎች ወቅታዊ ስርጭት በሁኔታ።" }, "exportable": true },
+    { "code": "complaints-by-priority", "metric": "complaints.byPriority", "title": { "en": "Complaints by priority", "am": "ቅሬታዎች በቅድሚያ", "om": "Komiiwwan dursaan" }, "description": { "en": "Complaints per priority level.", "am": "ቅሬታዎች በቅድሚያ ደረጃ።" }, "exportable": true },
+    { "code": "processing-time", "metric": "complaints.processingTime", "title": { "en": "Processing time and resolution rate", "am": "የማስተናገጃ ጊዜና የመፍትሔ መጠን", "om": "Yeroo qabiinsaa fi sadarkaa furmaataa" }, "description": { "en": "Average days to close and share of complaints resolved, per category.", "am": "በዘርፍ አማካይ የመዝጊያ ቀናትና የተፈቱ ቅሬታዎች መጠን።" }, "exportable": true },
+    { "code": "overdue-cases", "metric": "complaints.overdueList", "title": { "en": "Overdue cases", "am": "ጊዜያቸው ያለፈ ጉዳዮች", "om": "Dhimmoota yeroon darbe" }, "description": { "en": "Open cases past their stage deadline.", "am": "የደረጃ የጊዜ ገደባቸው ያለፈ ክፍት ጉዳዮች።" }, "exportable": true },
+    { "code": "monthly-trend", "metric": "complaints.submittedByMonth", "title": { "en": "Monthly submissions", "am": "ወርሃዊ የቀረቡ ቅሬታዎች", "om": "Komiiwwan ji'aan dhiyaatan" }, "description": { "en": "Complaints submitted per month.", "am": "በየወሩ የቀረቡ ቅሬታዎች።" }, "exportable": true },
+    { "code": "appeal-statistics", "metric": "appeals.byLevel", "title": { "en": "Appeal statistics", "am": "የይግባኝ ስታቲስቲክስ", "om": "Istaatistiksii oliyyannoo" }, "description": { "en": "Appeals filed per level and outcome.", "am": "በደረጃና በውጤት የቀረቡ ይግባኞች።" }, "exportable": true }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "complaintRetentionYears": 10,
+  "evidenceRetentionYears": 10,
+  "auditRetentionYears": 15,
+  "archiveAfterClosureMonths": 24,
+  "legalHoldEnabled": true,
+  "disposalRequiresApproval": true
+}

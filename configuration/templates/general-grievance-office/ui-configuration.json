@@ -1,0 +1,15 @@
+{
+  "navigation": [
+    { "key": "tasks", "order": 1 },
+    { "key": "complaints", "order": 2 },
+    { "key": "dashboard", "order": 3 },
+    { "key": "reports", "order": 4 },
+    { "key": "admin-users", "order": 10 },
+    { "key": "admin-configuration", "order": 11 },
+    { "key": "admin-notification-templates", "order": 12 },
+    { "key": "admin-audit", "order": 13 }
+  ],
+  "labels": { "nav.complaints": { "en": "Requests" }, "nav.tasks": { "en": "My queue" } },
+  "listing": { "pageSizeOptions": [10, 20, 50], "defaultPageSize": 20, "maxPageSize": 50, "maxExportRows": 10000 },
+  "publicPortal": { "introText": { "en": "Report a pothole, a missed bin collection or a delayed permit, and follow its progress online." } }
+}

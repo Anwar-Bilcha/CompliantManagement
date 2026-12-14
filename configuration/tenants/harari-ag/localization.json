@@ -1,0 +1,22 @@
+{
+  "defaultLanguage": "am",
+  "fallback": {
+    "har": ["am", "en"],
+    "om": ["en"],
+    "am": ["en"],
+    "en": []
+  },
+  "terminology": {
+    "terms.complaint": { "en": "Complaint", "am": "ቅሬታ", "om": "Komii" },
+    "terms.complaints": { "en": "Complaints", "am": "ቅሬታዎች", "om": "Komiiwwan" },
+    "terms.case": { "en": "Case", "am": "ጉዳይ", "om": "Dhimma" },
+    "terms.complainant": { "en": "Complainant", "am": "ቅሬታ አቅራቢ", "om": "Komataa" },
+    "terms.organizationUnit": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daarektoreetii" }
+  },
+  "formats": {
+    "en": { "locale": "en-GB" },
+    "am": { "locale": "am-ET" },
+    "om": { "locale": "om-ET" },
+    "har": { "locale": "am-ET" }
+  }
+}

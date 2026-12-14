@@ -1,0 +1,66 @@
+using System.Text.Json;
+using Gcmp.Application.Abstractions;
+using Gcmp.Application.Platform;
+using Gcmp.Configuration;
+using Gcmp.Domain;
+using Gcmp.Infrastructure.Persistence;
+using Gcmp.SharedKernel;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Gcmp.Infrastructure;
+
+/// <summary>
+/// Start-up: create the platform catalog, seed the first platform administrator (development), import tenant
+/// configuration packages found on disk and make sure every tenant database exists.
+/// </summary>
+public sealed class Bootstrapper(
+    PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, IPasswordHasher hasher, DemoDataSeeder demoData,
+    IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger)
+{
+    public async Task RunAsync(CancellationToken ct)
+    {
+        if (dbOptions.AutoCreate)
+        {
+            TenantDatabaseManager.EnsureSqliteDirectory(platformDb.Database.GetConnectionString() ?? "");
+            await platformDb.Database.EnsureCreatedAsync(ct);
+        }
+        var seed = seedOptions.Value;
+        if (seed.Enabled && seed.DefaultPassword is { Length: > 0 } && !await platformDb.PlatformUsers.AnyAsync(ct))
+        {
+            platformDb.PlatformUsers.Add(new PlatformUser
+            {
+                UserName = (seed.PlatformAdminUserName ?? "platform.admin").ToLowerInvariant(), FullName = "Platform Administrator",
+                PasswordHash = hasher.Hash(seed.DefaultPassword), CreatedAt = clock.UtcNow
+            });
+            await platformDb.SaveChangesAsync(ct);
+            logger.LogWarning("Development platform administrator seeded. Never enable seeding in production.");
+        }
+
+        var root = platformOptions.Value.ConfigurationRoot;
+        if (platformOptions.Value.ImportTenantsOnStartup)
+            foreach (var dir in ConfigurationFileLoader.TenantDirectories(root))
+            {
+                var package = ConfigurationFileLoader.LoadPackage(dir);
+                var (config, _) = TenantConfigurationFactory.Build(package, Guid.Empty, 0);
+                if (string.IsNullOrWhiteSpace(config.TenantId) || await platformDb.Tenants.AnyAsync(t => t.Id == config.TenantId, ct)) continue;
+                var users = seed.Enabled ? LoadSeedUsers(root, config.TenantId) : [];
+                var tenant = await provisioning.ProvisionAsync(package, null, users, seed.Enabled ? seed.DefaultPassword : null, "system", ct);
+                if (seed.Enabled && seed.SampleData && tenant.Status == TenantStatus.Active) await demoData.SeedAsync(tenant.Id, ct);
+            }
+
+        foreach (var tenant in await platformDb.Tenants.AsNoTracking().Where(t => t.Status != TenantStatus.Onboarding).ToListAsync(ct))
+        {
+            try { await databases.EnsureDatabaseAsync(tenant.Id, ct); }
+            catch (Exception ex) { logger.LogError(ex, "Database for tenant {Tenant} is not available.", tenant.Id); }
+        }
+    }
+
+    private static List<SeedUserDef> LoadSeedUsers(string root, string tenantId)
+    {
+        var file = Path.Combine(root, "dev-seed", $"{tenantId}.users.json");
+        return File.Exists(file) ? JsonSerializer.Deserialize<List<SeedUserDef>>(File.ReadAllText(file), JsonDefaults.Options) ?? [] : [];
+    }
+}

@@ -1,0 +1,70 @@
+{
+  "country": "ET",
+  "jurisdiction": { "en": "Harari People's National Regional State", "am": "የሐረሪ ሕዝብ ብሔራዊ ክልላዊ መንግሥት", "om": "Mootummaa Naannoo Ummata Hararii" },
+  "instruments": [
+    {
+      "code": "fdre-constitution",
+      "type": "constitution",
+      "title": { "en": "Constitution of the Federal Democratic Republic of Ethiopia", "am": "የኢትዮጵያ ፌዴራላዊ ዴሞክራሲያዊ ሪፐብሊክ ሕገ መንግሥት" },
+      "reference": "Proclamation No. 1/1995",
+      "effectiveDate": "1995-08-21",
+      "verificationStatus": "to-be-confirmed-by-tenant",
+      "workflows": ["administrative-complaint", "legal-appeal", "ethics-discipline"]
+    },
+    {
+      "code": "criminal-procedure-code",
+      "type": "code",
+      "title": { "en": "Criminal Procedure Code", "am": "የወንጀለኛ መቅጫ ሥነ ሥርዓት ሕግ" },
+      "reference": "To be confirmed by the tenant",
+      "effectiveDate": null,
+      "verificationStatus": "to-be-confirmed-by-tenant",
+      "workflows": ["legal-appeal"]
+    },
+    {
+      "code": "regional-ag-establishment",
+      "type": "proclamation",
+      "title": { "en": "Regional Attorney General establishment proclamation", "am": "የክልሉ ጠቅላይ ዐቃቤ ሕግ ማቋቋሚያ አዋጅ" },
+      "reference": "To be confirmed by the tenant",
+      "effectiveDate": null,
+      "verificationStatus": "to-be-confirmed-by-tenant",
+      "workflows": ["administrative-complaint", "legal-appeal"]
+    },
+    {
+      "code": "prosecutor-code-of-ethics",
+      "type": "directive",
+      "title": { "en": "Prosecutors' code of professional ethics", "am": "የዐቃቤያነ ሕግ የሙያ ሥነ ምግባር ደንብ" },
+      "reference": "To be confirmed by the tenant",
+      "effectiveDate": null,
+      "verificationStatus": "to-be-confirmed-by-tenant",
+      "workflows": ["ethics-discipline"]
+    }
+  ],
+  "checklists": [
+    {
+      "code": "investigation-closure",
+      "name": { "en": "Investigation closure checklist", "am": "የምርመራ ማጠናቀቂያ ማረጋገጫ", "om": "Tarree mirkaneeffannaa xumura qorannoo" },
+      "questions": [
+        { "code": "parties-heard", "text": { "en": "Were all parties given an opportunity to be heard?", "am": "ሁሉም ወገኖች የመሰማት ዕድል ተሰጥቷቸዋል?", "om": "Gareen hundi carraa dhaga'amuu argataniiru?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" },
+        { "code": "evidence-reviewed", "text": { "en": "Has all submitted evidence been reviewed?", "am": "የቀረቡት ማስረጃዎች በሙሉ ታይተዋል?", "om": "Ragaaleen dhiyaatan hundi ilaalamaniiru?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" },
+        { "code": "legal-basis", "text": { "en": "Is the legal basis of the recommendation identified?", "am": "የውሳኔ ሐሳቡ የሕግ መሠረት ተለይቷል?", "om": "Bu'uurri seeraa yaada furmaataa adda bahee jira?" }, "responseType": "yes-no-na", "required": true, "commentRequired": "always" }
+      ]
+    },
+    {
+      "code": "appeal-eligibility",
+      "name": { "en": "Appeal eligibility checklist", "am": "የይግባኝ ብቁነት ማረጋገጫ", "om": "Tarree mirkaneeffannaa ulaagaa oliyyannoo" },
+      "questions": [
+        { "code": "within-deadline", "text": { "en": "Was the appeal filed within the configured deadline?", "am": "ይግባኙ በተወሰነው የጊዜ ገደብ ውስጥ ቀርቧል?", "om": "Oliyyannoon yeroo murtaa'e keessatti dhiyaateeraa?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" },
+        { "code": "standing", "text": { "en": "Does the petitioner have standing to appeal?", "am": "አመልካቹ ይግባኝ የማቅረብ መብት አለው?", "om": "Iyyataan oliyyannoo dhiyeessuuf mirga qabaa?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" },
+        { "code": "decision-attached", "text": { "en": "Is a copy of the contested decision attached?", "am": "የተቃወሙት ውሳኔ ቅጂ ተያይዟል?", "om": "Garagalchi murtii mormamee walitti qabsiifameeraa?" }, "responseType": "yes-no", "required": true, "commentRequired": "never" }
+      ]
+    },
+    {
+      "code": "decision-approval",
+      "name": { "en": "Decision approval checklist", "am": "የውሳኔ ማጽደቂያ ማረጋገጫ", "om": "Tarree mirkaneeffannaa murtii" },
+      "questions": [
+        { "code": "panel-considered", "text": { "en": "Have the panel outcome and dissenting opinions been considered?", "am": "የፓነሉ ውጤትና የልዩነት አስተያየቶች ታይተዋል?", "om": "Bu'aan paanaalii fi yaadni garaagarummaa ilaalameeraa?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" },
+        { "code": "reasons-stated", "text": { "en": "Are the reasons for the decision stated?", "am": "የውሳኔው ምክንያቶች ተገልጸዋል?", "om": "Sababoonni murtii ibsamaniiru?" }, "responseType": "yes-no", "required": true, "commentRequired": "when-no" }
+      ]
+    }
+  ]
+}

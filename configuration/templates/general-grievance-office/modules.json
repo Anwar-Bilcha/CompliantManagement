@@ -1,0 +1,4 @@
+{
+  "enabled": ["administration", "workflow", "complaint-registry", "case-management", "public-portal", "evidence", "decisions", "sla", "notifications", "reporting", "audit-management"],
+  "features": { "anonymousSubmission": true, "confidentialSubmission": false, "citizenRegistration": false, "publicTracking": true, "assistedRegistration": true, "duplicateDetection": false }
+}

@@ -1,0 +1,141 @@
+{
+  "lists": [
+    {
+      "code": "priority",
+      "label": { "en": "Priority", "am": "ቅድሚያ", "om": "Dursa" },
+      "public": false,
+      "items": [
+        { "code": "low", "label": { "en": "Low", "am": "ዝቅተኛ", "om": "Gadi aanaa" }, "rank": 1, "tone": "neutral" },
+        { "code": "normal", "label": { "en": "Normal", "am": "መደበኛ", "om": "Idilee" }, "rank": 2, "tone": "info" },
+        { "code": "high", "label": { "en": "High", "am": "ከፍተኛ", "om": "Ol aanaa" }, "rank": 3, "tone": "warning" },
+        { "code": "urgent", "label": { "en": "Urgent", "am": "አስቸኳይ", "om": "Ariifachiisaa" }, "rank": 4, "tone": "danger" }
+      ]
+    },
+    {
+      "code": "intake-channel",
+      "label": { "en": "Intake channel", "am": "የመቀበያ መንገድ", "om": "Karaa fudhatama" },
+      "public": false,
+      "items": [
+        { "code": "web", "label": { "en": "Online portal", "am": "የኦንላይን መግቢያ", "om": "Marsariitii" } },
+        { "code": "walk-in", "label": { "en": "In person", "am": "በአካል", "om": "Qaamaan" } },
+        { "code": "phone", "label": { "en": "Telephone", "am": "በስልክ", "om": "Bilbilaan" } },
+        { "code": "letter", "label": { "en": "Letter", "am": "በደብዳቤ", "om": "Xalayaan" } },
+        { "code": "referral", "label": { "en": "Referral from another institution", "am": "ከሌላ ተቋም የተላለፈ", "om": "Dhaabbata biraa irraa kan dabarfame" } }
+      ]
+    },
+    {
+      "code": "region",
+      "label": { "en": "Region", "am": "ክልል", "om": "Naannoo" },
+      "public": true,
+      "items": [
+        { "code": "HR", "label": { "en": "Harari", "am": "ሐረሪ", "om": "Hararii" } },
+        { "code": "OTHER", "label": { "en": "Other region", "am": "ሌላ ክልል", "om": "Naannoo biraa" } }
+      ]
+    },
+    {
+      "code": "woreda",
+      "label": { "en": "Woreda", "am": "ወረዳ", "om": "Aanaa" },
+      "parentList": "region",
+      "public": true,
+      "items": [
+        { "code": "AMIR-NUR", "parent": "HR", "label": { "en": "Amir-Nur", "am": "አሚር ኑር", "om": "Amiir Nuur" } },
+        { "code": "ABADIR", "parent": "HR", "label": { "en": "Abadir", "am": "አባድር", "om": "Abaadir" } },
+        { "code": "SHENKOR", "parent": "HR", "label": { "en": "Shenkor", "am": "ሸንኮር", "om": "Shankoor" } },
+        { "code": "JINELA", "parent": "HR", "label": { "en": "Jin'Eala", "am": "ጂንኤላ", "om": "Jin'Eelaa" } },
+        { "code": "ABOKER", "parent": "HR", "label": { "en": "Aboker", "am": "አቦከር", "om": "Abookar" } },
+        { "code": "HAKIM", "parent": "HR", "label": { "en": "Hakim", "am": "ሐኪም", "om": "Haakim" } },
+        { "code": "SOFI", "parent": "HR", "label": { "en": "Sofi", "am": "ሶፊ", "om": "Sofii" } },
+        { "code": "ERER", "parent": "HR", "label": { "en": "Erer", "am": "ኤረር", "om": "Eerer" } },
+        { "code": "DIRE-TEYARA", "parent": "HR", "label": { "en": "Dire-Teyara", "am": "ድሬ ጠያራ", "om": "Dirree Xayyaaraa" } }
+      ]
+    },
+    {
+      "code": "closure-reason",
+      "label": { "en": "Closure reason", "am": "የመዝጊያ ምክንያት", "om": "Sababa cufamuu" },
+      "public": false,
+      "items": [
+        { "code": "resolved", "label": { "en": "Resolved", "am": "መፍትሔ አግኝቷል", "om": "Furmaata argate" } },
+        { "code": "outside-jurisdiction", "label": { "en": "Outside jurisdiction", "am": "ከሥልጣን ክልል ውጭ", "om": "Aangoo ala" } },
+        { "code": "insufficient-information", "label": { "en": "Insufficient information", "am": "በቂ መረጃ የለም", "om": "Odeeffannoon gahaan hin jiru" } },
+        { "code": "duplicate", "label": { "en": "Duplicate submission", "am": "ተደጋጋሚ ማመልከቻ", "om": "Kan irra deebi'ame" } },
+        { "code": "withdrawn", "label": { "en": "Withdrawn by complainant", "am": "በቅሬታ አቅራቢው የተነሳ", "om": "Komataadhaan kan deebifame" } },
+        { "code": "other", "label": { "en": "Other", "am": "ሌላ", "om": "Kan biraa" }, "requiresExplanation": true }
+      ]
+    },
+    {
+      "code": "evidence-type",
+      "label": { "en": "Evidence type", "am": "የማስረጃ ዓይነት", "om": "Gosa ragaa" },
+      "public": true,
+      "items": [
+        { "code": "id-document", "label": { "en": "Identification document", "am": "የመታወቂያ ሰነድ", "om": "Ragaa eenyummaa" } },
+        { "code": "decision-copy", "label": { "en": "Copy of the contested decision", "am": "የተቃወሙት ውሳኔ ቅጂ", "om": "Garagalcha murtii mormamee" } },
+        { "code": "supporting-document", "label": { "en": "Supporting document", "am": "ደጋፊ ሰነድ", "om": "Sanada deeggarsaa" } },
+        { "code": "photo", "label": { "en": "Photograph", "am": "ፎቶግራፍ", "om": "Suuraa" } },
+        { "code": "audio", "label": { "en": "Audio recording", "am": "የድምፅ ቅጂ", "om": "Sagalee waraabame" } },
+        { "code": "investigation-report", "label": { "en": "Investigation report", "am": "የምርመራ ሪፖርት", "om": "Gabaasa qorannoo" } }
+      ]
+    },
+    {
+      "code": "relationship-type",
+      "label": { "en": "Relationship type", "am": "የግንኙነት ዓይነት", "om": "Gosa hariiroo" },
+      "public": false,
+      "items": [
+        { "code": "duplicate-of", "label": { "en": "Duplicate of", "am": "ተደጋጋሚ የ", "om": "Kan irra deebi'e" } },
+        { "code": "related-to", "label": { "en": "Related to", "am": "ተዛማጅ", "om": "Walqabata" } },
+        { "code": "appeal-of", "label": { "en": "Appeal of", "am": "ይግባኝ የ", "om": "Oliyyannoo" } }
+      ]
+    },
+    {
+      "code": "decision-type",
+      "label": { "en": "Decision type", "am": "የውሳኔ ዓይነት", "om": "Gosa murtii" },
+      "public": false,
+      "items": [
+        { "code": "upheld", "label": { "en": "Complaint upheld", "am": "ቅሬታው ተቀባይነት አግኝቷል", "om": "Komiin fudhatama argate" }, "tone": "success" },
+        { "code": "partially-upheld", "label": { "en": "Partially upheld", "am": "በከፊል ተቀባይነት አግኝቷል", "om": "Gartokkeen fudhatame" }, "tone": "warning" },
+        { "code": "dismissed", "label": { "en": "Complaint dismissed", "am": "ቅሬታው ውድቅ ተደርጓል", "om": "Komiin kufe" }, "tone": "danger" },
+        { "code": "remanded", "label": { "en": "Remanded for reconsideration", "am": "እንደገና እንዲታይ ተመልሷል", "om": "Irra deebiin akka ilaalamu deebi'e" }, "tone": "info" }
+      ]
+    },
+    {
+      "code": "appeal-type",
+      "label": { "en": "Appeal type", "am": "የይግባኝ ዓይነት", "om": "Gosa oliyyannoo" },
+      "public": false,
+      "items": [
+        { "code": "decision-appeal", "label": { "en": "Appeal against decision", "am": "በውሳኔ ላይ ይግባኝ", "om": "Murtii irratti oliyyannoo" } },
+        { "code": "procedural-appeal", "label": { "en": "Procedural irregularity", "am": "የሥነ ሥርዓት ጉድለት", "om": "Dogoggora adeemsaa" } }
+      ]
+    },
+    {
+      "code": "petitioner-type",
+      "label": { "en": "Petitioner", "am": "አመልካች", "om": "Iyyataa" },
+      "public": false,
+      "items": [
+        { "code": "complainant", "label": { "en": "Complainant", "am": "ቅሬታ አቅራቢ", "om": "Komataa" } },
+        { "code": "victim", "label": { "en": "Victim", "am": "ተጎጂ", "om": "Miidhamaa" } },
+        { "code": "legal-representative", "label": { "en": "Legal representative", "am": "ሕጋዊ ወኪል", "om": "Bakka bu'aa seeraa" } }
+      ]
+    },
+    {
+      "code": "recommendation-type",
+      "label": { "en": "Recommendation", "am": "የውሳኔ ሐሳብ", "om": "Yaada furmaataa" },
+      "public": false,
+      "items": [
+        { "code": "uphold", "label": { "en": "Uphold the complaint", "am": "ቅሬታውን መቀበል", "om": "Komii fudhachuu" } },
+        { "code": "partially-uphold", "label": { "en": "Partially uphold", "am": "በከፊል መቀበል", "om": "Gartokkeen fudhachuu" } },
+        { "code": "dismiss", "label": { "en": "Dismiss the complaint", "am": "ቅሬታውን ውድቅ ማድረግ", "om": "Komii kuffisuu" } },
+        { "code": "refer", "label": { "en": "Refer to another institution", "am": "ወደ ሌላ ተቋም ማስተላለፍ", "om": "Dhaabbata biraatti dabarsuu" } }
+      ]
+    },
+    {
+      "code": "referral-institution",
+      "label": { "en": "Referral institution", "am": "የሚተላለፍበት ተቋም", "om": "Dhaabbata itti dabarfamu" },
+      "public": false,
+      "items": [
+        { "code": "regional-police", "label": { "en": "Regional Police Commission", "am": "የክልሉ ፖሊስ ኮሚሽን", "om": "Komishinii Poolisii Naannoo" } },
+        { "code": "regional-court", "label": { "en": "Regional Supreme Court", "am": "የክልሉ ጠቅላይ ፍርድ ቤት", "om": "Mana Murtii Waliigalaa Naannoo" } },
+        { "code": "ombudsman", "label": { "en": "Ethiopian Institution of the Ombudsman", "am": "የኢትዮጵያ ሕዝብ እንባ ጠባቂ ተቋም", "om": "Dhaabbata Ombudsmaanii Itoophiyaa" } },
+        { "code": "ehrc", "label": { "en": "Ethiopian Human Rights Commission", "am": "የኢትዮጵያ ሰብዓዊ መብቶች ኮሚሽን", "om": "Komishinii Mirgoota Namoomaa Itoophiyaa" } }
+      ]
+    }
+  ]
+}

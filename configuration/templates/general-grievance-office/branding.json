@@ -1,0 +1,39 @@
+{
+  "logo": "assets/logo.svg",
+  "favicon": "assets/logo.svg",
+  "colors": {
+    "primary": "#2F5D3A",
+    "secondary": "#355C7D",
+    "accent": "#B5651D"
+  },
+  "fontFamily": null,
+  "header": {
+    "title": {
+      "en": "Generic starting configuration for a grievance or service-request office"
+    },
+    "subtitle": {
+      "en": "Grievance Office"
+    }
+  },
+  "footer": {
+    "text": {
+      "en": "Replace with your institution details"
+    }
+  },
+  "login": {
+    "title": {
+      "en": "Council staff sign in"
+    },
+    "message": {
+      "en": "Use your council account."
+    }
+  },
+  "contact": {
+    "address": {
+      "en": "Address"
+    },
+    "phone": null,
+    "email": null,
+    "website": null
+  }
+}

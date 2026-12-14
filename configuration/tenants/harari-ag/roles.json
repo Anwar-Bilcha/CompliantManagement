@@ -1,0 +1,15 @@
+{
+  "roles": [
+    { "code": "tenant-admin", "name": { "en": "Tenant administrator", "am": "የሥርዓት አስተዳዳሪ", "om": "Bulchaa sirnaa" }, "description": { "en": "Manages users, configuration and templates.", "am": "ተጠቃሚዎችን፣ ውቅረትንና አብነቶችን ያስተዳድራል።" }, "scope": "assigned" },
+    { "code": "registry-officer", "name": { "en": "Registry officer", "am": "የቅሬታ መዝጋቢ", "om": "Ogeessa galmee" }, "description": { "en": "Registers and classifies incoming complaints.", "am": "የሚመጡ ቅሬታዎችን ይመዘግባል፣ ይመድባል።" }, "scope": "unit" },
+    { "code": "complaint-office-head", "name": { "en": "Complaint office head", "am": "የቅሬታ ሰሚ ኃላፊ", "om": "Itti gaafatamaa waajjira komii" }, "description": { "en": "Assigns cases and supervises handling.", "am": "ጉዳዮችን ይመድባል፣ አያያዙን ይቆጣጠራል።" }, "scope": "unit" },
+    { "code": "investigator", "name": { "en": "Investigator", "am": "መርማሪ", "om": "Qorataa" }, "description": { "en": "Investigates assigned cases.", "am": "የተመደቡለትን ጉዳዮች ይመረምራል።" }, "scope": "assigned" },
+    { "code": "reviewer", "name": { "en": "Legal reviewer", "am": "የሕግ ገምጋሚ", "om": "Gamaaggamaa seeraa" }, "description": { "en": "Reviews investigation findings.", "am": "የምርመራ ግኝቶችን ይገመግማል።" }, "scope": "assigned" },
+    { "code": "decision-maker", "name": { "en": "Deputy Attorney General", "am": "ምክትል ጠቅላይ ዐቃቤ ሕግ", "om": "Itti aanaa Abbaa Alangaa Olaanaa" }, "description": { "en": "Approves decisions.", "am": "ውሳኔዎችን ያጸድቃል።" }, "scope": "tenant" },
+    { "code": "attorney-general", "name": { "en": "Attorney General", "am": "ጠቅላይ ዐቃቤ ሕግ", "om": "Abbaa Alangaa Olaanaa" }, "description": { "en": "Final authority on appeals and decisions.", "am": "በይግባኞችና ውሳኔዎች ላይ የመጨረሻ ሥልጣን።" }, "scope": "tenant" },
+    { "code": "panel-chair", "name": { "en": "Panel chairperson", "am": "የፓነል ሰብሳቢ", "om": "Dura taa'aa paanaalii" }, "description": { "en": "Chairs appeal review panels.", "am": "የይግባኝ ግምገማ ፓነሎችን ይመራል።" }, "scope": "assigned" },
+    { "code": "panel-member", "name": { "en": "Panel member", "am": "የፓነል አባል", "om": "Miseensa paanaalii" }, "description": { "en": "Votes on appeals as a panel member.", "am": "እንደ ፓነል አባል በይግባኞች ላይ ድምፅ ይሰጣል።" }, "scope": "assigned" },
+    { "code": "ethics-officer", "name": { "en": "Ethics officer", "am": "የሥነ ምግባር ኦፊሰር", "om": "Ogeessa naamusaa" }, "description": { "en": "Screens ethics and discipline reports.", "am": "የሥነ ምግባርና ዲሲፕሊን ጥቆማዎችን ያጣራል።" }, "scope": "unit" },
+    { "code": "legal-auditor", "name": { "en": "Legal auditor", "am": "የሕግ ኦዲተር", "om": "Odiitara seeraa" }, "description": { "en": "Audits case handling for compliance.", "am": "የጉዳይ አያያዝን ለሕግ ተገዢነት ኦዲት ያደርጋል።" }, "scope": "tenant" }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "channels": [
+    { "code": "sms", "name": "SMS", "external": true, "requiresSubject": false },
+    { "code": "email", "name": "Email", "external": true, "requiresSubject": true },
+    { "code": "in-app", "name": "In-app notification", "external": false, "requiresSubject": true }
+  ],
+  "recipientTypes": [
+    { "code": "complainant", "name": "Complainant" },
+    { "code": "registered-account-holder", "name": "Registered account holder" },
+    { "code": "assigned-officer", "name": "Assigned case officer" },
+    { "code": "supervising-officer", "name": "Supervising officer (head of the assigned unit)" },
+    { "code": "responsible-role", "name": "Users holding the responsible role for the current stage" },
+    { "code": "complaint-office", "name": "Complaint office (routing unit)" },
+    { "code": "panel-member", "name": "Review panel members" },
+    { "code": "panel-chair", "name": "Review panel chairperson" },
+    { "code": "approving-authority", "name": "Approving authority" },
+    { "code": "designated-email", "name": "Designated institutional email" },
+    { "code": "additional-recipient", "name": "Configured additional recipient" }
+  ],
+  "placeholderGroups": [
+    {
+      "code": "institution",
+      "name": "Institution",
+      "placeholders": [
+        { "key": "InstitutionName", "name": "Institution name", "sensitivity": "public", "sample": "Sample Institution" },
+        { "key": "InstitutionAddress", "name": "Institution address", "sensitivity": "public", "sample": "Main Street 1" },
+        { "key": "InstitutionPhone", "name": "Institution phone", "sensitivity": "public", "sample": "+000 000 0000" },
+        { "key": "InstitutionEmail", "name": "Institution email", "sensitivity": "public", "sample": "info@institution.example" },
+        { "key": "InstitutionWebsite", "name": "Institution website", "sensitivity": "public", "sample": "https://institution.example" },
+        { "key": "InstitutionContactInformation", "name": "Institution contact block", "sensitivity": "public", "sample": "Main Street 1 · +000 000 0000 · info@institution.example" },
+        { "key": "InstitutionSignature", "name": "Institution signature line", "sensitivity": "public", "sample": "Sample Institution — Complaint Office" }
+      ]
+    },
+    {
+      "code": "complainant",
+      "name": "Complainant",
+      "placeholders": [
+        { "key": "ComplainantName", "name": "Complainant name", "sensitivity": "personal", "sample": "Abebe Kebede" },
+        { "key": "PreferredLanguage", "name": "Preferred language", "sensitivity": "public", "sample": "English" },
+        { "key": "ReferenceNumber", "name": "Reference number", "sensitivity": "public", "sample": "ORG-2026-AD-00189" },
+        { "key": "TrackingCode", "name": "Tracking code", "sensitivity": "secret", "sample": "K7Q2-M9XD" }
+      ]
+    },
+    {
+      "code": "complaint",
+      "name": "Complaint",
+      "placeholders": [
+        { "key": "ComplaintReference", "name": "Complaint reference", "sensitivity": "public", "sample": "ORG-2026-AD-00189" },
+        { "key": "ComplaintCategory", "name": "Complaint category", "sensitivity": "public", "sample": "Service delay" },
+        { "key": "ComplaintStatus", "name": "Complaint status", "sensitivity": "public", "sample": "Registered" },
+        { "key": "SubmissionDate", "name": "Submission date", "sensitivity": "public", "sample": "2026-03-14" },
+        { "key": "Priority", "name": "Priority", "sensitivity": "public", "sample": "Normal" },
+        { "key": "AssignedUnitName", "name": "Assigned unit", "sensitivity": "public", "sample": "Complaint Office" },
+        { "key": "AssignedOfficerName", "name": "Assigned officer", "sensitivity": "internal", "sample": "Officer Name" },
+        { "key": "NextActionDate", "name": "Next action date", "sensitivity": "public", "sample": "2026-03-20" },
+        { "key": "ComplaintSubject", "name": "Complaint subject", "sensitivity": "internal", "sample": "Delay in service" }
+      ]
+    },
+    {
+      "code": "decision",
+      "name": "Decision",
+      "placeholders": [
+        { "key": "DecisionNumber", "name": "Decision number", "sensitivity": "public", "sample": "ORG-DEC-2026-00042" },
+        { "key": "DecisionDate", "name": "Decision date", "sensitivity": "public", "sample": "2026-04-02" },
+        { "key": "DecisionType", "name": "Decision type", "sensitivity": "public", "sample": "Upheld" },
+        { "key": "DecisionSummary", "name": "Decision summary", "sensitivity": "personal", "sample": "The complaint is upheld." },
+        { "key": "DecisionVerificationLink", "name": "Decision verification link", "sensitivity": "public", "sample": "https://institution.example/verify/ABC123" }
+      ]
+    },
+    {
+      "code": "workflow",
+      "name": "Workflow",
+      "placeholders": [
+        { "key": "CurrentStage", "name": "Current stage", "sensitivity": "public", "sample": "Investigation" },
+        { "key": "RequiredAction", "name": "Required action", "sensitivity": "public", "sample": "Provide additional documents" },
+        { "key": "ResponseDeadline", "name": "Response deadline", "sensitivity": "public", "sample": "2026-03-30" },
+        { "key": "ReferralInstitution", "name": "Referral institution", "sensitivity": "public", "sample": "Partner Institution" },
+        { "key": "Remarks", "name": "Action remarks", "sensitivity": "internal", "sample": "Please review the attached findings." }
+      ]
+    },
+    {
+      "code": "system",
+      "name": "System",
+      "placeholders": [
+        { "key": "CurrentDate", "name": "Current date", "sensitivity": "public", "sample": "2026-03-14" },
+        { "key": "CurrentTime", "name": "Current time", "sensitivity": "public", "sample": "10:30" },
+        { "key": "CaseLink", "name": "Link to the case (staff)", "sensitivity": "internal", "sample": "https://app.example/complaints/123" }
+      ]
+    }
+  ],
+  "sensitivityRules": {
+    "public": ["sms", "email", "in-app"],
+    "personal": ["sms", "email", "in-app"],
+    "internal": ["in-app"],
+    "secret": ["sms", "email"]
+  },
+  "events": [
+    { "code": "complaint-submitted", "name": "Complaint submitted", "placeholderGroups": ["institution", "complainant", "complaint", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-registered", "name": "Complaint registered", "placeholderGroups": ["institution", "complainant", "complaint", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-rejected", "name": "Complaint rejected", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-referred", "name": "Complaint referred", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-assigned", "name": "Complaint assigned", "placeholderGroups": ["institution", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "information-requested", "name": "Additional information requested", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "investigation-started", "name": "Investigation started", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "complaint-escalated", "name": "Complaint escalated", "placeholderGroups": ["institution", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "panel-review-started", "name": "Panel review started", "placeholderGroups": ["institution", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "decision-approved", "name": "Decision approved", "placeholderGroups": ["institution", "complaint", "decision", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "decision-issued", "name": "Decision issued", "placeholderGroups": ["institution", "complainant", "complaint", "decision", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-closed", "name": "Complaint closed", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "complaint-reopened", "name": "Complaint reopened", "placeholderGroups": ["institution", "complainant", "complaint", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "appeal-filed", "name": "Appeal filed", "placeholderGroups": ["institution", "complainant", "complaint", "decision", "workflow", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] },
+    { "code": "deadline-approaching", "name": "Deadline approaching", "placeholderGroups": ["institution", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "deadline-exceeded", "name": "Deadline exceeded", "placeholderGroups": ["institution", "complaint", "workflow", "system"], "mandatoryPlaceholders": [] },
+    { "code": "execution-order-issued", "name": "Execution order issued", "placeholderGroups": ["institution", "complainant", "complaint", "decision", "system"], "mandatoryPlaceholders": ["ReferenceNumber"] }
+  ],
+  "sms": { "gsm7SingleSegment": 160, "gsm7MultiSegment": 153, "ucs2SingleSegment": 70, "ucs2MultiSegment": 67 }
+}

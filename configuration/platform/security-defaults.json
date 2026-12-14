@@ -1,0 +1,21 @@
+{
+  "password": { "minLength": 10, "requireUppercase": true, "requireLowercase": true, "requireDigit": true, "requireSymbol": false },
+  "lockout": { "maxFailedAttempts": 5, "lockoutMinutes": 15 },
+  "session": { "accessTokenMinutes": 30, "refreshTokenHours": 12 },
+  "uploads": {
+    "maxFileSizeMb": 20,
+    "maxFilesPerSubmission": 10,
+    "allowedTypes": [
+      { "extension": ".pdf", "contentType": "application/pdf", "signatures": ["25504446"] },
+      { "extension": ".jpg", "contentType": "image/jpeg", "signatures": ["FFD8FF"] },
+      { "extension": ".jpeg", "contentType": "image/jpeg", "signatures": ["FFD8FF"] },
+      { "extension": ".png", "contentType": "image/png", "signatures": ["89504E470D0A1A0A"] },
+      { "extension": ".docx", "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "signatures": ["504B0304"] },
+      { "extension": ".xlsx", "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "signatures": ["504B0304"] },
+      { "extension": ".mp3", "contentType": "audio/mpeg", "signatures": ["494433", "FFFB", "FFF3", "FFF2"] },
+      { "extension": ".mp4", "contentType": "video/mp4", "signatures": ["@4:66747970"] }
+    ]
+  },
+  "rateLimits": { "publicSubmissionsPerHour": 20, "loginAttemptsPerMinute": 10, "trackingRequestsPerMinute": 30 },
+  "publicUploadTokenMinutes": 60
+}

@@ -1,0 +1,27 @@
+{
+  "modules": [
+    { "code": "administration", "name": "Administration", "dependsOn": [], "mandatory": true },
+    { "code": "workflow", "name": "Workflow Engine", "dependsOn": [], "mandatory": true },
+    { "code": "complaint-registry", "name": "Complaint Registry", "dependsOn": ["workflow"], "mandatory": true },
+    { "code": "case-management", "name": "Case Management", "dependsOn": ["complaint-registry", "workflow"], "mandatory": false },
+    { "code": "public-portal", "name": "Public Portal", "dependsOn": ["complaint-registry"], "mandatory": false },
+    { "code": "investigation", "name": "Investigation", "dependsOn": ["case-management"], "mandatory": false },
+    { "code": "evidence", "name": "Evidence Management", "dependsOn": ["case-management"], "mandatory": false },
+    { "code": "review-panels", "name": "Review Panels", "dependsOn": ["case-management"], "mandatory": false },
+    { "code": "decisions", "name": "Decision Management", "dependsOn": ["case-management"], "mandatory": false },
+    { "code": "appeals", "name": "Appeals", "dependsOn": ["decisions"], "mandatory": false },
+    { "code": "audit-management", "name": "Audit Management", "dependsOn": [], "mandatory": false },
+    { "code": "sla", "name": "SLA Management", "dependsOn": ["workflow"], "mandatory": false },
+    { "code": "notifications", "name": "Notification Management", "dependsOn": [], "mandatory": false },
+    { "code": "documents", "name": "Document Management", "dependsOn": [], "mandatory": false },
+    { "code": "reporting", "name": "Reporting", "dependsOn": [], "mandatory": false }
+  ],
+  "features": [
+    { "code": "anonymousSubmission", "module": "public-portal" },
+    { "code": "confidentialSubmission", "module": "public-portal" },
+    { "code": "citizenRegistration", "module": "public-portal" },
+    { "code": "publicTracking", "module": "public-portal" },
+    { "code": "assistedRegistration", "module": "complaint-registry" },
+    { "code": "duplicateDetection", "module": "complaint-registry" }
+  ]
+}

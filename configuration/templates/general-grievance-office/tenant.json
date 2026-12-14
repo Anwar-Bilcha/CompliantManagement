@@ -1,0 +1,33 @@
+{
+  "tenantId": "general-grievance-office",
+  "name": {
+    "en": "General Grievance Office"
+  },
+  "shortName": {
+    "en": "Grievance Office"
+  },
+  "status": "Active",
+  "defaultLanguage": "en",
+  "supportedLanguages": [
+    "en"
+  ],
+  "timezone": "Africa/Nairobi",
+  "calendar": "gregory",
+  "dateFormat": "medium",
+  "defaultLandingPage": "/tasks",
+  "deploymentMode": "SharedDatabase",
+  "connectionStringName": null,
+  "hosts": [],
+  "referenceNumber": {
+    "format": "{TENANT_PREFIX}-{YEAR}{MONTH}-{SEQUENCE:4}",
+    "tenantPrefix": "GGO",
+    "yearCalendar": "gregory",
+    "sequenceScope": "year"
+  },
+  "decisionNumber": {
+    "format": "{TENANT_PREFIX}-RES-{YEAR}-{SEQUENCE:4}",
+    "tenantPrefix": "GGO",
+    "yearCalendar": "gregory",
+    "sequenceScope": "year"
+  }
+}

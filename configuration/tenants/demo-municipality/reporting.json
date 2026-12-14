@@ -1,0 +1,19 @@
+{
+  "widgets": [
+    { "code": "my-queue", "type": "stat", "metric": "tasks.mine.open", "title": { "en": "My queue" }, "link": "/tasks", "tone": "info" },
+    { "code": "my-overdue", "type": "stat", "metric": "tasks.mine.overdue", "title": { "en": "Overdue in my queue" }, "link": "/tasks?overdue=true", "tone": "danger" },
+    { "code": "new-requests", "type": "stat", "metric": "complaints.status.new", "title": { "en": "New requests" }, "link": "/complaints?status=new", "tone": "info" },
+    { "code": "open", "type": "stat", "metric": "complaints.open", "title": { "en": "Open requests" }, "link": "/complaints?open=true", "tone": "accent" },
+    { "code": "by-category", "type": "bar", "metric": "complaints.byCategory", "title": { "en": "Requests by type" } },
+    { "code": "next", "type": "list", "metric": "tasks.mine.recent", "title": { "en": "Up next" }, "link": "/tasks" }
+  ],
+  "dashboards": [
+    { "roles": ["service-desk", "field-officer"], "widgets": ["my-queue", "my-overdue", "new-requests", "next"] },
+    { "roles": ["supervisor", "council-admin"], "widgets": ["open", "new-requests", "by-category", "next"] }
+  ],
+  "reports": [
+    { "code": "by-category", "metric": "complaints.byCategory", "title": { "en": "Requests by type" }, "exportable": true },
+    { "code": "by-department", "metric": "complaints.byUnit", "title": { "en": "Requests by department" }, "exportable": true },
+    { "code": "overdue", "metric": "complaints.overdueList", "title": { "en": "Overdue requests" }, "exportable": true }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "name": { "en": "Appeal to the Attorney General", "am": "ለጠቅላይ ዐቃቤ ሕጉ የሚቀርብ ይግባኝ", "om": "Oliyyannoo Abbaa Alangaa Olaanaaf dhiyaatu" },
+      "reviewAuthorityRole": "attorney-general",
+      "deadlineDays": 30,
+      "deadlineBasis": "decision-date",
+      "eligiblePetitioners": ["complainant", "victim", "legal-representative"],
+      "decisionTypes": ["upheld", "partially-upheld", "dismissed", "remanded"],
+      "final": true,
+      "requiredAttachments": []
+    }
+  ],
+  "exceptionalReview": {
+    "enabled": true,
+    "permission": "appeals.exceptional",
+    "description": { "en": "Appeals filed after the deadline may be admitted by an authorised officer with a recorded justification.", "am": "ከጊዜ ገደቡ በኋላ የቀረቡ ይግባኞች ምክንያቱ ተመዝግቦ በተፈቀደለት ባለሙያ ሊቀበሉ ይችላሉ።" }
+  },
+  "panels": {
+    "allowedSizes": [3, 5],
+    "defaultSize": 3,
+    "majority": "simple",
+    "chairRole": "panel-chair",
+    "memberRole": "panel-member",
+    "requireConflictOfInterestDeclaration": true,
+    "allowDissentingOpinions": true,
+    "tieBreaker": "chair",
+    "voteOptions": [
+      { "code": "uphold", "label": { "en": "Uphold the appeal", "am": "ይግባኙን መቀበል", "om": "Oliyyannoo fudhachuu" } },
+      { "code": "dismiss", "label": { "en": "Dismiss the appeal", "am": "ይግባኙን ውድቅ ማድረግ", "om": "Oliyyannoo kuffisuu" } },
+      { "code": "remand", "label": { "en": "Remand to the prosecutor", "am": "ወደ ዐቃቤ ሕጉ መመለስ", "om": "Abbaa alangaatti deebisuu" } }
+    ]
+  }
+}

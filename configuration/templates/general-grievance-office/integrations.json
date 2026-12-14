@@ -1,0 +1,1 @@
+{ "sms": { "provider": "log" }, "email": { "provider": "log", "fromAddress": "no-reply@riverside.example", "fromName": "Riverside Council" }, "identity": { "provider": "local" }, "fileStorage": { "provider": "local" } }

@@ -1,0 +1,149 @@
+{
+  "fallbackLanguage": "am",
+  "delivery": { "maxRetries": 3, "retryDelaySeconds": 60, "smsMaxSegments": 4 },
+  "designatedEmail": "complaints@harari-ag.example",
+  "additionalRecipients": [],
+  "events": [
+    { "code": "complaint-submitted", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-registered", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-rejected", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-referred", "enabled": true, "channels": ["sms"], "recipients": ["complainant"] },
+    { "code": "complaint-assigned", "enabled": true, "channels": ["in-app"], "recipients": ["assigned-officer"] },
+    { "code": "information-requested", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-escalated", "enabled": true, "channels": ["in-app"], "recipients": ["responsible-role"] },
+    { "code": "panel-review-started", "enabled": true, "channels": ["in-app"], "recipients": ["panel-member", "panel-chair"] },
+    { "code": "decision-issued", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-reopened", "enabled": true, "channels": ["sms"], "recipients": ["complainant"] },
+    { "code": "appeal-filed", "enabled": true, "channels": ["sms", "in-app"], "recipients": ["complainant", "responsible-role"] },
+    { "code": "deadline-approaching", "enabled": true, "channels": ["in-app"], "recipients": ["assigned-officer", "responsible-role"] },
+    { "code": "deadline-exceeded", "enabled": true, "channels": ["in-app"], "recipients": ["assigned-officer", "supervising-officer"] }
+  ],
+  "templates": [
+    {
+      "code": "complaint-submitted-sms-am", "name": "Complaint submission confirmation (SMS, Amharic)", "event": "complaint-submitted", "channel": "sms", "language": "am", "recipients": ["complainant"],
+      "body": "ቅሬታዎ ደርሶናል። የመለያ ቁጥር፦ {ReferenceNumber}። የመከታተያ ኮድ፦ {TrackingCode}። {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-sms-en", "name": "Complaint submission confirmation (SMS, English)", "event": "complaint-submitted", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "We have received your complaint. Reference: {ReferenceNumber}. Tracking code: {TrackingCode}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-email-en", "name": "Complaint submission confirmation (Email, English)", "event": "complaint-submitted", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "We received your complaint – {ReferenceNumber}",
+      "body": "Dear {ComplainantName},\n\nWe have received your complaint.\n\nReference number: {ReferenceNumber}\nTracking code: {TrackingCode}\nSubmission date: {SubmissionDate}\n\nPlease keep the reference number and tracking code to follow your complaint online.\n\nRegards,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-registered-sms-am", "name": "Complaint registration confirmation (SMS, Amharic)", "event": "complaint-registered", "channel": "sms", "language": "am", "recipients": ["complainant"],
+      "body": "ቅሬታዎ በተሳካ ሁኔታ ተመዝግቧል። የመለያ ቁጥር፦ {ReferenceNumber}። ይህን ቁጥር በመጠቀም ሂደቱን መከታተል ይችላሉ። {InstitutionName}"
+    },
+    {
+      "code": "complaint-registered-sms-en", "name": "Complaint registration confirmation (SMS, English)", "event": "complaint-registered", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Your complaint has been successfully registered. Reference Number: {ReferenceNumber}. You can track your complaint using this reference number. {InstitutionName}"
+    },
+    {
+      "code": "complaint-registered-sms-om", "name": "Complaint registration confirmation (SMS, Afaan Oromoo)", "event": "complaint-registered", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin keessan milkaa'inaan galmaa'eera. Lakkoofsa eenyummaa: {ReferenceNumber}. Lakkoofsa kana fayyadamuun adeemsa isaa hordofuu dandeessu. {InstitutionName}"
+    },
+    {
+      "code": "complaint-registered-email-en", "name": "Complaint registration confirmation (Email, English)", "event": "complaint-registered", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Complaint Registration Confirmation – {ReferenceNumber}",
+      "body": "Dear {ComplainantName},\n\nYour complaint has been successfully registered.\n\nYour complaint reference number is:\n\n{ReferenceNumber}\n\nSubmission Date: {SubmissionDate}\n\nCurrent Status: {ComplaintStatus}\n\nPlease retain your reference number for future communication.\n\nRegards,\n\n{InstitutionName}\n\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-registered-email-am", "name": "Complaint registration confirmation (Email, Amharic)", "event": "complaint-registered", "channel": "email", "language": "am", "recipients": ["complainant"],
+      "subject": "የቅሬታ ምዝገባ ማረጋገጫ – {ReferenceNumber}",
+      "body": "ውድ {ComplainantName}፣\n\nቅሬታዎ በተሳካ ሁኔታ ተመዝግቧል።\n\nየቅሬታዎ መለያ ቁጥር፦ {ReferenceNumber}\n\nየቀረበበት ቀን፦ {SubmissionDate}\n\nአሁን ያለበት ሁኔታ፦ {ComplaintStatus}\n\nለወደፊት ግንኙነት የመለያ ቁጥሩን ይያዙ።\n\nከሰላምታ ጋር\n\n{InstitutionName}\n\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-rejected-sms-am", "name": "Complaint rejected (SMS, Amharic)", "event": "complaint-rejected", "channel": "sms", "language": "am", "recipients": ["complainant"],
+      "body": "ቅሬታ {ReferenceNumber} ተቀባይነት አላገኘም። ለበለጠ መረጃ {InstitutionPhone} ይደውሉ። {InstitutionName}"
+    },
+    {
+      "code": "complaint-rejected-sms-en", "name": "Complaint rejected (SMS, English)", "event": "complaint-rejected", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Complaint {ReferenceNumber} could not be accepted. For details call {InstitutionPhone}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-referred-sms-en", "name": "Complaint referred (SMS, English)", "event": "complaint-referred", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Complaint {ReferenceNumber} has been referred to {ReferralInstitution}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-assigned-inapp-en", "name": "Case assigned (In-app, English)", "event": "complaint-assigned", "channel": "in-app", "language": "en", "recipients": ["assigned-officer"],
+      "subject": "Case {ComplaintReference} assigned to you",
+      "body": "Case {ComplaintReference} ({ComplaintCategory}) has been assigned to you. Response deadline: {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "complaint-assigned-inapp-am", "name": "Case assigned (In-app, Amharic)", "event": "complaint-assigned", "channel": "in-app", "language": "am", "recipients": ["assigned-officer"],
+      "subject": "ጉዳይ {ComplaintReference} ተመድቦልዎታል",
+      "body": "ጉዳይ {ComplaintReference} ({ComplaintCategory}) ተመድቦልዎታል። የጊዜ ገደብ፦ {ResponseDeadline}። {Remarks}"
+    },
+    {
+      "code": "information-requested-sms-am", "name": "Information requested (SMS, Amharic)", "event": "information-requested", "channel": "sms", "language": "am", "recipients": ["complainant"],
+      "body": "ቅሬታ {ReferenceNumber}፦ ተጨማሪ መረጃ ያስፈልጋል፦ {RequiredAction}። እስከ {ResponseDeadline} ድረስ ያቅርቡ። {InstitutionName}"
+    },
+    {
+      "code": "information-requested-sms-en", "name": "Information requested (SMS, English)", "event": "information-requested", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Complaint {ReferenceNumber}: we need more information: {RequiredAction}. Please respond by {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "information-requested-email-en", "name": "Information requested (Email, English)", "event": "information-requested", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Additional information needed – {ReferenceNumber}",
+      "body": "Dear {ComplainantName},\n\nTo continue handling your complaint {ReferenceNumber} we need the following information:\n\n{RequiredAction}\n\nPlease respond by {ResponseDeadline} using the tracking page or by contacting us.\n\nRegards,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-escalated-inapp-en", "name": "Case escalated (In-app, English)", "event": "complaint-escalated", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Case {ComplaintReference} escalated",
+      "body": "Case {ComplaintReference} has been escalated to {CurrentStage}. {Remarks}"
+    },
+    {
+      "code": "panel-review-started-inapp-en", "name": "Panel review started (In-app, English)", "event": "panel-review-started", "channel": "in-app", "language": "en", "recipients": ["panel-member", "panel-chair"],
+      "subject": "You are on the review panel for {ComplaintReference}",
+      "body": "You have been appointed to the review panel for case {ComplaintReference}. Please declare any conflict of interest and record your vote by {ResponseDeadline}."
+    },
+    {
+      "code": "panel-review-started-inapp-am", "name": "Panel review started (In-app, Amharic)", "event": "panel-review-started", "channel": "in-app", "language": "am", "recipients": ["panel-member", "panel-chair"],
+      "subject": "ለጉዳይ {ComplaintReference} የግምገማ ፓነል አባል ሆነዋል",
+      "body": "ለጉዳይ {ComplaintReference} የግምገማ ፓነል አባል ሆነው ተመድበዋል። የጥቅም ግጭት ካለ ያሳውቁ፤ እስከ {ResponseDeadline} ድረስ ድምፅዎን ይስጡ።"
+    },
+    {
+      "code": "decision-issued-sms-am", "name": "Decision issued (SMS, Amharic)", "event": "decision-issued", "channel": "sms", "language": "am", "recipients": ["complainant"],
+      "body": "በቅሬታ {ReferenceNumber} ላይ ውሳኔ ተሰጥቷል (ቁጥር {DecisionNumber})። ውሳኔ፦ {DecisionType}። {InstitutionName}"
+    },
+    {
+      "code": "decision-issued-sms-en", "name": "Decision issued (SMS, English)", "event": "decision-issued", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "A decision has been issued on complaint {ReferenceNumber} (No. {DecisionNumber}): {DecisionType}. {InstitutionName}"
+    },
+    {
+      "code": "decision-issued-email-en", "name": "Decision issued (Email, English)", "event": "decision-issued", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Decision on your complaint – {ReferenceNumber}",
+      "body": "Dear {ComplainantName},\n\nA decision has been issued on your complaint {ReferenceNumber}.\n\nDecision number: {DecisionNumber}\nDecision date: {DecisionDate}\nDecision: {DecisionType}\n\n{DecisionSummary}\n\nRegards,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-reopened-sms-en", "name": "Complaint reopened (SMS, English)", "event": "complaint-reopened", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Your complaint {ReferenceNumber} has been reopened for further handling. {InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-sms-en", "name": "Appeal filed (SMS, English)", "event": "appeal-filed", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "Your appeal on complaint {ReferenceNumber} has been registered and is under review. {InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-inapp-en", "name": "Appeal filed (In-app, English)", "event": "appeal-filed", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Appeal filed on {ReferenceNumber}",
+      "body": "An appeal has been filed on case {ComplaintReference}. Response deadline: {ResponseDeadline}."
+    },
+    {
+      "code": "deadline-approaching-inapp-en", "name": "Deadline approaching (In-app, English)", "event": "deadline-approaching", "channel": "in-app", "language": "en", "recipients": ["assigned-officer", "responsible-role"],
+      "subject": "Deadline approaching: {ComplaintReference}",
+      "body": "The {CurrentStage} stage of case {ComplaintReference} is due on {ResponseDeadline}."
+    },
+    {
+      "code": "deadline-approaching-inapp-am", "name": "Deadline approaching (In-app, Amharic)", "event": "deadline-approaching", "channel": "in-app", "language": "am", "recipients": ["assigned-officer", "responsible-role"],
+      "subject": "የጊዜ ገደብ እየደረሰ ነው፦ {ComplaintReference}",
+      "body": "የጉዳይ {ComplaintReference} የ{CurrentStage} ደረጃ የጊዜ ገደብ {ResponseDeadline} ነው።"
+    },
+    {
+      "code": "deadline-exceeded-inapp-en", "name": "Deadline exceeded (In-app, English)", "event": "deadline-exceeded", "channel": "in-app", "language": "en", "recipients": ["assigned-officer", "supervising-officer"],
+      "subject": "Overdue: {ComplaintReference}",
+      "body": "The {CurrentStage} stage of case {ComplaintReference} was due on {ResponseDeadline} and is now overdue."
+    }
+  ]
+}

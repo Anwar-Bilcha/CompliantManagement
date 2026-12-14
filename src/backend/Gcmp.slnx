@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="../../tests/backend/Gcmp.Tests/Gcmp.Tests.csproj" />
+  <Project Path="Gcmp.Api/Gcmp.Api.csproj" />
+  <Project Path="Gcmp.Application/Gcmp.Application.csproj" />
+  <Project Path="Gcmp.Configuration/Gcmp.Configuration.csproj" />
+  <Project Path="Gcmp.Domain/Gcmp.Domain.csproj" />
+  <Project Path="Gcmp.Infrastructure/Gcmp.Infrastructure.csproj" />
+  <Project Path="Gcmp.SharedKernel/Gcmp.SharedKernel.csproj" />
+</Solution>

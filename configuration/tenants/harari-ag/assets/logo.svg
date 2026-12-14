@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Placeholder logo">
+  <title>Placeholder logo — replace with the institution's official logo</title>
+  <path d="M32 4 56 13v17c0 15-10 26-24 30C18 56 8 45 8 30V13z" fill="#0B5A8C"/>
+  <path d="M32 10 50 17v13c0 11.6-7.4 20.4-18 23.8C21.4 50.4 14 41.6 14 30V17z" fill="#ffffff" fill-opacity=".12"/>
+  <path d="M32 18v24M22 24h20M22 24l-5 10h10zM42 24l-5 10h10zM26 44h12" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

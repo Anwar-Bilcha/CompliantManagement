@@ -1,0 +1,472 @@
+// Binding API contract types — mirrors docs/api-contract.md exactly. Do not diverge.
+
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'accent';
+
+export interface PagedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+}
+
+export interface CodeLabel { code: string; label: string }
+export interface Option { value: string; label: string; parent?: string | null; description?: string | null; tone?: Tone | null }
+export interface StatusRef { code: string; label: string; tone: Tone; icon?: string | null }
+export interface PriorityRef { code: string; label: string; tone: Tone; rank: number }
+export interface UserRef { id: string; name: string }
+
+export interface ApiFieldError {
+  field: string;
+  code: string;
+  message: string;
+  params?: Record<string, unknown>;
+}
+
+export interface ApiProblem {
+  type?: string;
+  title: string;
+  status: number;
+  detail?: string;
+  code?: string;
+  traceId?: string;
+  errors?: ApiFieldError[];
+}
+
+// ---------- Dynamic fields ----------
+export type FieldType =
+  | 'text' | 'textarea' | 'number' | 'date' | 'daterange' | 'datetime' | 'select' | 'multiselect'
+  | 'checkbox' | 'radio' | 'email' | 'phone' | 'url' | 'file';
+
+export type RuleOperator = 'eq' | 'neq' | 'in' | 'notIn' | 'gt' | 'gte' | 'lt' | 'lte' | 'exists' | 'notExists' | 'contains';
+
+export type RuleCondition =
+  | { all: RuleCondition[] }
+  | { any: RuleCondition[] }
+  | { not: RuleCondition }
+  | { field: string; op: RuleOperator; value?: unknown };
+
+export interface FieldOptionsSource { list: string; dependsOn?: string | null; role?: string | null; searchable?: boolean }
+
+export interface FieldDefinition {
+  key: string;
+  type: FieldType;
+  label: string;
+  help?: string | null;
+  placeholder?: string | null;
+  required: boolean;
+  minLength?: number | null;
+  maxLength?: number | null;
+  min?: number | null;
+  max?: number | null;
+  pattern?: string | null;
+  patternMessage?: string | null;
+  options?: FieldOptionsSource | null;
+  visibleWhen?: RuleCondition | null;
+  validation?: { notAfter?: string | null; notBefore?: string | null; minItems?: number | null; maxItems?: number | null } | null;
+}
+
+// ---------- Public ----------
+export interface LanguageInfo { code: string; name: string; nativeName: string; direction: 'ltr' | 'rtl'; script: string; locale: string; uiFallback: string[] }
+
+export interface PublicTenantProfile {
+  tenantId: string;
+  name: string;
+  shortName: string;
+  defaultLanguage: string;
+  languages: LanguageInfo[];
+  calendar: 'ethiopic' | 'gregory';
+  timezone: string;
+  branding: {
+    logoUrl: string | null;
+    faviconUrl: string | null;
+    primaryColor: string;
+    secondaryColor: string;
+    accentColor: string;
+    fontFamily: string | null;
+    headerTitle: string;
+    headerSubtitle: string | null;
+    footerText: string | null;
+    loginTitle: string | null;
+    loginMessage: string | null;
+    contact: { address: string | null; phone: string | null; email: string | null; website: string | null };
+  };
+  publicPortal: { enabled: boolean; anonymousSubmission: boolean; confidentialSubmission: boolean; citizenRegistration: boolean; tracking: boolean; introText: string | null };
+  terminology: Record<string, string>;
+  configurationVersion: number;
+}
+
+export interface CategoryDefinition {
+  value: string;
+  label: string;
+  parent: string;
+  description: string | null;
+  subcategories: Option[];
+  fields: FieldDefinition[];
+  requiredAttachments: Option[];
+}
+
+export interface UploadPolicy { allowedExtensions: string[]; maxFileSizeMb: number; maxFiles: number }
+
+export interface ComplaintFormDefinition {
+  complaintTypes: Option[];
+  categories: CategoryDefinition[];
+  commonFields: FieldDefinition[];
+  confidentialityOptions: Option[];
+  subject: { minLength: number; maxLength: number };
+  description: { minLength: number; maxLength: number };
+  upload: UploadPolicy;
+  evidenceTypes: Option[];
+  intakeChannels: Option[] | null;
+}
+
+export type Confidentiality = 'public' | 'confidential' | 'anonymous';
+
+export interface ComplaintSubmission {
+  complaintType: string;
+  category: string;
+  subcategory?: string | null;
+  confidentiality: Confidentiality;
+  subject: string;
+  description: string;
+  fields: Record<string, unknown>;
+  complainant?: { fullName: string; phone?: string | null; email?: string | null; preferredLanguage?: string | null } | null;
+  intakeChannel?: string | null;
+}
+
+export interface ComplaintSubmissionResult {
+  id: string;
+  referenceNumber: string;
+  trackingCode: string;
+  status: StatusRef;
+  submittedAt: string;
+  uploadToken: string | null;
+  possibleDuplicate: boolean;
+}
+
+export interface PublicTrackingResult {
+  referenceNumber: string;
+  status: StatusRef;
+  stage: string;
+  category: string;
+  submittedAt: string;
+  lastUpdatedAt: string;
+  informationRequested: boolean;
+  requestedInformation: string | null;
+  timeline: { at: string; label: string }[];
+  decision: { number: string; type: string; decidedAt: string } | null;
+}
+
+// ---------- Auth ----------
+export interface CurrentUser {
+  id: string;
+  userName: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  tenantId: string | null;
+  isPlatformAdmin: boolean;
+  preferredLanguage: string | null;
+  preferredPageSize: number | null;
+  roles: CodeLabel[];
+  permissions: string[];
+  unit: CodeLabel | null;
+}
+
+export interface LoginResponse { accessToken: string; expiresAt: string; user: CurrentUser }
+
+// ---------- Client configuration ----------
+export interface NavItem { key: string; label: string; path: string; icon: string; order: number; group: 'main' | 'admin' | 'platform'; badge?: 'tasks' | null }
+
+export interface ClientConfiguration {
+  configurationVersion: number;
+  modules: string[];
+  features: Record<string, boolean>;
+  navigation: NavItem[];
+  statuses: StatusRef[];
+  priorities: PriorityRef[];
+  listing: { pageSizeOptions: number[]; defaultPageSize: number; maxPageSize: number };
+  terminology: Record<string, string>;
+  calendar: 'ethiopic' | 'gregory';
+  timezone: string;
+}
+
+// ---------- Complaints ----------
+export interface ComplaintListItem {
+  id: string;
+  referenceNumber: string;
+  subject: string;
+  complaintType: CodeLabel;
+  category: CodeLabel;
+  status: StatusRef;
+  priority: PriorityRef;
+  confidentiality: Confidentiality;
+  assignedUnit: CodeLabel | null;
+  assignedUser: UserRef | null;
+  complainantName: string | null;
+  submittedAt: string;
+  lastUpdatedAt: string;
+  dueAt: string | null;
+  isOverdue: boolean;
+}
+
+export interface ChecklistQuestion {
+  code: string;
+  text: string;
+  responseType: 'yes-no' | 'yes-no-na' | 'text';
+  required: boolean;
+  commentRequired: 'never' | 'always' | 'when-no';
+}
+
+export interface ChecklistDefinition { code: string; name: string; questions: ChecklistQuestion[] }
+
+export interface WorkflowActionDefinition {
+  code: string;
+  label: string;
+  outcome: string | null;
+  tone: 'primary' | 'secondary' | 'danger' | 'success';
+  requiresConfirmation: boolean;
+  confirmationMessage: string | null;
+  fields: FieldDefinition[];
+  checklist: ChecklistDefinition | null;
+  nextStage: CodeLabel | null;
+}
+
+export type ConflictState = 'pending' | 'cleared' | 'conflict';
+
+export interface PanelState {
+  id: string;
+  status: 'voting' | 'concluded';
+  size: number;
+  majorityRule: string;
+  members: { userId: string; name: string; role: 'chair' | 'member'; conflict: ConflictState; hasVoted: boolean }[];
+  voteOptions: Option[];
+  me: { role: 'chair' | 'member'; conflict: ConflictState; vote: string | null } | null;
+  outcome: CodeLabel | null;
+  tally: { option: CodeLabel; count: number }[] | null;
+  dissentingOpinions: { member: string; vote: string; opinion: string }[] | null;
+}
+
+export interface WorkflowState {
+  workflowCode: string;
+  workflowName: string;
+  stage: CodeLabel;
+  status: StatusRef;
+  isFinal: boolean;
+  responsible: { role: CodeLabel | null; unit: CodeLabel | null; user: UserRef | null; waitingOn: 'complainant' | null };
+  pendingAction: string | null;
+  dueAt: string | null;
+  isOverdue: boolean;
+  availableActions: WorkflowActionDefinition[];
+  panel: PanelState | null;
+}
+
+export interface ComplaintDetail {
+  id: string;
+  referenceNumber: string;
+  subject: string;
+  description: string;
+  complaintType: CodeLabel;
+  category: CodeLabel;
+  subcategory: CodeLabel | null;
+  priority: PriorityRef;
+  status: StatusRef;
+  confidentiality: Confidentiality;
+  intakeChannel: CodeLabel | null;
+  submittedAt: string;
+  registeredAt: string | null;
+  closedAt: string | null;
+  lastUpdatedAt: string;
+  dueAt: string | null;
+  isOverdue: boolean;
+  complainant: { name: string | null; phone: string | null; email: string | null; preferredLanguage: string | null; isAnonymous: boolean; masked: boolean } | null;
+  assignedUnit: CodeLabel | null;
+  assignedUser: UserRef | null;
+  fields: { key: string; label: string; value: string; type: FieldType }[];
+  appealLevel: number;
+  decisions: { id: string; number: string; type: CodeLabel; summary: string; decidedAt: string; decidedBy: string; appealLevel: number }[];
+  workflow: WorkflowState;
+  capabilities: { canAddNote: boolean; canAddInternalNote: boolean; canUploadEvidence: boolean; canViewEvidence: boolean };
+}
+
+export interface ChecklistAnswer { answer: string; comment?: string | null }
+
+export interface WorkflowActionRequest {
+  expectedStage: string;
+  values: Record<string, unknown>;
+  checklist?: Record<string, ChecklistAnswer>;
+}
+
+export type TimelineKind = 'submission' | 'transition' | 'assignment' | 'note' | 'evidence' | 'decision' | 'appeal' | 'panel' | 'system';
+
+export interface TimelineEntry {
+  id: string;
+  at: string;
+  kind: TimelineKind;
+  action: string;
+  actionCode: string | null;
+  fromStage: string | null;
+  toStage: string | null;
+  actor: string;
+  remarks: string | null;
+}
+
+export interface CaseNote { id: string; body: string; isInternal: boolean; author: string; createdAt: string }
+
+export interface EvidenceItem {
+  id: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  evidenceType: CodeLabel;
+  description: string | null;
+  sha256: string;
+  uploadedBy: string;
+  uploadedAt: string;
+}
+
+// ---------- Tasks ----------
+export interface TaskItem {
+  id: string;
+  title: string;
+  stage: CodeLabel;
+  complaintId: string;
+  referenceNumber: string;
+  complaintSubject: string;
+  category: CodeLabel;
+  status: 'open' | 'completed' | 'cancelled';
+  caseStatus: StatusRef;
+  priority: PriorityRef;
+  assignedAt: string;
+  dueAt: string | null;
+  isOverdue: boolean;
+  completedAt: string | null;
+  assignedRole: CodeLabel | null;
+  assignedUnit: CodeLabel | null;
+  assignedUser: UserRef | null;
+}
+
+export interface TaskSummary { open: number; overdue: number; dueSoon: number }
+
+// ---------- Dashboard & reports ----------
+export interface DashboardWidget {
+  code: string;
+  type: 'stat' | 'bar' | 'list';
+  title: string;
+  tone: Tone | null;
+  link: string | null;
+  value: number | null;
+  series: { code: string; label: string; value: number }[] | null;
+  items: { id: string; title: string; subtitle: string | null; link: string; status: StatusRef | null; dueAt: string | null; isOverdue: boolean }[] | null;
+}
+
+export interface ReportDefinition { code: string; title: string; description: string | null; exportable: boolean }
+
+export interface ReportResult {
+  code: string;
+  title: string;
+  generatedAt: string;
+  columns: { key: string; label: string; type: 'text' | 'number' | 'date' | 'percent' }[];
+  rows: Record<string, string | number | null>[];
+  chart: { labelKey: string; valueKey: string } | null;
+}
+
+// ---------- Notifications ----------
+export interface NotificationItem { id: string; subject: string; body: string; eventCode: string; createdAt: string; readAt: string | null; link: string | null }
+export type NotificationPage = PagedResult<NotificationItem> & { unreadCount: number };
+
+// ---------- Administration ----------
+export interface AdminUser {
+  id: string;
+  userName: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  unit: CodeLabel | null;
+  roles: CodeLabel[];
+  isActive: boolean;
+  preferredLanguage: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export type ConfigStatus = 'Draft' | 'Validated' | 'PendingApproval' | 'Approved' | 'Active' | 'Archived';
+
+export interface ConfigVersionSummary {
+  id: string;
+  versionNumber: number;
+  status: ConfigStatus;
+  changeDescription: string | null;
+  createdBy: string;
+  createdAt: string;
+  modifiedBy: string | null;
+  modifiedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  activatedAt: string | null;
+  effectiveDate: string | null;
+  isValid: boolean | null;
+}
+
+export interface ValidationIssue { section: string; path: string; code: string; message: string }
+export interface ValidationReport { isValid: boolean; errors: ValidationIssue[]; warnings: ValidationIssue[] }
+export interface ConfigVersionDetail extends ConfigVersionSummary { sections: string[]; validation: ValidationReport | null }
+export interface ConfigDiffEntry { section: string; path: string; change: 'added' | 'removed' | 'modified'; before: string | null; after: string | null }
+export interface PermissionCatalogEntry { code: string; module: string; description: string }
+
+export interface NotificationCatalog {
+  channels: { code: string; label: string; external: boolean; requiresSubject: boolean }[];
+  recipientTypes: Option[];
+  languages: Option[];
+  events: {
+    code: string;
+    label: string;
+    enabled: boolean;
+    mandatoryPlaceholders: string[];
+    placeholders: { key: string; label: string; group: string; sample: string; channels: string[] }[];
+  }[];
+}
+
+export interface TemplateSummary {
+  id: string;
+  code: string;
+  name: string;
+  event: CodeLabel;
+  channel: CodeLabel;
+  language: CodeLabel;
+  recipients: CodeLabel[];
+  isActive: boolean;
+  version: number;
+  modifiedBy: string | null;
+  modifiedAt: string | null;
+}
+
+export interface TemplateDetail extends TemplateSummary {
+  subject: string | null;
+  body: string;
+  versions: { version: number; subject: string | null; body: string; modifiedBy: string; modifiedAt: string; changeNote: string | null }[];
+}
+
+export interface TemplatePreview {
+  subject: string | null;
+  body: string;
+  html: string | null;
+  characterCount: number;
+  smsSegments: number | null;
+  encoding: 'GSM-7' | 'UCS-2' | null;
+  validation: { isValid: boolean; issues: { code: string; message: string; placeholder: string | null }[] };
+}
+
+export interface AuditEntry { id: string; at: string; user: string | null; action: string; entityType: string; entityId: string | null; details: string | null; ipAddress: string | null }
+
+// ---------- Platform ----------
+export interface TenantSummary {
+  tenantId: string;
+  name: string;
+  status: 'Active' | 'Suspended' | 'Onboarding';
+  deploymentMode: 'SharedDatabase' | 'DedicatedDatabase';
+  activeConfigurationVersion: number | null;
+  createdAt: string;
+}
+
+export interface ConfigurationTemplate { code: string; name: string; description: string }
