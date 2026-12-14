@@ -69,20 +69,6 @@ public sealed class TenantConfiguration
         return result;
     }
 
-    /// <summary>Effective permissions of a set of roles, restricted to the platform catalog and tenant scope.</summary>
-    public IReadOnlySet<string> PermissionsFor(IEnumerable<string> roles, PlatformConfiguration platform)
-    {
-        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var role in roles)
-            if (Permissions.Assignments.TryGetValue(role, out var perms))
-                foreach (var p in perms)
-                {
-                    var def = platform.Permissions.Permissions.FirstOrDefault(d => d.Code.Equals(p, StringComparison.OrdinalIgnoreCase));
-                    if (def is not null && def.Scope != "platform") result.Add(def.Code);
-                }
-        return result;
-    }
-
     /// <summary>Language resolution chain: requested → configured fallbacks → tenant default → English.</summary>
     public IReadOnlyList<string> LanguageChain(string? requested)
     {

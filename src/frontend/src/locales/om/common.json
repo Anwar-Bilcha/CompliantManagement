@@ -25,6 +25,7 @@
     "reports": "Gabaasota",
     "notifications": "Beeksisota",
     "adminUsers": "Fayyadamtoota",
+    "adminRoles": "Gaheewwan",
     "adminConfiguration": "Qindaa'ina",
     "adminTemplates": "Unkaalee beeksisaa",
     "adminAudit": "Galmee odiitii",
@@ -577,6 +578,68 @@
       "fields": { "userName": "Maqaa fayyadamaa", "fullName": "Maqaa guutuu", "email": "Imeelii", "phone": "Bilbila", "unit": "Kutaa hojii", "roles": "Gaheewwan", "preferredLanguage": "Afaan filatame", "password": "Jecha icciitii jalqabaa", "isActive": "Herregni hojii irra jira" },
       "filters": { "role": "Gahee", "unit": "Kutaa hojii", "active": "Haala" },
       "never": "Gonkumaa"
+    },
+    "roles": {
+      "title": "Gaheewwan",
+      "description": "Gaheen walitti qabama hayyamootaati. Hojii namoonni hojjetaniif gaheewwan uumaatii, fayyadamtootaaf gaheewwan isaan barbaachisan kennaa.",
+      "new": "Gahee haaraa",
+      "newTitle": "Gahee uumaa",
+      "edit": "Gahee gulaalaa",
+      "created": "Gaheen {{name}} uumameera.",
+      "updated": "Gaheen {{name}} kuufameera.",
+      "activated": "Gaheen {{name}} irra deebiin hojiirra ooleera.",
+      "deactivated": "Gaheen {{name}} dhaabbateera.",
+      "system": "Kan sirnaa",
+      "custom": "Kan fayyadamaan uume",
+      "systemNotice": "Gaheen kun adeemsa hojii dhimmaatiin itti fayyadama. Koodiin isaa jijjiiramuu hin danda'u, dhaabbachuus hin danda'u; garuu maqaa, argannoo dhimmaa fi hayyamoota isaa jijjiiruu dandeessu.",
+      "usersNotice_one": "Fayyadamaan {{count}} gahee kana qaba. Jijjiiramni yeroo kuustan battalumatti hojiirra oola.",
+      "usersNotice_other": "Fayyadamtoonni {{count}} gahee kana qabu. Jijjiiramni yeroo kuustan battalumatti hojiirra oola.",
+      "details": "Bal'ina gahee",
+      "permissions": "Hayyamoota",
+      "permissionsHelp": "Hayyamoota gaheen kun barbaadu mallatteessaa. Hayyamoota moojuulii tokkoo hunda fudhachuuf «Hunda filadhu» fayyadamaa.",
+      "permissionsRequired": "Yoo xiqqaate hayyama tokko filadhaa.",
+      "selectAll": "Hunda filadhu",
+      "selectAllIn": "Hayyamoota {{module}} keessa jiran hunda filadhu",
+      "selectedOf": "{{total}} keessaa {{count}} filatameera",
+      "selectedTotal_one": "Hayyamni {{count}} filatameera",
+      "selectedTotal_other": "Hayyamoonni {{count}} filatamaniiru",
+      "confirmDeactivateTitle": "Gaheen kun haa dhaabbatu?",
+      "confirmDeactivate": "Namoonni gahee kana qaban hayyamoota isaa battalumatti dhabu. Booda irra deebiin hojiirra oolchuu dandeessu.",
+      "invalidCode": "Qubee xixiqqaa, lakkoofsa ykn sararaa 3 hanga 50 fayyadamaa; qubeedhaan jalqabaa.",
+      "nameRequired": "Maqaa afaan {{language}}tiin galchaa.",
+      "scopeRequired": "Argannoo dhimmaa filadhaa.",
+      "fields": {
+        "code": "Koodii",
+        "codeHelp": "Sirna keessatti kan itti fayyadamamu: qubee xixiqqaa, lakkoofsa ykn sararaa 3 hanga 50, qubeedhaan kan jalqabu. Booda jijjiiramuu hin danda'u.",
+        "nameIn": "Maqaa ({{language}})",
+        "descriptionIn": "Ibsa ({{language}})",
+        "scope": "Argannoo dhimmaa",
+        "scopeHelp": "Dhimmoota namoonni gahee kana qaban ilaaluu danda'an."
+      },
+      "scopes": {
+        "assigned": "Dhimmoota ramadaman qofa",
+        "unit": "Kutaa ofii fi kutaalee isaa jalaa",
+        "tenant": "Dhaabbata guutuu",
+        "own": "Galmee ofii qofa"
+      },
+      "scopeHints": {
+        "assigned": "Dhimmoota namichaaf ykn gahee kanaaf ramadaman qofa.",
+        "unit": "Dhimmoota kutaa namichaa fi kutaalee isaa jalatti qabaman.",
+        "tenant": "Dhimmoota dhaabbata keessa jiran hunda.",
+        "own": "Galmee namichi uume qofa."
+      },
+      "columns": {
+        "name": "Gahee",
+        "scope": "Argannoo dhimmaa",
+        "permissions": "Hayyamoota",
+        "users": "Fayyadamtoota",
+        "type": "Gosa",
+        "status": "Haala"
+      },
+      "filters": {
+        "status": "Haala",
+        "type": "Gosa"
+      }
     },
     "config": {
       "title": "Qindaa'ina",

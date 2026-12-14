@@ -23,7 +23,7 @@ public sealed record PreferencesRequest(string? PreferredLanguage, int? Preferre
 public sealed class AuthService(
     ITenantContext tenant, ITenantDbContext db, IPlatformDbContext platformDb, IPasswordHasher hasher, ITokenService tokens,
     PlatformConfiguration platform, ITenantConfigurationProvider configs, IUserContextAccessor userContext, ICurrentUser currentUser,
-    LabelsFactory labelsFactory, AuditService audit, IClock clock)
+    LabelsFactory labelsFactory, IRoleDirectory roleDirectory, AuditService audit, IClock clock)
 {
     public async Task<LoginResult> LoginTenantUserAsync(LoginRequest request, CancellationToken ct)
     {
@@ -56,7 +56,7 @@ public sealed class AuthService(
         audit.Record("auth.login", "User", user.Id.ToString(), null, user.Id, user.UserName);
         await db.SaveChangesAsync(ct);
 
-        var dto = BuildTenantUserDto(user, config, labels.Language);
+        var dto = await BuildTenantUserDtoAsync(user, config, labels.Language, ct);
         return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, tenantId, false), dto, ct);
     }
 
@@ -110,7 +110,7 @@ public sealed class AuthService(
         var user = await db.Users.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Id == stored.UserId, ct);
         if (user is null || !user.IsActive) throw new UnauthorizedException("The session has expired.", "auth.expired");
         var config = await configs.GetActiveAsync(stored.TenantId, ct);
-        var dto = BuildTenantUserDto(user, config, labelsFactory.For(config).Language);
+        var dto = await BuildTenantUserDtoAsync(user, config, labelsFactory.For(config).Language, ct);
         return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, stored.TenantId, false), dto, ct);
     }
 
@@ -135,7 +135,7 @@ public sealed class AuthService(
         }
         var ctx = await userContext.GetAsync(ct);
         var user = await db.Users.AsNoTracking().Include(u => u.Roles).FirstAsync(u => u.Id == ctx.UserId, ct);
-        return BuildTenantUserDto(user, ctx.Config, labelsFactory.For(ctx.Config).Language);
+        return await BuildTenantUserDtoAsync(user, ctx.Config, labelsFactory.For(ctx.Config).Language, ct);
     }
 
     public async Task<CurrentUserDto> UpdatePreferencesAsync(PreferencesRequest request, CancellationToken ct)
@@ -155,7 +155,7 @@ public sealed class AuthService(
             user.PreferredPageSize = size;
         }
         await db.SaveChangesAsync(ct);
-        return BuildTenantUserDto(user, ctx.Config, labelsFactory.For(ctx.Config).Language);
+        return await BuildTenantUserDtoAsync(user, ctx.Config, labelsFactory.For(ctx.Config).Language, ct);
     }
 
     public static IReadOnlyList<string> PasswordPolicyErrors(string password, PasswordPolicy policy)
@@ -169,15 +169,16 @@ public sealed class AuthService(
         return errors;
     }
 
-    private CurrentUserDto BuildTenantUserDto(User user, TenantConfiguration config, string language)
+    private async Task<CurrentUserDto> BuildTenantUserDtoAsync(User user, TenantConfiguration config, string language, CancellationToken ct)
     {
         var chain = config.LanguageChain(language);
-        var roles = user.Roles.Select(r => r.RoleCode).Where(r => config.Role(r) is not null).ToList();
+        var roleSet = await roleDirectory.GetAsync(ct);
+        var roles = user.Roles.Select(r => r.RoleCode).Where(r => roleSet.Active(r) is not null).ToList();
         var unit = config.Unit(user.UnitCode);
         return new CurrentUserDto(user.Id, user.UserName, user.FullName, user.Email, user.Phone, user.TenantId, false,
             user.PreferredLanguage, user.PreferredPageSize,
-            roles.Select(r => new CodeLabel(r, LocalizedTextResolver.Resolve(config.Role(r)!.Name, chain))).ToList(),
-            config.PermissionsFor(roles, platform).OrderBy(p => p).ToList(),
+            roles.Select(r => new CodeLabel(r, LocalizedTextResolver.Resolve(roleSet.Get(r)!.Name, chain))).ToList(),
+            roleSet.PermissionsFor(roles, platform).OrderBy(p => p, StringComparer.Ordinal).ToList(),
             unit is null ? null : new CodeLabel(unit.Code, LocalizedTextResolver.Resolve(unit.Name, chain)));
     }
 

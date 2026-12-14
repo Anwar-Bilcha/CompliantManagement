@@ -1,5 +1,5 @@
 import {
-  Bell, Building, ChartColumn, Circle, CircleCheck, CircleX, ClipboardCheck, FileText, Gavel, Hourglass, Inbox,
+  Bell, Building, ChartColumn, Circle, CircleCheck, CircleX, ClipboardCheck, FileText, Gavel, Hourglass, Inbox, KeyRound,
   LayoutDashboard, LoaderCircle, Mail, Scale, Search, Settings, Share2, ShieldCheck, Users, Landmark, type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
@@ -32,6 +32,7 @@ const ICONS: Record<string, LucideIcon> = {
   'x-circle': CircleX,
   'circle-x': CircleX,
   share: Share2,
+  'key-round': KeyRound,
 };
 
 export function Icon({ iconName, ...props }: { iconName: string | null | undefined } & Omit<LucideProps, 'name'>) {

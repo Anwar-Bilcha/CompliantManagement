@@ -25,6 +25,7 @@
     "reports": "ሪፖርቶች",
     "notifications": "ማሳወቂያዎች",
     "adminUsers": "ተጠቃሚዎች",
+    "adminRoles": "ሚናዎች",
     "adminConfiguration": "ውቅረት",
     "adminTemplates": "የማሳወቂያ አብነቶች",
     "adminAudit": "የኦዲት መዝገብ",
@@ -577,6 +578,68 @@
       "fields": { "userName": "የተጠቃሚ ስም", "fullName": "ሙሉ ስም", "email": "ኢሜይል", "phone": "ስልክ", "unit": "የሥራ ክፍል", "roles": "ሚናዎች", "preferredLanguage": "ተመራጭ ቋንቋ", "password": "የመጀመሪያ የይለፍ ቃል", "isActive": "መለያው ንቁ ነው" },
       "filters": { "role": "ሚና", "unit": "የሥራ ክፍል", "active": "ሁኔታ" },
       "never": "በጭራሽ"
+    },
+    "roles": {
+      "title": "ሚናዎች",
+      "description": "ሚና የፈቃዶች ስብስብ ነው። ሰዎች ለሚሠሩት ሥራ ሚናዎችን ይፍጠሩ፤ ከዚያም ለተጠቃሚዎች የሚያስፈልጓቸውን ሚናዎች ይስጡ።",
+      "new": "አዲስ ሚና",
+      "newTitle": "ሚና ይፍጠሩ",
+      "edit": "ሚናውን ያስተካክሉ",
+      "created": "{{name}} ሚና ተፈጥሯል።",
+      "updated": "{{name}} ሚና ተቀምጧል።",
+      "activated": "{{name}} ሚና እንደገና ሥራ ላይ ውሏል።",
+      "deactivated": "{{name}} ሚና ተሰናክሏል።",
+      "system": "የሥርዓት",
+      "custom": "በተጠቃሚ የተፈጠረ",
+      "systemNotice": "ይህ ሚና በጉዳይ የሥራ ሂደቱ ጥቅም ላይ ይውላል። ኮዱ ሊቀየር አይችልም፤ ሊሰናከልም አይችልም። ነገር ግን ስሙን፣ የጉዳይ መዳረሻውንና ፈቃዶቹን መቀየር ይችላሉ።",
+      "usersNotice_one": "{{count}} ተጠቃሚ ይህ ሚና አለው። ለውጦቹ ሲያስቀምጡ ወዲያውኑ ተግባራዊ ይሆናሉ።",
+      "usersNotice_other": "{{count}} ተጠቃሚዎች ይህ ሚና አላቸው። ለውጦቹ ሲያስቀምጡ ወዲያውኑ ተግባራዊ ይሆናሉ።",
+      "details": "የሚናው ዝርዝር",
+      "permissions": "ፈቃዶች",
+      "permissionsHelp": "ይህ ሚና የሚያስፈልጉትን ፈቃዶች ምልክት ያድርጉ። የአንድን ሞጁል ሁሉንም ፈቃዶች ለመውሰድ «ሁሉንም ምረጥ»ን ይጠቀሙ።",
+      "permissionsRequired": "ቢያንስ አንድ ፈቃድ ይምረጡ።",
+      "selectAll": "ሁሉንም ምረጥ",
+      "selectAllIn": "በ{{module}} ውስጥ ያሉትን ሁሉንም ፈቃዶች ምረጥ",
+      "selectedOf": "ከ{{total}} ውስጥ {{count}} ተመርጠዋል",
+      "selectedTotal_one": "{{count}} ፈቃድ ተመርጧል",
+      "selectedTotal_other": "{{count}} ፈቃዶች ተመርጠዋል",
+      "confirmDeactivateTitle": "ይህ ሚና ይሰናከል?",
+      "confirmDeactivate": "ይህ ሚና ያላቸው ሰዎች ፈቃዶቹን ወዲያውኑ ያጣሉ። በኋላ እንደገና ሥራ ላይ ማዋል ይችላሉ።",
+      "invalidCode": "ከ3 እስከ 50 የሚደርሱ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች ወይም ሰረዞች ይጠቀሙ፤ በፊደል ይጀምሩ።",
+      "nameRequired": "ስሙን በ{{language}} ያስገቡ።",
+      "scopeRequired": "የጉዳይ መዳረሻውን ይምረጡ።",
+      "fields": {
+        "code": "ኮድ",
+        "codeHelp": "በሥርዓቱ ውስጥ የሚያገለግል መለያ፤ ከ3 እስከ 50 የሚደርሱ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች ወይም ሰረዞች፣ በፊደል የሚጀምር። በኋላ ሊቀየር አይችልም።",
+        "nameIn": "ስም ({{language}})",
+        "descriptionIn": "መግለጫ ({{language}})",
+        "scope": "የጉዳይ መዳረሻ",
+        "scopeHelp": "ይህ ሚና ያላቸው ሰዎች የትኞቹን ጉዳዮች ማየት እንደሚችሉ።"
+      },
+      "scopes": {
+        "assigned": "የተመደቡ ጉዳዮች ብቻ",
+        "unit": "የራስ የሥራ ክፍልና ንዑሳን ክፍሎቹ",
+        "tenant": "መላው ተቋም",
+        "own": "የራስ መዛግብት ብቻ"
+      },
+      "scopeHints": {
+        "assigned": "ለሰውየው ወይም ለዚህ ሚና የተመደቡ ጉዳዮች ብቻ።",
+        "unit": "በሰውየው የሥራ ክፍልና ከሥሩ ባሉ ክፍሎች የሚያዙ ጉዳዮች።",
+        "tenant": "በተቋሙ ውስጥ ያሉ ሁሉም ጉዳዮች።",
+        "own": "ሰውየው የፈጠራቸው መዛግብት ብቻ።"
+      },
+      "columns": {
+        "name": "ሚና",
+        "scope": "የጉዳይ መዳረሻ",
+        "permissions": "ፈቃዶች",
+        "users": "ተጠቃሚዎች",
+        "type": "ዓይነት",
+        "status": "ሁኔታ"
+      },
+      "filters": {
+        "status": "ሁኔታ",
+        "type": "ዓይነት"
+      }
     },
     "config": {
       "title": "ውቅረት",

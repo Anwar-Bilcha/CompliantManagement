@@ -25,6 +25,7 @@
     "reports": "Reports",
     "notifications": "Notifications",
     "adminUsers": "Users",
+    "adminRoles": "Roles",
     "adminConfiguration": "Configuration",
     "adminTemplates": "Notification templates",
     "adminAudit": "Audit trail",
@@ -577,6 +578,68 @@
       "fields": { "userName": "User name", "fullName": "Full name", "email": "Email", "phone": "Phone", "unit": "Organizational unit", "roles": "Roles", "preferredLanguage": "Preferred language", "password": "Initial password", "isActive": "Account is active" },
       "filters": { "role": "Role", "unit": "Unit", "active": "Status" },
       "never": "Never"
+    },
+    "roles": {
+      "title": "Roles",
+      "description": "A role is a set of permissions. Create roles for the jobs people do, then give users the roles they need.",
+      "new": "New role",
+      "newTitle": "Create a role",
+      "edit": "Edit role",
+      "created": "Role {{name}} has been created.",
+      "updated": "Role {{name}} has been saved.",
+      "activated": "Role {{name}} is active again.",
+      "deactivated": "Role {{name}} has been deactivated.",
+      "system": "System",
+      "custom": "Custom",
+      "systemNotice": "This role is used by the case workflow. Its code cannot be changed and it cannot be deactivated, but you can change its name, case access and permissions.",
+      "usersNotice_one": "{{count}} user has this role. Changes apply to them as soon as you save.",
+      "usersNotice_other": "{{count}} users have this role. Changes apply to them as soon as you save.",
+      "details": "Role details",
+      "permissions": "Permissions",
+      "permissionsHelp": "Tick the permissions this role needs. Use “Select all” to take every permission of a module.",
+      "permissionsRequired": "Select at least one permission.",
+      "selectAll": "Select all",
+      "selectAllIn": "Select all permissions in {{module}}",
+      "selectedOf": "{{count}} of {{total}} selected",
+      "selectedTotal_one": "{{count}} permission selected",
+      "selectedTotal_other": "{{count}} permissions selected",
+      "confirmDeactivateTitle": "Deactivate this role?",
+      "confirmDeactivate": "People who have this role lose its permissions immediately. You can activate it again later.",
+      "invalidCode": "Use 3 to 50 lowercase letters, digits or hyphens, starting with a letter.",
+      "nameRequired": "Enter the name in {{language}}.",
+      "scopeRequired": "Choose the case access.",
+      "fields": {
+        "code": "Code",
+        "codeHelp": "Used inside the system: 3 to 50 lowercase letters, digits or hyphens, starting with a letter. It cannot be changed later.",
+        "nameIn": "Name ({{language}})",
+        "descriptionIn": "Description ({{language}})",
+        "scope": "Case access",
+        "scopeHelp": "Which cases people with this role can see."
+      },
+      "scopes": {
+        "assigned": "Assigned cases only",
+        "unit": "Own unit and its sub-units",
+        "tenant": "Whole institution",
+        "own": "Own records only"
+      },
+      "scopeHints": {
+        "assigned": "Only cases assigned to the person or to this role.",
+        "unit": "Cases handled in the person's unit and the units below it.",
+        "tenant": "Every case in the institution.",
+        "own": "Only records the person created."
+      },
+      "columns": {
+        "name": "Role",
+        "scope": "Case access",
+        "permissions": "Permissions",
+        "users": "Users",
+        "type": "Type",
+        "status": "Status"
+      },
+      "filters": {
+        "status": "Status",
+        "type": "Type"
+      }
     },
     "config": {
       "title": "Configuration",

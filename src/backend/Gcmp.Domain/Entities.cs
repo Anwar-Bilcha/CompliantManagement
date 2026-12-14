@@ -118,6 +118,54 @@ public sealed class UserRole : TenantEntity
     public string RoleCode { get; set; } = "";
 }
 
+/// <summary>
+/// A permission from the platform catalog, seeded into every tenant database at start-up so that role
+/// permissions can reference it. Shared by all tenants of a database; never edited by tenants.
+/// </summary>
+public sealed class Permission
+{
+    public string Code { get; set; } = "";
+    public string Module { get; set; } = "";
+    /// <summary>tenant | platform. Only tenant permissions can be granted to tenant roles.</summary>
+    public string Scope { get; set; } = "tenant";
+    /// <summary>Localized display name as JSON (language code → text).</summary>
+    public string NameJson { get; set; } = "{}";
+    public string? DescriptionJson { get; set; }
+    public int SortOrder { get; set; }
+    /// <summary>False when the permission was removed from the catalog. Kept so existing references stay readable.</summary>
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// A tenant role: a named set of permissions with a data-access scope. Roles from the tenant's configuration
+/// package are seeded as system roles (workflows refer to them by code); administrators create the others.
+/// </summary>
+public sealed class Role : TenantEntity
+{
+    public string Code { get; set; } = "";
+    /// <summary>Localized name as JSON (language code → text).</summary>
+    public string NameJson { get; set; } = "{}";
+    public string? DescriptionJson { get; set; }
+    /// <summary>tenant | unit | assigned | own — which cases the role's holders can see.</summary>
+    public string Scope { get; set; } = "assigned";
+    /// <summary>Seeded from configuration. Its code is referenced by workflows, so it cannot be deactivated.</summary>
+    public bool IsSystem { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTimeOffset? ModifiedAt { get; set; }
+    public string? ModifiedBy { get; set; }
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
+    public List<RolePermission> Permissions { get; set; } = [];
+}
+
+public sealed class RolePermission : TenantEntity
+{
+    public Guid RoleId { get; set; }
+    public string PermissionCode { get; set; } = "";
+}
+
 public enum Confidentiality { Public, Confidential, Anonymous }
 
 public sealed class Complainant : TenantEntity

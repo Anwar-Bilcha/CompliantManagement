@@ -34,3 +34,6 @@ appsettings.*.local.json
 
 # SPA build copied into the API for single-host deployments
 src/backend/Gcmp.Api/wwwroot/
+
+# Backups of local development databases
+/data-backup-*/

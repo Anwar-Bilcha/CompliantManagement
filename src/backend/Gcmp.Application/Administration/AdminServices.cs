@@ -103,7 +103,7 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         var userName = (r.UserName ?? "").Trim().ToLowerInvariant();
         if (!System.Text.RegularExpressions.Regex.IsMatch(userName, "^[a-z0-9][a-z0-9._-]{2,49}$")) errors.Add(l.Error("userName", "pattern"));
         else if (await db.Users.AnyAsync(x => x.UserName == userName, ct)) errors.Add(l.Error("userName", "duplicateUserName"));
-        ValidateProfile(r.FullName, r.Email, r.Phone, r.Unit, r.Roles, r.PreferredLanguage, u.Config, l, errors);
+        ValidateProfile(r.FullName, r.Email, r.Phone, r.Unit, r.Roles, r.PreferredLanguage, u, l, errors);
         ValidatePassword(r.Password, l, errors);
         if (errors.Count > 0) throw new ValidationFailedException(errors, l.Message("validationFailed"));
         var user = new User
@@ -124,8 +124,8 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         var (u, l) = await AdminAsync(ct);
         var user = await db.Users.Include(x => x.Roles).FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
         var errors = new List<FieldError>();
-        ValidateProfile(r.FullName, r.Email, r.Phone, r.Unit, r.Roles, r.PreferredLanguage, u.Config, l, errors);
-        if (id == u.UserId && (!r.IsActive || r.Roles?.Any(x => u.Config.PermissionsFor([x], platform).Contains("admin.users")) != true))
+        ValidateProfile(r.FullName, r.Email, r.Phone, r.Unit, r.Roles, r.PreferredLanguage, u, l, errors);
+        if (id == u.UserId && (!r.IsActive || !u.RoleSet.PermissionsFor(r.Roles ?? [], platform).Contains("admin.users")))
             errors.Add(new FieldError("roles", "selfLockout", "You cannot remove your own administration access or deactivate yourself."));
         if (errors.Count > 0) throw new ValidationFailedException(errors, l.Message("validationFailed"));
         user.FullName = FieldValidator.Sanitize(r.FullName!, false);
@@ -165,8 +165,9 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
     }
 
     private static void ValidateProfile(string? fullName, string? email, string? phone, string? unit, List<string>? roles, string? language,
-        TenantConfiguration c, Labels l, List<FieldError> errors)
+        UserContext u, Labels l, List<FieldError> errors)
     {
+        var c = u.Config;
         var name = FieldValidator.Sanitize(fullName ?? "", false);
         if (name.Length < 2) errors.Add(l.Error("fullName", "required"));
         if (name.Length > 200) errors.Add(l.Error("fullName", "maxLength", new Dictionary<string, object?> { ["max"] = 200 }));
@@ -174,7 +175,7 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         if (!string.IsNullOrWhiteSpace(phone) && !FieldValidator.IsPhone(phone.Trim())) errors.Add(l.Error("phone", "invalidPhone"));
         if (unit is not null && c.Unit(unit) is not { Active: true }) errors.Add(l.Error("unit", "invalidOption"));
         if (roles is null || roles.Count == 0) errors.Add(l.Error("roles", "required"));
-        else if (roles.Any(r => c.Role(r) is null)) errors.Add(l.Error("roles", "invalidOption"));
+        else if (roles.Any(r => u.RoleSet.Active(r) is null)) errors.Add(l.Error("roles", "invalidOption"));
         if (language is not null && !c.Tenant.SupportedLanguages.Contains(language)) errors.Add(l.Error("preferredLanguage", "invalidOption"));
     }
 
@@ -270,7 +271,7 @@ public sealed record CreateDraftRequest(Guid? BaseVersionId, string? ChangeDescr
 /// </summary>
 public sealed class ConfigurationAdminService(
     ITenantContext tenant, IPlatformDbContext platformDb, ITenantDbContext db, IUserContextAccessor users, ConfigurationValidator validator,
-    ITenantConfigurationProvider provider, AuditService audit, IClock clock)
+    ITenantConfigurationProvider provider, PlatformConfiguration platform, AuditService audit, IClock clock)
 {
     private async Task<UserContext> RequireAsync(string permission, CancellationToken ct)
     {
@@ -433,6 +434,13 @@ public sealed class ConfigurationAdminService(
         await platformDb.SaveChangesAsync(ct);
         await db.SaveChangesAsync(ct);
         provider.InvalidateActive(tenant.TenantId!);
+        var (activated, _) = TenantConfigurationFactory.Build(ConfigurationPackage.Deserialize(version.ContentJson), version.Id, version.VersionNumber);
+        var seeded = await RoleSeeder.SeedMissingAsync(db, activated, platform, u.UserName, now, ct);
+        if (seeded > 0)
+        {
+            audit.Record("roles.seeded", "ConfigurationVersion", id.ToString(), new { count = seeded });
+            await db.SaveChangesAsync(ct);
+        }
         return Detail(version);
     }
 

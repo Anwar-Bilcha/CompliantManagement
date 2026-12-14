@@ -22,6 +22,8 @@ const ReportsPage = page(() => import('../../features/reports/ReportsPage'), 'Re
 const ReportDetailPage = page(() => import('../../features/reports/ReportDetailPage'), 'ReportDetailPage');
 const NotificationsPage = page(() => import('../../features/notifications/NotificationsPage'), 'NotificationsPage');
 const UsersPage = page(() => import('../../features/administration/users/UsersPage'), 'UsersPage');
+const RolesPage = page(() => import('../../features/administration/roles/RolesPage'), 'RolesPage');
+const RoleEditorPage = page(() => import('../../features/administration/roles/RoleEditorPage'), 'RoleEditorPage');
 const ConfigVersionsPage = page(() => import('../../features/administration/configuration/ConfigVersionsPage'), 'ConfigVersionsPage');
 const ConfigVersionPage = page(() => import('../../features/administration/configuration/ConfigVersionPage'), 'ConfigVersionPage');
 const TemplatesPage = page(() => import('../../features/administration/notification-templates/TemplatesPage'), 'TemplatesPage');
@@ -57,6 +59,9 @@ export const routes: RouteObject[] = [
       { path: '/reports/:code', element: <RequirePermission permission="reports.view" module="reporting"><ReportDetailPage /></RequirePermission> },
       { path: '/notifications', element: <NotificationsPage /> },
       { path: '/admin/users', element: <RequirePermission permission="admin.users"><UsersPage /></RequirePermission> },
+      { path: '/admin/roles', element: <RequirePermission permission="admin.roles"><RolesPage /></RequirePermission> },
+      { path: '/admin/roles/new', element: <RequirePermission permission="admin.roles"><RoleEditorPage /></RequirePermission> },
+      { path: '/admin/roles/:id', element: <RequirePermission permission="admin.roles"><RoleEditorPage /></RequirePermission> },
       { path: '/admin/configuration', element: <RequirePermission anyOf={['admin.configuration', 'admin.configuration.approve']}><ConfigVersionsPage /></RequirePermission> },
       { path: '/admin/configuration/:id', element: <RequirePermission anyOf={['admin.configuration', 'admin.configuration.approve']}><ConfigVersionPage /></RequirePermission> },
       { path: '/admin/notification-templates', element: <RequirePermission permission="admin.notifications"><TemplatesPage /></RequirePermission> },

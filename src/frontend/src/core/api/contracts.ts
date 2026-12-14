@@ -412,7 +412,56 @@ export interface ValidationIssue { section: string; path: string; code: string; 
 export interface ValidationReport { isValid: boolean; errors: ValidationIssue[]; warnings: ValidationIssue[] }
 export interface ConfigVersionDetail extends ConfigVersionSummary { sections: string[]; validation: ValidationReport | null }
 export interface ConfigDiffEntry { section: string; path: string; change: 'added' | 'removed' | 'modified'; before: string | null; after: string | null }
-export interface PermissionCatalogEntry { code: string; module: string; description: string }
+export interface PermissionCatalogEntry { code: string; module: string; label: string; moduleLabel: string; description: string | null }
+
+/** How much of the case register a role's holders can see. */
+export type RoleScope = 'assigned' | 'unit' | 'tenant' | 'own';
+
+export interface RoleSummary {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  scope: RoleScope;
+  isSystem: boolean;
+  isActive: boolean;
+  permissionCount: number;
+  userCount: number;
+  createdAt: string;
+  modifiedAt: string | null;
+}
+
+export interface RoleDetail {
+  id: string;
+  code: string;
+  displayName: string;
+  /** Name per language code. */
+  name: Record<string, string>;
+  description: Record<string, string> | null;
+  scope: RoleScope;
+  isSystem: boolean;
+  isActive: boolean;
+  permissions: string[];
+  userCount: number;
+  concurrencyStamp: string;
+  createdAt: string;
+  createdBy: string | null;
+  modifiedAt: string | null;
+  modifiedBy: string | null;
+}
+
+export interface SaveRoleRequest {
+  code?: string;
+  name: Record<string, string>;
+  description: Record<string, string>;
+  scope: RoleScope;
+  permissions: string[];
+  concurrencyStamp?: string;
+}
+
+/** A seeded permission, named in the user's language. */
+export interface PermissionItem { code: string; label: string; description: string | null }
+export interface PermissionGroup { module: CodeLabel; permissions: PermissionItem[] }
 
 export interface NotificationCatalog {
   channels: { code: string; label: string; external: boolean; requiresSubject: boolean }[];

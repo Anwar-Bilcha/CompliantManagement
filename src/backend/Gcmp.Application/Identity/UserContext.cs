@@ -24,8 +24,10 @@ public sealed class UserContext
     /// <summary>The user's unit and its descendants. Grants case visibility only for unit-scoped roles; always used for task pools.</summary>
     public required IReadOnlySet<string> UnitSubtree { get; init; }
     public required TenantConfiguration Config { get; init; }
+    /// <summary>The tenant's roles (from the database) as loaded for this request.</summary>
+    public required TenantRoleSet RoleSet { get; init; }
 
-    public bool HasScope(string scope) => Roles.Any(r => Config.Role(r)?.Scope == scope);
+    public bool HasScope(string scope) => Roles.Any(r => RoleSet.Active(r)?.Scope == scope);
     public bool Has(string permission) => Permissions.Contains(permission);
 
     public void Require(string permission)
@@ -41,7 +43,7 @@ public interface IUserContextAccessor
 
 public sealed class UserContextAccessor(
     ICurrentUser current, ITenantContext tenant, ITenantDbContext db,
-    ITenantConfigurationProvider configs, PlatformConfiguration platform) : IUserContextAccessor
+    ITenantConfigurationProvider configs, IRoleDirectory roleDirectory, PlatformConfiguration platform) : IUserContextAccessor
 {
     private UserContext? _context;
 
@@ -57,7 +59,8 @@ public sealed class UserContextAccessor(
         if (user is null || !user.IsActive) throw new UnauthorizedException("The account is not active.", "account.inactive");
 
         var config = await configs.GetActiveAsync(tenant.TenantId!, ct);
-        var roles = user.Roles.Select(r => r.RoleCode).Where(r => config.Role(r) is not null).ToHashSet(StringComparer.Ordinal);
+        var roleSet = await roleDirectory.GetAsync(ct);
+        var roles = user.Roles.Select(r => r.RoleCode).Where(r => roleSet.Active(r) is not null).ToHashSet(StringComparer.Ordinal);
         _context = new UserContext
         {
             UserId = user.Id,
@@ -69,18 +72,20 @@ public sealed class UserContextAccessor(
             PreferredLanguage = user.PreferredLanguage,
             PreferredPageSize = user.PreferredPageSize,
             Roles = roles,
-            Permissions = config.PermissionsFor(roles, platform),
+            Permissions = roleSet.PermissionsFor(roles, platform),
             UnitSubtree = config.UnitSubtree(user.UnitCode),
-            Config = config
+            Config = config,
+            RoleSet = roleSet
         };
         return _context;
     }
 }
 
 /// <summary>Creates <see cref="Labels"/> for the language of the current request.</summary>
-public sealed class LabelsFactory(IRequestLanguage language)
+public sealed class LabelsFactory(IRequestLanguage language, IRoleDirectory roles)
 {
     public string? Requested => language.Requested;
-    public Labels For(TenantConfiguration config) => new(config, config.ResolveLanguage(language.Requested));
-    public Labels For(TenantConfiguration config, string? preferredLanguage) => new(config, config.ResolveLanguage(preferredLanguage));
+    public Labels For(TenantConfiguration config) => new(config, config.ResolveLanguage(language.Requested)) { RoleSet = roles.Loaded };
+    public Labels For(TenantConfiguration config, string? preferredLanguage) =>
+        new(config, config.ResolveLanguage(preferredLanguage)) { RoleSet = roles.Loaded };
 }

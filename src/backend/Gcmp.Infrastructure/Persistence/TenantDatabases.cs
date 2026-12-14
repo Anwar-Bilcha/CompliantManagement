@@ -1,5 +1,9 @@
 using System.Collections.Concurrent;
 using Gcmp.Application.Abstractions;
+using Gcmp.Application.Identity;
+using Gcmp.Configuration;
+using Gcmp.Configuration.Model;
+using Gcmp.SharedKernel;
 using Gcmp.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -33,18 +37,24 @@ public sealed class TenantConnectionResolver(IConfiguration configuration, IServ
     public bool HasConnectionString(string name) => !string.IsNullOrWhiteSpace(configuration.GetConnectionString(name));
 }
 
-public sealed class TenantDatabaseManager(ITenantScopeFactory scopes, TenantConnectionResolver resolver, DatabaseOptions options) : ITenantDatabaseManager
+public sealed class TenantDatabaseManager(
+    ITenantScopeFactory scopes, TenantConnectionResolver resolver, DatabaseOptions options, PlatformConfiguration platform, IClock clock) : ITenantDatabaseManager
 {
     private static readonly ConcurrentDictionary<string, bool> Initialized = new();
 
     public async Task EnsureDatabaseAsync(string tenantId, CancellationToken ct)
     {
         var connection = resolver.Resolve(tenantId);
-        if (!options.AutoCreate || Initialized.ContainsKey(connection)) return;
-        EnsureSqliteDirectory(connection);
+        if (Initialized.ContainsKey(connection)) return;
         await using var scope = scopes.CreateScope(tenantId);
         var db = scope.Services.GetRequiredService<TenantDbContext>();
-        await db.Database.EnsureCreatedAsync(ct);
+        if (options.AutoCreate)
+        {
+            EnsureSqliteDirectory(connection);
+            await db.Database.EnsureCreatedAsync(ct);
+        }
+        // Every tenant database carries the permission catalog so role permissions can reference it.
+        await PermissionSeeder.SyncAsync(db, platform, clock.UtcNow, ct);
         Initialized[connection] = true;
     }
 

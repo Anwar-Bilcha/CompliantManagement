@@ -66,10 +66,10 @@ To start over, stop the backend and delete the `data/` folder.
 ## Tests
 
 ```bash
-cd tests/backend/Gcmp.Tests && dotnet test     # 50 tests: configuration validation, rule engine, SLA calendar,
+cd tests/backend/Gcmp.Tests && dotnet test     # 60 tests: configuration validation, rule engine, SLA calendar,
                                                # Ethiopian calendar, panels, notifications, evidence, tenant
-                                               # isolation, sessions, and full API lifecycle integration tests
-cd src/frontend && npm test -- --run           # 34 tests: validation, rules, dependent dropdowns, API client, i18n parity, app smoke
+                                               # isolation, sessions, role management, and full API lifecycle integration tests
+cd src/frontend && npm test -- --run           # 38 tests: validation, rules, dependent dropdowns, permission picker, API client, i18n parity, app smoke
 cd src/frontend && npm run typecheck && npm run build
 ```
 
@@ -85,7 +85,7 @@ cd src/frontend && npm run typecheck && npm run build
 
 ## Status
 
-Implemented and verified end to end (backend API tests, live API checks and a browser run of the SPA against the live backend): public portal (submission with dynamic fields, anonymous/confidential intake, attachments, tracking, responding to information requests), registry, configurable workflow engine with task inbox and SLA deadlines, checklists, review panels (COI, independent votes, majority, dissent), decisions and appeals, evidence integrity, in-app/SMS/email notifications with the plain-text template editor, dashboards and reports with PDF/XLSX export, user administration, versioned configuration with validation, diff and four-eyes approval, audit trail, platform tenant onboarding from templates, English/Amharic/Afaan Oromoo UI with Ethiopian calendar support, PWA shell.
+Implemented and verified end to end (backend API tests, live API checks and a browser run of the SPA against the live backend): public portal (submission with dynamic fields, anonymous/confidential intake, attachments, tracking, responding to information requests), registry, configurable workflow engine with task inbox and SLA deadlines, checklists, review panels (COI, independent votes, majority, dissent), decisions and appeals, evidence integrity, in-app/SMS/email notifications with the plain-text template editor, dashboards and reports with PDF/XLSX export, user administration, role management (roles built from the seeded permission catalog, grouped by module in the user's language), versioned configuration with validation, diff and four-eyes approval, audit trail, platform tenant onboarding from templates, English/Amharic/Afaan Oromoo UI with Ethiopian calendar support, PWA shell.
 
 Not yet implemented: OTP / citizen self-registration, MFA, document (letter/receipt) PDF generation from document templates, QR verification, watermarked evidence copies, EF Core migrations. Amharic and Afaan Oromoo translations and the Harari legal references are marked for review by the institution. See [docs/architecture.md](docs/architecture.md#known-limitations--next-steps).
 

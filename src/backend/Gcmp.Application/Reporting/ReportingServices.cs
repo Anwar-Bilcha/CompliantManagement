@@ -162,6 +162,9 @@ public sealed class DashboardService(IUserContextAccessor users, MetricService m
         var u = await users.GetAsync(ct);
         var reporting = u.Config.Reporting;
         var codes = reporting.Dashboards.Where(d => d.Roles.Any(u.Roles.Contains)).SelectMany(d => d.Widgets).Distinct().ToList();
+        // Roles created by administrators are not named in the dashboard configuration: offer every configured
+        // widget instead, filtered below by the permissions the user actually holds.
+        if (codes.Count == 0) codes = reporting.Dashboards.SelectMany(d => d.Widgets).Distinct().ToList();
         var result = new List<DashboardWidget>();
         foreach (var code in codes)
         {

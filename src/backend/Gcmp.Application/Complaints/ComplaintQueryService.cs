@@ -175,7 +175,7 @@ public sealed class ComplaintQueryService(
         var ctxForCase = new UserContext
         {
             UserId = u.UserId, UserName = u.UserName, FullName = u.FullName, UnitCode = u.UnitCode, Roles = u.Roles,
-            Permissions = u.Permissions, UnitSubtree = u.UnitSubtree, Config = u.Config
+            Permissions = u.Permissions, UnitSubtree = u.UnitSubtree, Config = u.Config, RoleSet = u.RoleSet
         };
         var actions = WorkflowEngine.AvailableActions(c, wf, ctxForCase, task, panel).Select(t => new WorkflowActionDefinition(
             t.Code, l.T(t.Label), l.TOrNull(t.Outcome), t.Tone, t.Confirm is not null, l.TOrNull(t.Confirm?.Message),

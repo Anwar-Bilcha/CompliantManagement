@@ -1,27 +1,27 @@
 {
   "modules": [
-    { "code": "administration", "name": "Administration", "dependsOn": [], "mandatory": true },
-    { "code": "workflow", "name": "Workflow Engine", "dependsOn": [], "mandatory": true },
-    { "code": "complaint-registry", "name": "Complaint Registry", "dependsOn": ["workflow"], "mandatory": true },
-    { "code": "case-management", "name": "Case Management", "dependsOn": ["complaint-registry", "workflow"], "mandatory": false },
-    { "code": "public-portal", "name": "Public Portal", "dependsOn": ["complaint-registry"], "mandatory": false },
-    { "code": "investigation", "name": "Investigation", "dependsOn": ["case-management"], "mandatory": false },
-    { "code": "evidence", "name": "Evidence Management", "dependsOn": ["case-management"], "mandatory": false },
-    { "code": "review-panels", "name": "Review Panels", "dependsOn": ["case-management"], "mandatory": false },
-    { "code": "decisions", "name": "Decision Management", "dependsOn": ["case-management"], "mandatory": false },
-    { "code": "appeals", "name": "Appeals", "dependsOn": ["decisions"], "mandatory": false },
-    { "code": "audit-management", "name": "Audit Management", "dependsOn": [], "mandatory": false },
-    { "code": "sla", "name": "SLA Management", "dependsOn": ["workflow"], "mandatory": false },
-    { "code": "notifications", "name": "Notification Management", "dependsOn": [], "mandatory": false },
-    { "code": "documents", "name": "Document Management", "dependsOn": [], "mandatory": false },
-    { "code": "reporting", "name": "Reporting", "dependsOn": [], "mandatory": false }
+    {"code": "administration", "name": {"en": "Administration", "am": "አስተዳደር", "om": "Bulchiinsa"}, "dependsOn": [], "mandatory": true},
+    {"code": "workflow", "name": {"en": "Tasks and workflow", "am": "ተግባራትና የሥራ ሂደት", "om": "Hojiiwwan fi adeemsa hojii"}, "dependsOn": [], "mandatory": true},
+    {"code": "complaint-registry", "name": {"en": "Complaint registry", "am": "የቅሬታ መዝገብ", "om": "Galmee komii"}, "dependsOn": ["workflow"], "mandatory": true},
+    {"code": "case-management", "name": {"en": "Case management", "am": "የጉዳይ አስተዳደር", "om": "Bulchiinsa dhimmaa"}, "dependsOn": ["complaint-registry", "workflow"], "mandatory": false},
+    {"code": "public-portal", "name": {"en": "Public portal", "am": "የሕዝብ መግቢያ", "om": "Karra uummataa"}, "dependsOn": ["complaint-registry"], "mandatory": false},
+    {"code": "investigation", "name": {"en": "Investigation", "am": "ምርመራ", "om": "Qorannoo"}, "dependsOn": ["case-management"], "mandatory": false},
+    {"code": "evidence", "name": {"en": "Evidence", "am": "ማስረጃ", "om": "Ragaa"}, "dependsOn": ["case-management"], "mandatory": false},
+    {"code": "review-panels", "name": {"en": "Review panels", "am": "የግምገማ ፓነሎች", "om": "Paanaalii gamaaggamaa"}, "dependsOn": ["case-management"], "mandatory": false},
+    {"code": "decisions", "name": {"en": "Decisions", "am": "ውሳኔዎች", "om": "Murtiiwwan"}, "dependsOn": ["case-management"], "mandatory": false},
+    {"code": "appeals", "name": {"en": "Appeals", "am": "ይግባኞች", "om": "Oliyyannoowwan"}, "dependsOn": ["decisions"], "mandatory": false},
+    {"code": "audit-management", "name": {"en": "Audit", "am": "ኦዲት", "om": "Odiitii"}, "dependsOn": [], "mandatory": false},
+    {"code": "sla", "name": {"en": "Deadlines", "am": "የጊዜ ገደቦች", "om": "Yeroowwan murtaa'an"}, "dependsOn": ["workflow"], "mandatory": false},
+    {"code": "notifications", "name": {"en": "Notifications", "am": "ማሳወቂያዎች", "om": "Beeksisota"}, "dependsOn": [], "mandatory": false},
+    {"code": "documents", "name": {"en": "Documents", "am": "ሰነዶች", "om": "Sanadoota"}, "dependsOn": [], "mandatory": false},
+    {"code": "reporting", "name": {"en": "Reports", "am": "ሪፖርቶች", "om": "Gabaasota"}, "dependsOn": [], "mandatory": false}
   ],
   "features": [
-    { "code": "anonymousSubmission", "module": "public-portal" },
-    { "code": "confidentialSubmission", "module": "public-portal" },
-    { "code": "citizenRegistration", "module": "public-portal" },
-    { "code": "publicTracking", "module": "public-portal" },
-    { "code": "assistedRegistration", "module": "complaint-registry" },
-    { "code": "duplicateDetection", "module": "complaint-registry" }
+    {"code": "anonymousSubmission", "module": "public-portal"},
+    {"code": "confidentialSubmission", "module": "public-portal"},
+    {"code": "citizenRegistration", "module": "public-portal"},
+    {"code": "publicTracking", "module": "public-portal"},
+    {"code": "assistedRegistration", "module": "complaint-registry"},
+    {"code": "duplicateDetection", "module": "complaint-registry"}
   ]
 }

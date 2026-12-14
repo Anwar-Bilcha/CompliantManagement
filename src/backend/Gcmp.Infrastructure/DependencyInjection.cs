@@ -73,6 +73,7 @@ public static class DependencyInjection
 
         // application services
         services.AddScoped<ITenantConfigurationProvider, TenantConfigurationProvider>();
+        services.AddScoped<IRoleDirectory, RoleDirectory>();
         services.AddScoped<IUserContextAccessor, UserContextAccessor>();
         services.AddScoped<LabelsFactory>();
         services.AddScoped<AuditService>();
@@ -99,6 +100,7 @@ public static class DependencyInjection
         services.AddScoped<ClientConfigurationService>();
         services.AddScoped<InAppNotificationService>();
         services.AddScoped<UserAdminService>();
+        services.AddScoped<RoleAdminService>();
         services.AddScoped<AuditQueryService>();
         services.AddScoped<ConfigurationAdminService>();
         services.AddScoped<NotificationTemplateAdminService>();

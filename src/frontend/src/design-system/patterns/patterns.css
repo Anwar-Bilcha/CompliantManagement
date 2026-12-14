@@ -1,5 +1,6 @@
 /* ===== Application shell ===== */
-.app-shell { min-block-size: 100vh; display: grid; grid-template-rows: var(--header-height) 1fr; }
+/* minmax(0, 1fr): the column must never grow past the viewport to fit the unwrapped header title on small screens. */
+.app-shell { min-block-size: 100vh; display: grid; grid-template-rows: var(--header-height) 1fr; grid-template-columns: minmax(0, 1fr); }
 .app-header {
   position: sticky;
   inset-block-start: 0;
@@ -19,7 +20,7 @@
 .app-header__subtitle { font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-header__actions { display: flex; align-items: center; gap: var(--space-1); }
 .app-header__menu-toggle { display: inline-flex; }
-.app-body { display: grid; grid-template-columns: 1fr; min-inline-size: 0; }
+.app-body { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
 .app-sidebar { display: none; }
 .app-main { min-inline-size: 0; padding: var(--space-5) var(--space-4) var(--space-9); }
 .app-main__inner { max-inline-size: var(--content-max-width); margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-5); }
@@ -27,7 +28,7 @@
 
 @media (min-width: 1024px) {
   .app-header__menu-toggle { display: none; }
-  .app-body { grid-template-columns: var(--sidebar-width) 1fr; }
+  .app-body { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
   .app-sidebar {
     display: block;
     position: sticky;
@@ -38,7 +39,7 @@
     border-inline-end: 1px solid var(--color-border);
   }
   .app-main { padding: var(--space-6) var(--space-7) var(--space-9); }
-  .app-body--collapsed { grid-template-columns: 4.5rem 1fr; }
+  .app-body--collapsed { grid-template-columns: 4.5rem minmax(0, 1fr); }
 }
 
 .user-chip { display: inline-flex; align-items: center; gap: var(--space-2); max-inline-size: 14rem; }
@@ -288,3 +289,17 @@ html[dir='rtl'] .banner--update { transform: translateX(50%); }
   /* On small screens the workflow panel (what to do next) comes before the record tabs (spec §21). */
   .detail-layout__aside { order: -1; }
 }
+
+/* Role editor: permissions grouped by module, each with "select all" */
+.permission-groups { display: grid; gap: var(--space-4); }
+.permission-group { margin: 0; min-inline-size: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.permission-group[aria-invalid='true'] { border-color: var(--color-danger, #b42318); }
+.permission-group__header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding-block-end: var(--space-2); margin-block-end: var(--space-2); border-block-end: 1px solid var(--color-border);
+}
+.permission-group__title { font-weight: var(--font-weight-semibold); }
+.permission-group__items { display: grid; grid-template-columns: 1fr; column-gap: var(--space-5); }
+@media (min-width: 900px) { .permission-group__items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.role-names { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .role-names { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

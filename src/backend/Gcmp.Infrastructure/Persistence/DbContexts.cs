@@ -65,6 +65,9 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<Complainant> Complainants => Set<Complainant>();
     public DbSet<Complaint> Complaints => Set<Complaint>();
     public DbSet<CaseTask> Tasks => Set<CaseTask>();
@@ -103,6 +106,29 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
             e.HasMany(x => x.Roles).WithOne().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
         b.Entity<UserRole>(e => { e.HasIndex(x => new { x.TenantId, x.UserId, x.RoleCode }).IsUnique(); e.Property(x => x.RoleCode).HasMaxLength(100); });
+        b.Entity<Permission>(e =>
+        {
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).HasMaxLength(100);
+            e.Property(x => x.Module).HasMaxLength(100);
+            e.Property(x => x.Scope).HasMaxLength(20);
+        });
+        b.Entity<Role>(e =>
+        {
+            e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+            e.Property(x => x.Code).HasMaxLength(100);
+            e.Property(x => x.Scope).HasMaxLength(20);
+            e.Property(x => x.CreatedBy).HasMaxLength(100);
+            e.Property(x => x.ModifiedBy).HasMaxLength(100);
+            e.Property(x => x.ConcurrencyStamp).HasMaxLength(64).IsConcurrencyToken();
+            e.HasMany(x => x.Permissions).WithOne().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<RolePermission>(e =>
+        {
+            e.HasIndex(x => new { x.RoleId, x.PermissionCode }).IsUnique();
+            e.Property(x => x.PermissionCode).HasMaxLength(100);
+            e.HasOne<Permission>().WithMany().HasForeignKey(x => x.PermissionCode).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<Complaint>(e =>
         {
             e.HasIndex(x => new { x.TenantId, x.ReferenceNumber }).IsUnique();

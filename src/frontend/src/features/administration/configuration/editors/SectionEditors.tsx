@@ -343,11 +343,13 @@ export function PermissionsEditor({ versionId, content, onChange, readOnly }: Se
   const { t } = useTranslation();
   const loc = useLoc();
   const roles = useSectionContent(versionId, 'roles');
-  const catalog = useQuery({ queryKey: ['permission-catalog'], queryFn: () => api.get<PermissionCatalogEntry[]>('/admin/configuration/permission-catalog'), staleTime: 600_000 });
+  const { language } = useLocale();
+  const catalog = useQuery({ queryKey: ['permission-catalog', language], queryFn: () => api.get<PermissionCatalogEntry[]>('/admin/configuration/permission-catalog'), staleTime: 600_000 });
   const assignments = (content.assignments as Record<string, string[]> | undefined) ?? {};
   const roleList = asArray(roles.data?.content.roles);
   const permissions = (catalog.data ?? []).filter((p) => !p.code.startsWith('platform.'));
   const modules = Array.from(new Set(permissions.map((p) => p.module)));
+  const moduleLabel = (module: string) => permissions.find((p) => p.module === module)?.moduleLabel ?? module;
 
   if (roles.isPending || catalog.isPending) return <LoadingState rows={4} />;
 
@@ -380,7 +382,7 @@ export function PermissionsEditor({ versionId, content, onChange, readOnly }: Se
             {modules.map((module) => (
               <Fragment key={module}>
                 <tr className="matrix__module">
-                  <th colSpan={roleList.length + 1} scope="colgroup">{module}</th>
+                  <th colSpan={roleList.length + 1} scope="colgroup">{moduleLabel(module)}</th>
                 </tr>
                 {permissions
                   .filter((p) => p.module === module)
@@ -388,7 +390,7 @@ export function PermissionsEditor({ versionId, content, onChange, readOnly }: Se
                     <tr key={p.code}>
                       <th scope="row">
                         <span className="stack-sm" style={{ gap: 0 }}>
-                          <span>{p.description}</span>
+                          <span>{p.label}</span>
                           <span className="text-xs text-muted mono">{p.code}</span>
                         </span>
                       </th>
@@ -397,7 +399,7 @@ export function PermissionsEditor({ versionId, content, onChange, readOnly }: Se
                         const checked = (assignments[role] ?? []).includes(p.code);
                         return (
                           <td key={role}>
-                            <input type="checkbox" checked={checked} disabled={readOnly} onChange={(e) => toggle(role, p.code, e.target.checked)} aria-label={`${loc(r.name as Localized)}: ${p.description}`} />
+                            <input type="checkbox" checked={checked} disabled={readOnly} onChange={(e) => toggle(role, p.code, e.target.checked)} aria-label={`${loc(r.name as Localized)}: ${p.label}`} />
                           </td>
                         );
                       })}

@@ -37,7 +37,8 @@ public sealed class FeatureCatalog
 public sealed class ModuleDef
 {
     public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
+    /// <summary>Display name shown to end users, for example as the heading of a permission group.</summary>
+    public LocalizedText Name { get; set; } = new();
     public List<string> DependsOn { get; set; } = [];
     public bool Mandatory { get; set; }
 }
@@ -57,7 +58,10 @@ public sealed class PermissionDef
 {
     public string Code { get; set; } = "";
     public string Module { get; set; } = "";
-    public string Description { get; set; } = "";
+    /// <summary>Short name shown to end users when they choose the permissions of a role.</summary>
+    public LocalizedText Name { get; set; } = new();
+    public LocalizedText? Description { get; set; }
+    /// <summary>tenant (grantable to tenant roles) | platform (platform administrators only).</summary>
     public string Scope { get; set; } = "tenant";
 }
 

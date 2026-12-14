@@ -31,6 +31,10 @@ public interface ITenantDbContext
 {
     DbSet<User> Users { get; }
     DbSet<UserRole> UserRoles { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<RolePermission> RolePermissions { get; }
+    /// <summary>The seeded permission catalog. Not tenant-owned: the same rows serve every tenant in the database.</summary>
+    DbSet<Permission> Permissions { get; }
     DbSet<Complainant> Complainants { get; }
     DbSet<Complaint> Complaints { get; }
     DbSet<CaseTask> Tasks { get; }

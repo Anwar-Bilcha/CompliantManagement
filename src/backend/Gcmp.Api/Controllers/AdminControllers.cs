@@ -1,5 +1,7 @@
+using Gcmp.Application.Abstractions;
 using Gcmp.Application.Administration;
 using Gcmp.Application.Platform;
+using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
 using Gcmp.Configuration.Validation;
 using Gcmp.Domain;
@@ -35,8 +37,43 @@ public sealed class AdminUsersController(UserAdminService users) : ApiController
     }
 }
 
+[Route("api/v1/admin/roles")]
+public sealed class AdminRolesController(RoleAdminService roles) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<PagedResult<RoleSummary>> List([FromQuery] RoleListQuery query, CancellationToken ct) => roles.ListAsync(query, ct);
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export([FromQuery] RoleListQuery query, [FromQuery] string format = "xlsx", [FromQuery] string scope = "all", CancellationToken ct = default)
+    {
+        var file = await roles.ExportAsync(query, format, scope, ct);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
+    /// <summary>The seeded permissions a role can grant, grouped by module and named in the request language.</summary>
+    [HttpGet("permissions")]
+    public Task<IReadOnlyList<PermissionGroup>> Permissions(CancellationToken ct) => roles.PermissionGroupsAsync(ct);
+
+    [HttpGet("{id:guid}")]
+    public Task<RoleDetail> Get(Guid id, CancellationToken ct) => roles.GetAsync(id, ct);
+
+    [HttpPost]
+    public Task<RoleDetail> Create([FromBody] SaveRoleRequest body, CancellationToken ct) => roles.CreateAsync(body, ct);
+
+    [HttpPut("{id:guid}")]
+    public Task<RoleDetail> Update(Guid id, [FromBody] SaveRoleRequest body, CancellationToken ct) => roles.UpdateAsync(id, body, ct);
+
+    [HttpPost("{id:guid}/activate")]
+    public Task<RoleDetail> Activate(Guid id, [FromBody] RoleStateRequest? body, CancellationToken ct) => roles.SetActiveAsync(id, true, body?.ConcurrencyStamp, ct);
+
+    [HttpPost("{id:guid}/deactivate")]
+    public Task<RoleDetail> Deactivate(Guid id, [FromBody] RoleStateRequest? body, CancellationToken ct) => roles.SetActiveAsync(id, false, body?.ConcurrencyStamp, ct);
+}
+
+public sealed record RoleStateRequest(string? ConcurrencyStamp);
+
 [Route("api/v1/admin/configuration")]
-public sealed class AdminConfigurationController(ConfigurationAdminService configuration, PlatformConfiguration platform) : ApiControllerBase
+public sealed class AdminConfigurationController(ConfigurationAdminService configuration, PlatformConfiguration platform, IRequestLanguage language) : ApiControllerBase
 {
     [HttpGet("versions")]
     public Task<PagedResult<ConfigVersionSummary>> List([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 25, CancellationToken ct = default) =>
@@ -77,9 +114,19 @@ public sealed class AdminConfigurationController(ConfigurationAdminService confi
         return NoContent();
     }
 
+    /// <summary>Tenant permissions of the platform catalog with names in the request language (for the configuration editor).</summary>
     [HttpGet("permission-catalog")]
-    public IEnumerable<object> PermissionCatalog() =>
-        platform.Permissions.Permissions.Where(p => p.Scope != "platform").Select(p => new { p.Code, p.Module, p.Description });
+    public IEnumerable<object> PermissionCatalog()
+    {
+        string[] chain = [.. new[] { language.Requested, "en" }.OfType<string>()];
+        return platform.Permissions.Permissions.Where(p => p.Scope != "platform").Select(p => new
+        {
+            p.Code, p.Module,
+            Label = LocalizedTextResolver.Resolve(p.Name, chain) is { Length: > 0 } n ? n : p.Code,
+            ModuleLabel = platform.Features.Modules.FirstOrDefault(m => m.Code == p.Module) is { } m ? LocalizedTextResolver.Resolve(m.Name, chain) : p.Module,
+            Description = LocalizedTextResolver.ResolveOrNull(p.Description, chain)
+        });
+    }
 }
 
 [Route("api/v1/admin")]

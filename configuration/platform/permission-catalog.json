@@ -1,34 +1,159 @@
 {
   "permissions": [
-    { "code": "complaints.view", "module": "complaint-registry", "description": "View complaints within the user's access scope" },
-    { "code": "complaints.view.confidential", "module": "complaint-registry", "description": "View complaints marked confidential" },
-    { "code": "complaints.view.identity", "module": "complaint-registry", "description": "View complainant identity and contact details" },
-    { "code": "complaints.create", "module": "complaint-registry", "description": "Register complaints on behalf of complainants (assisted registration)" },
-    { "code": "complaints.register", "module": "complaint-registry", "description": "Register and classify submitted complaints" },
-    { "code": "complaints.assign", "module": "case-management", "description": "Assign and reassign cases" },
-    { "code": "complaints.export", "module": "complaint-registry", "description": "Export complaint listings" },
-    { "code": "cases.act", "module": "case-management", "description": "Perform workflow actions on cases" },
-    { "code": "cases.close", "module": "case-management", "description": "Close cases" },
-    { "code": "cases.reopen", "module": "case-management", "description": "Reopen closed cases" },
-    { "code": "cases.notes", "module": "case-management", "description": "Add case notes" },
-    { "code": "cases.notes.internal", "module": "case-management", "description": "Read and write internal case notes" },
-    { "code": "tasks.view", "module": "workflow", "description": "View own task inbox" },
-    { "code": "tasks.view.team", "module": "workflow", "description": "View tasks of the user's organizational unit" },
-    { "code": "tasks.view.all", "module": "workflow", "description": "View all tasks in the tenant" },
-    { "code": "evidence.view", "module": "evidence", "description": "View evidence attached to accessible cases" },
-    { "code": "evidence.upload", "module": "evidence", "description": "Upload evidence to accessible cases" },
-    { "code": "panels.participate", "module": "review-panels", "description": "Participate in review panels (COI declaration and voting)" },
-    { "code": "decisions.approve", "module": "decisions", "description": "Approve and issue decisions" },
-    { "code": "appeals.file", "module": "appeals", "description": "File appeals on behalf of petitioners" },
-    { "code": "appeals.exceptional", "module": "appeals", "description": "Admit appeals outside the regular deadline under exceptional review" },
-    { "code": "sla.extend", "module": "sla", "description": "Extend case deadlines within the configured policy" },
-    { "code": "reports.view", "module": "reporting", "description": "View reports and dashboards" },
-    { "code": "reports.export", "module": "reporting", "description": "Export reports" },
-    { "code": "audit.view", "module": "audit-management", "description": "View the audit trail" },
-    { "code": "admin.users", "module": "administration", "description": "Manage user accounts and role assignments" },
-    { "code": "admin.configuration", "module": "administration", "description": "Create and edit configuration drafts" },
-    { "code": "admin.configuration.approve", "module": "administration", "description": "Approve and activate configuration versions" },
-    { "code": "admin.notifications", "module": "notifications", "description": "Manage notification templates" },
-    { "code": "platform.tenants", "module": "platform", "description": "Create and manage tenants", "scope": "platform" }
+    {
+      "code": "complaints.view", "module": "complaint-registry",
+      "name": { "en": "View complaints", "am": "ቅሬታዎችን ማየት", "om": "Komiiwwan ilaaluu" },
+      "description": { "en": "View complaints within the user's access scope.", "am": "በተጠቃሚው የመዳረሻ ወሰን ውስጥ ያሉ ቅሬታዎችን ማየት።", "om": "Komiiwwan daangaa argannoo fayyadamaa keessa jiran ilaaluu." }
+    },
+    {
+      "code": "complaints.view.confidential", "module": "complaint-registry",
+      "name": { "en": "View confidential complaints", "am": "ሚስጥራዊ ቅሬታዎችን ማየት", "om": "Komiiwwan icciitii ilaaluu" },
+      "description": { "en": "View complaints marked confidential.", "am": "ሚስጥራዊ ተብለው የተለዩ ቅሬታዎችን ማየት።", "om": "Komiiwwan icciitii jedhamanii mallattoo godhaman ilaaluu." }
+    },
+    {
+      "code": "complaints.view.identity", "module": "complaint-registry",
+      "name": { "en": "View complainant identity", "am": "የቅሬታ አቅራቢን ማንነት ማየት", "om": "Eenyummaa komataa ilaaluu" },
+      "description": { "en": "View the complainant's identity and contact details.", "am": "የቅሬታ አቅራቢውን ማንነትና የመገኛ አድራሻ ማየት።", "om": "Eenyummaa fi odeeffannoo quunnamtii komataa ilaaluu." }
+    },
+    {
+      "code": "complaints.create", "module": "complaint-registry",
+      "name": { "en": "Register complaints for complainants", "am": "በቅሬታ አቅራቢ ስም ቅሬታ መመዝገብ", "om": "Bakka komataa bu'uun komii galmeessuu" },
+      "description": { "en": "Register complaints received at the office, by phone or by letter (assisted registration).", "am": "በቢሮ፣ በስልክ ወይም በደብዳቤ የቀረቡ ቅሬታዎችን በድጋፍ መመዝገብ።", "om": "Komiiwwan waajjiratti, bilbilaan ykn xalayaan dhiyaatan gargaarsaan galmeessuu." }
+    },
+    {
+      "code": "complaints.register", "module": "complaint-registry",
+      "name": { "en": "Register and classify complaints", "am": "ቅሬታዎችን መመዝገብና መመደብ", "om": "Komiiwwan galmeessuu fi ramaduu" },
+      "description": { "en": "Accept, classify or reject submitted complaints at intake.", "am": "የቀረቡ ቅሬታዎችን በመቀበያ ደረጃ መቀበል፣ መመደብ ወይም አለመቀበል።", "om": "Komiiwwan dhiyaatan sadarkaa simannaatti fudhachuu, ramaduu ykn diduu." }
+    },
+    {
+      "code": "complaints.export", "module": "complaint-registry",
+      "name": { "en": "Export complaint lists", "am": "የቅሬታ ዝርዝሮችን ማውረድ", "om": "Tarree komiiwwanii buufachuu" },
+      "description": { "en": "Download complaint listings as PDF or Excel files.", "am": "የቅሬታ ዝርዝሮችን በPDF ወይም በExcel ፋይል ማውረድ።", "om": "Tarree komiiwwanii faayilii PDF ykn Excel'n buufachuu." }
+    },
+    {
+      "code": "complaints.assign", "module": "case-management",
+      "name": { "en": "Assign and reassign cases", "am": "ጉዳዮችን መመደብና እንደገና መመደብ", "om": "Dhimmoota ramaduu fi irra deebiin ramaduu" },
+      "description": { "en": "Assign cases to officers and units.", "am": "ጉዳዮችን ለባለሙያዎችና ለሥራ ክፍሎች መመደብ።", "om": "Dhimmoota ogeessotaa fi kutaalee hojiitiif ramaduu." }
+    },
+    {
+      "code": "cases.act", "module": "case-management",
+      "name": { "en": "Perform workflow actions", "am": "የሥራ ሂደት ተግባራትን ማከናወን", "om": "Gochaalee adeemsa hojii raawwachuu" },
+      "description": { "en": "Move cases through the workflow stages the user is responsible for.", "am": "ጉዳዮችን ተጠቃሚው ኃላፊ በሆነባቸው የሂደት ደረጃዎች ማንቀሳቀስ።", "om": "Dhimmoota sadarkaalee adeemsa hojii fayyadamaan itti gaafatamu keessa dabarsuu." }
+    },
+    {
+      "code": "cases.close", "module": "case-management",
+      "name": { "en": "Close cases", "am": "ጉዳዮችን መዝጋት", "om": "Dhimmoota cufuu" },
+      "description": { "en": "Close cases with a recorded reason.", "am": "ጉዳዮችን ምክንያቱን በመመዝገብ መዝጋት።", "om": "Sababa galmeessuun dhimmoota cufuu." }
+    },
+    {
+      "code": "cases.reopen", "module": "case-management",
+      "name": { "en": "Reopen closed cases", "am": "የተዘጉ ጉዳዮችን እንደገና መክፈት", "om": "Dhimmoota cufaman irra deebiin banuu" },
+      "description": { "en": "Reopen a closed case for further handling.", "am": "የተዘጋን ጉዳይ ለተጨማሪ ሂደት እንደገና መክፈት።", "om": "Dhimma cufame hojii dabalataaf irra deebiin banuu." }
+    },
+    {
+      "code": "cases.notes", "module": "case-management",
+      "name": { "en": "Add case notes", "am": "የጉዳይ ማስታወሻ መጨመር", "om": "Yaadannoo dhimmaa dabaluu" },
+      "description": { "en": "Write notes on cases.", "am": "በጉዳዮች ላይ ማስታወሻ መጻፍ።", "om": "Dhimmoota irratti yaadannoo barreessuu." }
+    },
+    {
+      "code": "cases.notes.internal", "module": "case-management",
+      "name": { "en": "Internal case notes", "am": "የውስጥ የጉዳይ ማስታወሻዎች", "om": "Yaadannoo dhimmaa keessoo" },
+      "description": { "en": "Read and write notes that only staff can see.", "am": "ለሠራተኞች ብቻ የሚታዩ ማስታወሻዎችን ማንበብና መጻፍ።", "om": "Yaadannoo hojjettoota qofaaf mul'atan dubbisuu fi barreessuu." }
+    },
+    {
+      "code": "tasks.view", "module": "workflow",
+      "name": { "en": "View own tasks", "am": "የራስን ተግባራት ማየት", "om": "Hojiiwwan ofii ilaaluu" },
+      "description": { "en": "See the tasks assigned to the user or to their role.", "am": "ለተጠቃሚው ወይም ለሚናው የተመደቡ ተግባራትን ማየት።", "om": "Hojiiwwan fayyadamaa ykn gahee isaatiif ramadaman ilaaluu." }
+    },
+    {
+      "code": "tasks.view.team", "module": "workflow",
+      "name": { "en": "View team tasks", "am": "የቡድን ተግባራትን ማየት", "om": "Hojiiwwan garee ilaaluu" },
+      "description": { "en": "See the tasks of the user's unit and its sub-units.", "am": "የተጠቃሚውን የሥራ ክፍልና የንዑሳን ክፍሎቹን ተግባራት ማየት።", "om": "Hojiiwwan kutaa fayyadamaa fi kutaalee isaa jalaa ilaaluu." }
+    },
+    {
+      "code": "tasks.view.all", "module": "workflow",
+      "name": { "en": "View all tasks", "am": "ሁሉንም ተግባራት ማየት", "om": "Hojiiwwan hunda ilaaluu" },
+      "description": { "en": "See every task in the institution.", "am": "በተቋሙ ውስጥ ያሉ ሁሉንም ተግባራት ማየት።", "om": "Hojiiwwan dhaabbata keessa jiran hunda ilaaluu." }
+    },
+    {
+      "code": "evidence.view", "module": "evidence",
+      "name": { "en": "View evidence", "am": "ማስረጃዎችን ማየት", "om": "Ragaalee ilaaluu" },
+      "description": { "en": "Open evidence attached to cases the user can access.", "am": "ተጠቃሚው በሚደርስባቸው ጉዳዮች ላይ የተያያዙ ማስረጃዎችን መክፈት።", "om": "Ragaalee dhimmoota fayyadamaan argachuu danda'u irratti maxxanfaman banuu." }
+    },
+    {
+      "code": "evidence.upload", "module": "evidence",
+      "name": { "en": "Upload evidence", "am": "ማስረጃ መጫን", "om": "Ragaa olkaa'uu" },
+      "description": { "en": "Attach evidence files to cases the user can access.", "am": "ተጠቃሚው በሚደርስባቸው ጉዳዮች ላይ የማስረጃ ፋይሎችን ማያያዝ።", "om": "Faayilota ragaa dhimmoota fayyadamaan argachuu danda'u irratti maxxansuu." }
+    },
+    {
+      "code": "panels.participate", "module": "review-panels",
+      "name": { "en": "Take part in review panels", "am": "በግምገማ ፓነሎች መሳተፍ", "om": "Paanaalii gamaaggamaa irratti hirmaachuu" },
+      "description": { "en": "Declare conflicts of interest and vote as a panel member.", "am": "የጥቅም ግጭትን ማሳወቅና እንደ ፓነል አባል ድምፅ መስጠት።", "om": "Walitti bu'iinsa fedhii beeksisuu fi akka miseensa paanaaliitti sagalee kennuu." }
+    },
+    {
+      "code": "decisions.approve", "module": "decisions",
+      "name": { "en": "Approve and issue decisions", "am": "ውሳኔዎችን ማጽደቅና መስጠት", "om": "Murtiiwwan raggaasisuu fi kennuu" },
+      "description": { "en": "Approve decisions and issue them to complainants.", "am": "ውሳኔዎችን አጽድቆ ለቅሬታ አቅራቢዎች መስጠት።", "om": "Murtiiwwan raggaasisanii komattootaaf kennuu." }
+    },
+    {
+      "code": "appeals.file", "module": "appeals",
+      "name": { "en": "File appeals", "am": "ይግባኝ ማቅረብ", "om": "Oliyyannoo galchuu" },
+      "description": { "en": "File appeals on behalf of petitioners.", "am": "በአመልካቾች ስም ይግባኝ ማቅረብ።", "om": "Bakka iyyattootaa bu'uun oliyyannoo galchuu." }
+    },
+    {
+      "code": "appeals.exceptional", "module": "appeals",
+      "name": { "en": "Admit late appeals", "am": "ዘግይተው የቀረቡ ይግባኞችን መቀበል", "om": "Oliyyannoo yeroon darbee dhiyaate fudhachuu" },
+      "description": { "en": "Admit appeals filed after the deadline under exceptional review.", "am": "ከጊዜ ገደቡ በኋላ የቀረቡ ይግባኞችን በልዩ ሁኔታ መቀበል።", "om": "Oliyyannoo yeroo murtaa'e booda dhiyaatan haala addaatiin fudhachuu." }
+    },
+    {
+      "code": "sla.extend", "module": "sla",
+      "name": { "en": "Extend deadlines", "am": "የጊዜ ገደብ ማራዘም", "om": "Yeroo murtaa'e dheereffachuu" },
+      "description": { "en": "Extend case deadlines within the configured policy.", "am": "በተቀመጠው ፖሊሲ መሠረት የጉዳይ የጊዜ ገደቦችን ማራዘም።", "om": "Imaammata kaa'ame keessatti yeroo dhimmaa dheereffachuu." }
+    },
+    {
+      "code": "reports.view", "module": "reporting",
+      "name": { "en": "View reports and dashboards", "am": "ሪፖርቶችንና ዳሽቦርዶችን ማየት", "om": "Gabaasota fi daashboordii ilaaluu" },
+      "description": { "en": "Open reports and dashboard figures.", "am": "ሪፖርቶችንና የዳሽቦርድ አሃዞችን መክፈት።", "om": "Gabaasota fi lakkoofsota daashboordii banuu." }
+    },
+    {
+      "code": "reports.export", "module": "reporting",
+      "name": { "en": "Export reports", "am": "ሪፖርቶችን ማውረድ", "om": "Gabaasota buufachuu" },
+      "description": { "en": "Download reports as PDF or Excel files.", "am": "ሪፖርቶችን በPDF ወይም በExcel ፋይል ማውረድ።", "om": "Gabaasota faayilii PDF ykn Excel'n buufachuu." }
+    },
+    {
+      "code": "audit.view", "module": "audit-management",
+      "name": { "en": "View the audit trail", "am": "የኦዲት መዝገቡን ማየት", "om": "Galmee odiitii ilaaluu" },
+      "description": { "en": "See who did what, and when.", "am": "ማን ምን እና መቼ እንዳደረገ ማየት።", "om": "Eenyu maal akka hojjete fi yoom akka hojjete ilaaluu." }
+    },
+    {
+      "code": "admin.users", "module": "administration",
+      "name": { "en": "Manage users", "am": "ተጠቃሚዎችን ማስተዳደር", "om": "Fayyadamtoota bulchuu" },
+      "description": { "en": "Create user accounts, assign roles and reset passwords.", "am": "የተጠቃሚ መለያዎችን መፍጠር፣ ሚናዎችን መመደብና የይለፍ ቃል ዳግም ማስጀመር።", "om": "Herrega fayyadamaa uumuu, gahee ramaduu fi jecha icciitii haaromsuu." }
+    },
+    {
+      "code": "admin.roles", "module": "administration",
+      "name": { "en": "Manage roles", "am": "ሚናዎችን ማስተዳደር", "om": "Gaheewwan bulchuu" },
+      "description": { "en": "Create roles and choose the permissions they grant.", "am": "ሚናዎችን መፍጠርና የሚሰጧቸውን ፈቃዶች መምረጥ።", "om": "Gaheewwan uumuu fi hayyamoota isaan kennan filachuu." }
+    },
+    {
+      "code": "admin.configuration", "module": "administration",
+      "name": { "en": "Edit configuration drafts", "am": "የውቅረት ረቂቆችን ማዘጋጀት", "om": "Qophii qindaa'inaa gulaaluu" },
+      "description": { "en": "Create and edit configuration drafts.", "am": "የውቅረት ረቂቆችን መፍጠርና ማስተካከል።", "om": "Qophii qindaa'inaa uumuu fi gulaaluu." }
+    },
+    {
+      "code": "admin.configuration.approve", "module": "administration",
+      "name": { "en": "Approve configuration", "am": "ውቅረትን ማጽደቅ", "om": "Qindaa'ina raggaasisuu" },
+      "description": { "en": "Approve and activate configuration versions.", "am": "የውቅረት ስሪቶችን ማጽደቅና ሥራ ላይ ማዋል።", "om": "Fooyya'iinsa qindaa'inaa raggaasisuu fi hojiirra oolchuu." }
+    },
+    {
+      "code": "admin.notifications", "module": "notifications",
+      "name": { "en": "Manage notification templates", "am": "የማሳወቂያ አብነቶችን ማስተዳደር", "om": "Fakkiiwwan beeksisaa bulchuu" },
+      "description": { "en": "Create and edit SMS, email and in-app message templates.", "am": "የአጭር መልእክት፣ የኢሜይልና የሥርዓት ውስጥ መልእክት አብነቶችን መፍጠርና ማስተካከል።", "om": "Fakkiiwwan ergaa SMS, imeelii fi sirna keessaa uumuu fi gulaaluu." }
+    },
+    {
+      "code": "platform.tenants", "module": "platform", "scope": "platform",
+      "name": { "en": "Manage tenants", "am": "ተቋማትን ማስተዳደር", "om": "Dhaabbilee bulchuu" },
+      "description": { "en": "Create and manage tenants.", "am": "ተቋማትን መፍጠርና ማስተዳደር።", "om": "Dhaabbilee uumuu fi bulchuu." }
+    }
   ]
 }

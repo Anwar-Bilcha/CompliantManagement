@@ -1,4 +1,5 @@
 using Gcmp.Application.Common;
+using Gcmp.Application.Identity;
 using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
 using Gcmp.SharedKernel;
@@ -11,6 +12,8 @@ public sealed class Labels(TenantConfiguration config, string language)
     public TenantConfiguration Config { get; } = config;
     public string Language { get; } = language;
     public IReadOnlyList<string> Chain { get; } = config.LanguageChain(language);
+    /// <summary>The tenant's roles from the database, when loaded; role names come from here before the configuration.</summary>
+    public TenantRoleSet? RoleSet { get; init; }
 
     public string T(LocalizedText? text) => LocalizedTextResolver.Resolve(text, Chain);
     public string? TOrNull(LocalizedText? text) => LocalizedTextResolver.ResolveOrNull(text, Chain);
@@ -43,7 +46,8 @@ public sealed class Labels(TenantConfiguration config, string language)
     }
 
     public CodeLabel? Unit(string? code) => code is null ? null : new CodeLabel(code, Config.Unit(code) is { } u ? T(u.Name) : code);
-    public CodeLabel? Role(string? code) => code is null ? null : new CodeLabel(code, Config.Role(code) is { } r ? T(r.Name) : code);
+    public CodeLabel? Role(string? code) => code is null ? null
+        : new CodeLabel(code, RoleSet?.Get(code) is { } dbRole ? T(dbRole.Name) : Config.Role(code) is { } r ? T(r.Name) : code);
     public CodeLabel? ListItem(string list, string? code) => code is null ? null : new CodeLabel(code, Config.ListItem(list, code) is { } i ? T(i.Label) : code);
 
     public CodeLabel Stage(string workflow, string code)

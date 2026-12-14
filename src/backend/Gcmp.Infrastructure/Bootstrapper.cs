@@ -1,7 +1,10 @@
 using System.Text.Json;
 using Gcmp.Application.Abstractions;
+using Gcmp.Application.ConfigurationEngine;
+using Gcmp.Application.Identity;
 using Gcmp.Application.Platform;
 using Gcmp.Configuration;
+using Gcmp.Configuration.Model;
 using Gcmp.Domain;
 using Gcmp.Infrastructure.Persistence;
 using Gcmp.SharedKernel;
@@ -17,7 +20,8 @@ namespace Gcmp.Infrastructure;
 /// configuration packages found on disk and make sure every tenant database exists.
 /// </summary>
 public sealed class Bootstrapper(
-    PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, IPasswordHasher hasher, DemoDataSeeder demoData,
+    PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, ITenantScopeFactory scopes,
+    PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData,
     IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger)
 {
     public async Task RunAsync(CancellationToken ct)
@@ -53,9 +57,23 @@ public sealed class Bootstrapper(
 
         foreach (var tenant in await platformDb.Tenants.AsNoTracking().Where(t => t.Status != TenantStatus.Onboarding).ToListAsync(ct))
         {
-            try { await databases.EnsureDatabaseAsync(tenant.Id, ct); }
+            try
+            {
+                await databases.EnsureDatabaseAsync(tenant.Id, ct);
+                if (tenant.ActiveConfigurationVersionId is not null) await SeedRolesAsync(tenant.Id, ct);
+            }
             catch (Exception ex) { logger.LogError(ex, "Database for tenant {Tenant} is not available.", tenant.Id); }
         }
+    }
+
+    /// <summary>Adds configuration roles that are not in the database yet (for example after an upgrade). Existing roles are never changed.</summary>
+    private async Task SeedRolesAsync(string tenantId, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateScope(tenantId);
+        var db = scope.Services.GetRequiredService<ITenantDbContext>();
+        var config = await scope.Services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenantId, ct);
+        var added = await RoleSeeder.SeedMissingAsync(db, config, platform, "system", clock.UtcNow, ct);
+        if (added > 0) logger.LogInformation("Seeded {Count} roles from configuration for tenant {Tenant}.", added, tenantId);
     }
 
     private static List<SeedUserDef> LoadSeedUsers(string root, string tenantId)

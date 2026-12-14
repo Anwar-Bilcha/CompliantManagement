@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Gcmp.Application.Abstractions;
+using Gcmp.Application.Identity;
 using Gcmp.Application.ConfigurationEngine;
 using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
@@ -50,7 +51,7 @@ public sealed class SeedUserDef
 /// </summary>
 public sealed class TenantProvisioningService(
     IPlatformDbContext platformDb, ITenantDatabaseManager databases, ITenantScopeFactory scopes, ConfigurationValidator validator,
-    IPasswordHasher hasher, IClock clock, ILogger<TenantProvisioningService> logger)
+    IPasswordHasher hasher, PlatformConfiguration platform, IClock clock, ILogger<TenantProvisioningService> logger)
 {
     public async Task<Tenant> ProvisionAsync(ConfigurationPackage package, AdminSeed? admin, IReadOnlyList<SeedUserDef> extraUsers, string? password,
         string createdBy, CancellationToken ct)
@@ -91,6 +92,7 @@ public sealed class TenantProvisioningService(
         await databases.EnsureDatabaseAsync(tenantId, ct);
         await using var scope = scopes.CreateScope(tenantId);
         var db = scope.Services.GetRequiredService<ITenantDbContext>();
+        await RoleSeeder.SeedMissingAsync(db, config, platform, createdBy, now, ct);
         SeedTemplates(db, config, createdBy, now);
         if (admin is not null) AddUser(db, admin.UserName, admin.FullName, admin.Email, null, admin.UnitCode, null, admin.Roles, admin.Password, now);
         if (password is not null)

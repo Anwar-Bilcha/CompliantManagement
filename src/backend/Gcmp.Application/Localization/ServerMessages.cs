@@ -99,7 +99,29 @@ public static class ServerMessages
         ["export.tasks"] = T("Tasks", "ተግባራት", "Hojiiwwan"),
         ["export.users"] = T("Users", "ተጠቃሚዎች", "Fayyadamtoota"),
         ["export.audit"] = T("Audit trail", "የኦዲት መዝገብ", "Galmee odiitii"),
-        ["duplicateUserName"] = T("This user name is already in use.", "ይህ የተጠቃሚ ስም ቀድሞ ተይዟል።", "Maqaan fayyadamaa kun duraan qabameera.")
+        ["duplicateUserName"] = T("This user name is already in use.", "ይህ የተጠቃሚ ስም ቀድሞ ተይዟል።", "Maqaan fayyadamaa kun duraan qabameera."),
+
+        ["roleCodePattern"] = T("Use 3 to 50 lowercase letters, digits or hyphens, starting with a letter.", "ከ3 እስከ 50 የሚደርሱ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች ወይም ሰረዞች ይጠቀሙ፤ በፊደል ይጀምሩ።", "Qubee xixiqqaa, lakkoofsa ykn sararaa 3 hanga 50 fayyadamaa; qubeedhaan jalqabaa."),
+        ["duplicateRoleCode"] = T("Another role already uses this code.", "ይህ ኮድ በሌላ ሚና ተይዟል።", "Koodiin kun gahee biraatiin qabameera."),
+        ["duplicateRoleName"] = T("Another role already has this name.", "ይህ ስም ያለው ሌላ ሚና አለ።", "Gaheen biraa maqaa kana qaba."),
+        ["roleCodeFixed"] = T("The code of a role cannot be changed.", "የሚና ኮድ ሊቀየር አይችልም።", "Koodiin gahee jijjiiramuu hin danda'u."),
+        ["permissionsRequired"] = T("Select at least one permission.", "ቢያንስ አንድ ፈቃድ ይምረጡ።", "Yoo xiqqaate hayyama tokko filadhaa."),
+        ["roleSelfLockout"] = T("This change would remove your own access to role management.", "ይህ ለውጥ ሚናዎችን የማስተዳደር የራስዎን መብት ያስወግዳል።", "Jijjiiramni kun mirga gaheewwan bulchuu kan mataa keessanii ni balleessa."),
+        ["systemRoleDeactivate"] = T("Roles used by the workflow cannot be deactivated.", "በሥራ ሂደቱ ጥቅም ላይ የሚውሉ ሚናዎች ሊሰናከሉ አይችሉም።", "Gaheewwan adeemsa hojiitiin itti fayyadaman dhaabbachuu hin danda'an."),
+        ["roleStale"] = T("This role was changed by someone else. Reload it and try again.", "ይህ ሚና በሌላ ሰው ተቀይሯል። እንደገና ጭነው ይሞክሩ።", "Gaheen kun nama biraatiin jijjiirameera. Irra deebi'aa fe'aatii yaalaa."),
+        ["export.roles"] = T("Roles", "ሚናዎች", "Gaheewwan"),
+        ["col.role"] = T("Role", "ሚና", "Gahee"),
+        ["col.code"] = T("Code", "ኮድ", "Koodii"),
+        ["col.scope"] = T("Case access", "የጉዳይ መዳረሻ", "Argannoo dhimmaa"),
+        ["col.roleType"] = T("Type", "ዓይነት", "Gosa"),
+        ["col.permissionCount"] = T("Permissions", "ፈቃዶች", "Hayyamoota"),
+        ["col.userCount"] = T("Users", "ተጠቃሚዎች", "Fayyadamtoota"),
+        ["roleType.system"] = T("System", "የሥርዓት", "Kan sirnaa"),
+        ["roleType.custom"] = T("Custom", "በተጠቃሚ የተፈጠረ", "Kan fayyadamaan uume"),
+        ["roleScope.assigned"] = T("Assigned cases only", "የተመደቡ ጉዳዮች ብቻ", "Dhimmoota ramadaman qofa"),
+        ["roleScope.unit"] = T("Own unit and its sub-units", "የራስ የሥራ ክፍልና ንዑሳን ክፍሎቹ", "Kutaa ofii fi kutaalee isaa jalaa"),
+        ["roleScope.tenant"] = T("Whole institution", "መላው ተቋም", "Dhaabbata guutuu"),
+        ["roleScope.own"] = T("Own records only", "የራስ መዛግብት ብቻ", "Galmee ofii qofa")
     };
 
     public static string Get(string key, IReadOnlyList<string> chain, IReadOnlyDictionary<string, object?>? args = null)

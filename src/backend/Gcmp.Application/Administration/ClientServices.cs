@@ -44,6 +44,7 @@ public sealed class ClientConfigurationService(
         new("complaints", "/complaints", "file-text", "main", "complaint-registry", u => u.Has("complaints.view"), T("Complaints", "ቅሬታዎች", "Komiiwwan")),
         new("reports", "/reports", "bar-chart-3", "main", "reporting", u => u.Has("reports.view"), T("Reports", "ሪፖርቶች", "Gabaasota")),
         new("admin-users", "/admin/users", "users", "admin", "administration", u => u.Has("admin.users"), T("Users", "ተጠቃሚዎች", "Fayyadamtoota")),
+        new("admin-roles", "/admin/roles", "key-round", "admin", "administration", u => u.Has("admin.roles"), T("Roles", "ሚናዎች", "Gaheewwan")),
         new("admin-configuration", "/admin/configuration", "settings", "admin", "administration", u => u.Has("admin.configuration") || u.Has("admin.configuration.approve"), T("Configuration", "ውቅረት", "Qindaa'ina")),
         new("admin-notification-templates", "/admin/notification-templates", "mail", "admin", "notifications", u => u.Has("admin.notifications"), T("Notification templates", "የማሳወቂያ አብነቶች", "Fakkiiwwan beeksisaa")),
         new("admin-audit", "/admin/audit", "shield-check", "admin", "audit-management", u => u.Has("audit.view"), T("Audit trail", "የኦዲት መዝገብ", "Galmee odiitii"))

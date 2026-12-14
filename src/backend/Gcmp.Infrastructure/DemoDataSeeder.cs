@@ -61,7 +61,8 @@ public sealed class DemoDataSeeder(ITenantScopeFactory scopes, PlatformConfigura
 
         // Advance every second complaint through the first available workflow action.
         var engine = sp.GetRequiredService<WorkflowEngine>();
-        var labels = new Labels(config, config.Tenant.DefaultLanguage);
+        var roleSet = await sp.GetRequiredService<IRoleDirectory>().GetAsync(ct);
+        var labels = new Labels(config, config.Tenant.DefaultLanguage) { RoleSet = roleSet };
         foreach (var id in created.Where((_, i) => i % 2 == 0))
         {
             db.ClearChanges();
@@ -71,11 +72,11 @@ public sealed class DemoDataSeeder(ITenantScopeFactory scopes, PlatformConfigura
             if (transition is null) continue;
             var user = await db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.IsActive && u.Roles.Any(r => transition.Roles.Contains(r.RoleCode)), ct);
             if (user is null) continue;
-            var roles = user.Roles.Select(r => r.RoleCode).ToHashSet();
+            var roles = user.Roles.Select(r => r.RoleCode).Where(r => roleSet.Active(r) is not null).ToHashSet();
             var ctx = new UserContext
             {
                 UserId = user.Id, UserName = user.UserName, FullName = user.FullName, UnitCode = user.UnitCode, Roles = roles,
-                Permissions = config.PermissionsFor(roles, platform), UnitSubtree = config.UnitSubtree(user.UnitCode), Config = config
+                Permissions = roleSet.PermissionsFor(roles, platform), UnitSubtree = config.UnitSubtree(user.UnitCode), Config = config, RoleSet = roleSet
             };
             var values = new Dictionary<string, JsonElement>();
             foreach (var f in transition.Fields)

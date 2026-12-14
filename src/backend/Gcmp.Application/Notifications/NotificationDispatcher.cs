@@ -157,7 +157,8 @@ public sealed class NotificationDispatcher(ITenantDbContext db, IClock clock, IO
             }
             case "approving-authority":
             {
-                var roles = config.Permissions.Assignments.Where(a => a.Value.Contains("decisions.approve")).Select(a => a.Key).ToList();
+                var roles = await db.Roles.AsNoTracking().Where(r => r.IsActive && r.Permissions.Any(p => p.PermissionCode == "decisions.approve"))
+                    .Select(r => r.Code).ToListAsync(ct);
                 return await UsersAsync(db.Users.Where(u => u.Roles.Any(r => roles.Contains(r.RoleCode))), ct);
             }
             case "designated-email":

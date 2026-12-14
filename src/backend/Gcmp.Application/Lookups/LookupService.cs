@@ -22,7 +22,7 @@ public sealed class LookupQuery : ListQuery
 /// </summary>
 public sealed class LookupService(
     ITenantContext tenant, ITenantConfigurationProvider configs, LabelsFactory labelsFactory,
-    ITenantDbContext db, PlatformConfiguration platform, IUserContextAccessor userContext)
+    ITenantDbContext db, PlatformConfiguration platform, IUserContextAccessor userContext, IRoleDirectory roles)
 {
     private static readonly string[] PublicSystemSources = ["complaint-types", "categories", "subcategories", "organization-units", "languages"];
 
@@ -38,6 +38,16 @@ public sealed class LookupService(
 
         if (list == "users")
             return await UsersAsync(config, labels, query, page, size, ct);
+        if (list == "roles")
+        {
+            // Roles are managed in the database: only active roles can be selected.
+            var roleSet = await roles.GetAsync(ct);
+            var roleOptions = roleSet.All.Where(r => r.IsActive)
+                .Select(r => new OptionDto(r.Code, labels.T(r.Name), null, labels.TOrNull(r.Description)))
+                .Where(o => string.IsNullOrWhiteSpace(query.Search) || o.Label.Contains(query.Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                .OrderBy(o => o.Label, StringComparer.CurrentCultureIgnoreCase).ToList();
+            return new PagedResult<OptionDto>(roleOptions.Skip((page - 1) * size).Take(size).ToList(), page, size, roleOptions.Count);
+        }
 
         var options = Options(config, labels, list, query.Parent) ?? throw new NotFoundException("Unknown list.");
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -56,7 +66,6 @@ public sealed class LookupService(
             .Select(s => new OptionDto(s.Code, l.T(s.Label), parent)).ToList(),
         "organization-units" => c.Organization.Units.Where(u => u.Active && (parent is null || u.Parent == parent))
             .Select(u => new OptionDto(u.Code, l.T(u.Name), u.Parent)).ToList(),
-        "roles" => c.Roles.Roles.Select(r => new OptionDto(r.Code, l.T(r.Name), null, l.TOrNull(r.Description))).ToList(),
         "statuses" => c.Workflows.Statuses.Select(s => new OptionDto(s.Code, l.T(s.Label), null, null, s.Tone)).ToList(),
         "languages" => c.Tenant.SupportedLanguages.Select(code => platform.FindLanguage(code))
             .Where(x => x is not null).Select(x => new OptionDto(x!.Code, x.NativeName, null, x.Name)).ToList(),
@@ -85,7 +94,7 @@ public sealed class LookupService(
 }
 
 /// <summary>Server-side check that a submitted categorical value belongs to the authorized option set.</summary>
-public sealed class OptionValidator(ITenantDbContext db)
+public sealed class OptionValidator(ITenantDbContext db, IRoleDirectory roles)
 {
     public async Task<bool> IsValidAsync(TenantConfiguration c, FieldOptionsDef options, string value, string? parent, CancellationToken ct)
     {
@@ -100,7 +109,7 @@ public sealed class OptionValidator(ITenantDbContext db)
             case "complaint-types": return c.ComplaintType(value) is { Active: true };
             case "categories": return c.Category(value) is { Active: true } cat && (parent is null || cat.ComplaintType == parent);
             case "subcategories": return c.Category(parent)?.Subcategories.Any(s => s.Code == value && s.Active) == true;
-            case "roles": return c.Role(value) is not null;
+            case "roles": return (await roles.GetAsync(ct)).Active(value) is not null;
             case "statuses": return c.Status(value) is not null;
             case "languages": return c.Tenant.SupportedLanguages.Contains(value);
             default:
