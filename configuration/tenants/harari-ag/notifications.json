@@ -486,6 +486,232 @@
       "code": "deadline-exceeded-email-am", "name": "Deadline exceeded (Email, Amharic)", "event": "deadline-exceeded", "channel": "email", "language": "am", "recipients": ["assigned-officer", "supervising-officer"],
       "subject": "የጊዜ ገደቡ አልፏል፦ {ComplaintReference}",
       "body": "የጉዳይ {ComplaintReference} የ{CurrentStage} ደረጃ የጊዜ ገደብ {ResponseDeadline} ነበር፤ አሁን ጊዜው አልፏል።\n\nእባክዎ እርምጃ ይውሰዱ ወይም ከኃላፊዎ ጋር አዲስ እቅድ ይያዙ።\n\nጉዳዩን ለመክፈት ወደ ጉዳይ አስተዳደር ሥርዓቱ ይግቡ።\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-sms-om", "name": "Complaint submission confirmation (SMS, Afaan Oromoo)", "event": "complaint-submitted", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin keessan nu ga'eera. Lakkoofsa eenyummaa: {ReferenceNumber}. Koodii hordoffii: {TrackingCode}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-email-om", "name": "Complaint submission confirmation (Email, Afaan Oromoo)", "event": "complaint-submitted", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Komiin keessan nu ga'eera – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomiin keessan nu ga'eera.\n\nLakkoofsa eenyummaa: {ReferenceNumber}\nKoodii hordoffii: {TrackingCode}\nGuyyaa dhiyaate: {SubmissionDate}\n\nKomii keessan marsariitiin hordofuuf lakkoofsa eenyummaa fi koodii hordoffii kana of eeggannoon qabadhaa.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-registered-email-om", "name": "Complaint registration confirmation (Email, Afaan Oromoo)", "event": "complaint-registered", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Mirkaneessa galmee komii – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomiin keessan milkaa'inaan galmaa'eera.\n\nLakkoofsi eenyummaa komii keessanii:\n\n{ReferenceNumber}\n\nGuyyaa dhiyaate: {SubmissionDate}\n\nHaala ammaa: {ComplaintStatus}\n\nWalqunnamtii gara fuulduraatiif lakkoofsa eenyummaa kana qabadhaa.\n\nKabajaa wajjin,\n\n{InstitutionName}\n\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-rejected-sms-om", "name": "Complaint rejected (SMS, Afaan Oromoo)", "event": "complaint-rejected", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin {ReferenceNumber} fudhatama hin arganne. Odeeffannoo dabalataaf {InstitutionPhone} irratti bilbilaa. {InstitutionName}"
+    },
+    {
+      "code": "complaint-referred-sms-om", "name": "Complaint referred (SMS, Afaan Oromoo)", "event": "complaint-referred", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin {ReferenceNumber} dhaabbata armaan gadiitti dabarfameera: {ReferralInstitution}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-assigned-inapp-om", "name": "Case assigned (In-app, Afaan Oromoo)", "event": "complaint-assigned", "channel": "in-app", "language": "om", "recipients": ["assigned-officer"],
+      "subject": "Dhimmi {ComplaintReference} isiniif ramadameera",
+      "body": "Dhimmi {ComplaintReference} ({ComplaintCategory}) isiniif ramadameera. Yeroo xumuraa deebii: {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "information-requested-sms-om", "name": "Information requested (SMS, Afaan Oromoo)", "event": "information-requested", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komii {ReferenceNumber}: odeeffannoo dabalataa isin irraa barbaanna: {RequiredAction}. Maaloo deebii kennaa; yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "information-requested-email-om", "name": "Information requested (Email, Afaan Oromoo)", "event": "information-requested", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Odeeffannoo dabalataa barbaachisa – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomii keessan {ReferenceNumber} qabachuu itti fufuuf odeeffannoo armaan gadii isin irraa barbaanna:\n\n{RequiredAction}\n\nMaaloo fuula hordoffii fayyadamuun ykn nu qunnamuun deebii kennaa. Yeroo xumuraa deebii: {ResponseDeadline}\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-escalated-inapp-om", "name": "Case escalated (In-app, Afaan Oromoo)", "event": "complaint-escalated", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ComplaintReference} olkaafameera",
+      "body": "Dhimmi {ComplaintReference} olkaafamee amma sadarkaa {CurrentStage} irra jira. {Remarks}"
+    },
+    {
+      "code": "panel-review-started-inapp-om", "name": "Panel review started (In-app, Afaan Oromoo)", "event": "panel-review-started", "channel": "in-app", "language": "om", "recipients": ["panel-member", "panel-chair"],
+      "subject": "Paanaalii gamaaggamaa dhimma {ComplaintReference} keessatti miseensa taataniittu",
+      "body": "Paanaalii gamaaggamaa dhimma {ComplaintReference} keessatti miseensa taatanii ramadamtaniittu. Maaloo walitti bu'iinsi fedhii yoo jiraate beeksisaa, sagalee keessanis galmeessaa. Yeroo xumuraa: {ResponseDeadline}."
+    },
+    {
+      "code": "decision-issued-sms-om", "name": "Decision issued (SMS, Afaan Oromoo)", "event": "decision-issued", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komii {ReferenceNumber} irratti murtiin kennameera (Lakk. {DecisionNumber}): {DecisionType}. {InstitutionName}"
+    },
+    {
+      "code": "decision-issued-email-om", "name": "Decision issued (Email, Afaan Oromoo)", "event": "decision-issued", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Murtii komii keessan irratti kenname – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomii keessan {ReferenceNumber} irratti murtiin kennameera.\n\nLakkoofsa murtii: {DecisionNumber}\nGuyyaa murtii: {DecisionDate}\nMurtii: {DecisionType}\n\n{DecisionSummary}\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-reopened-sms-om", "name": "Complaint reopened (SMS, Afaan Oromoo)", "event": "complaint-reopened", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin keessan {ReferenceNumber} qabiinsa dabalataaf irra deebi'ee banameera. {InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-sms-om", "name": "Appeal filed (SMS, Afaan Oromoo)", "event": "appeal-filed", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Oliyyannoon komii {ReferenceNumber} irratti dhiyeessitan galmaa'ee ilaalamaa jira. {InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-inapp-om", "name": "Appeal filed (In-app, Afaan Oromoo)", "event": "appeal-filed", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimma {ReferenceNumber} irratti oliyyannoon dhiyaateera",
+      "body": "Dhimma {ComplaintReference} irratti oliyyannoon dhiyaateera. Yeroo xumuraa deebii: {ResponseDeadline}."
+    },
+    {
+      "code": "deadline-approaching-inapp-om", "name": "Deadline approaching (In-app, Afaan Oromoo)", "event": "deadline-approaching", "channel": "in-app", "language": "om", "recipients": ["assigned-officer", "responsible-role"],
+      "subject": "Yeroon xumuraa dhiyaachaa jira: {ComplaintReference}",
+      "body": "Sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba."
+    },
+    {
+      "code": "deadline-exceeded-inapp-om", "name": "Deadline exceeded (In-app, Afaan Oromoo)", "event": "deadline-exceeded", "channel": "in-app", "language": "om", "recipients": ["assigned-officer", "supervising-officer"],
+      "subject": "Yeroon darbeera: {ComplaintReference}",
+      "body": "Sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba ture; amma yeroon isaa darbeera."
+    },
+    {
+      "code": "complaint-rejected-email-om", "name": "Complaint rejected (Email, Afaan Oromoo)", "event": "complaint-rejected", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Komiin keessan fudhatama hin arganne – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nErga ilaalamee booda, komiin keessan {ReferenceNumber} fudhatama hin arganne.\n\nHaala ammaa: {ComplaintStatus}\n\nOdeeffannoo dabalataa yoo barbaaddan, ykn dogoggorri raawwatameera jettanii yoo amantan, maaloo nu qunnamaa.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-referred-email-om", "name": "Complaint referred (Email, Afaan Oromoo)", "event": "complaint-referred", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Komiin keessan dhaabbata biraatti dabarfameera – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomiin keessan {ReferenceNumber} itti gaafatamummaa dhaabbata biraa jala waan kufuuf, dhaabbata armaan gadiitti dabarfameera:\n\n{ReferralInstitution}\n\nDhaabbanni kun komii keessan itti fufee ni qabata; hordoffiif dhaabbaticha kallattiin qunnamuu dandeessu.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "investigation-started-sms-om", "name": "Handling started (SMS, Afaan Oromoo)", "event": "investigation-started", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Komiin keessan {ReferenceNumber} amma ilaalamaa jira ({CurrentStage}). Bu'aa isaa isinii beeksifna. {InstitutionName}"
+    },
+    {
+      "code": "investigation-started-email-om", "name": "Handling started (Email, Afaan Oromoo)", "event": "investigation-started", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Komiin keessan ilaalamaa jira – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomiin keessan {ReferenceNumber} kutaa hojii {AssignedUnitName} jedhamuuf ramadamee amma ilaalamaa jira.\n\nSadarkaa ammaa: {CurrentStage}\nGuyyaa tarkaanfiin itti aanu eegamu: {NextActionDate}\n\nBu'aa isaa isinii beeksifna. Lakkoofsa eenyummaa fi koodii hordoffii keessaniin adeemsa isaa marsariitiin hordofuu dandeessu.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "information-received-sms-om", "name": "Information received (SMS, Afaan Oromoo)", "event": "information-received", "channel": "sms", "language": "om", "recipients": ["complainant"],
+      "body": "Odeeffannoon komii {ReferenceNumber} irratti ergitan nu ga'eera. Qabiinsi komichaa itti fufa. {InstitutionName}"
+    },
+    {
+      "code": "information-received-email-om", "name": "Information received (Email, Afaan Oromoo)", "event": "information-received", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Odeeffannoon keessan nu ga'eera – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nGalatoomaa. Odeeffannoon komii {ReferenceNumber} irratti kennitan nu ga'eera; qabiinsi komii keessanii itti fufa.\n\nSadarkaa ammaa: {CurrentStage}\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-reopened-email-om", "name": "Complaint reopened (Email, Afaan Oromoo)", "event": "complaint-reopened", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Komiin keessan irra deebi'ee banameera – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nKomiin keessan {ReferenceNumber} qabiinsa dabalataaf irra deebi'ee banameera.\n\nHaala ammaa: {ComplaintStatus}\n\nAdeemsa isaa yeroo yeroon isinii beeksifna.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "appeal-filed-email-om", "name": "Appeal registered (Email, Afaan Oromoo)", "event": "appeal-filed", "channel": "email", "language": "om", "recipients": ["complainant"],
+      "subject": "Oliyyannoon keessan galmaa'eera – {ReferenceNumber}",
+      "body": "Kabajamoo {ComplainantName},\n\nOliyyannoon komii {ReferenceNumber} irratti dhiyeessitan galmaa'ee ilaalamaa jira.\n\nBu'aa isaa isinii beeksifna.\n\nKabajaa wajjin,\n{InstitutionName}\n{InstitutionContactInformation}"
+    },
+    {
+      "code": "complaint-assigned-sms-om", "name": "Case assigned (SMS, Afaan Oromoo)", "event": "complaint-assigned", "channel": "sms", "language": "om", "recipients": ["assigned-officer"],
+      "body": "Dhimmi {ComplaintReference} ({ComplaintCategory}) isiniif ramadameera. Yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-assigned-email-om", "name": "Case assigned (Email, Afaan Oromoo)", "event": "complaint-assigned", "channel": "email", "language": "om", "recipients": ["assigned-officer"],
+      "subject": "Dhimmi {ComplaintReference} isiniif ramadameera",
+      "body": "Dhimmi {ComplaintReference} isiniif ramadameera.\n\nGosa: {ComplaintCategory}\nDursa: {Priority}\nSadarkaa: {CurrentStage}\nYeroo xumuraa deebii: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "information-received-inapp-om", "name": "Complainant responded (In-app, Afaan Oromoo)", "event": "information-received", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Komataan deebii kenneera: {ReferenceNumber}",
+      "body": "Komataan gaaffii odeeffannoo dhimma {ReferenceNumber} irratti dhiyaateef deebii kenneera. Dhimmichi amma sadarkaa {CurrentStage} irra jira.\n\n{Remarks}"
+    },
+    {
+      "code": "information-received-staff-sms-om", "name": "Complainant responded (SMS, Afaan Oromoo)", "event": "information-received", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Dhimma {ReferenceNumber}: komataan odeeffannoo gaafatame ergeera. {InstitutionName}"
+    },
+    {
+      "code": "information-received-staff-email-om", "name": "Complainant responded (Email, Afaan Oromoo)", "event": "information-received", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Komataan deebii kenneera: {ReferenceNumber}",
+      "body": "Komataan gaaffii odeeffannoo dhimma {ReferenceNumber} irratti dhiyaateef deebii kenneera.\n\nDhimmichi amma sadarkaa {CurrentStage} irra jira. Yeroo xumuraa deebii: {ResponseDeadline}\n\nDeebicha dubbisuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "case-forwarded-inapp-om", "name": "Case waiting for action (In-app, Afaan Oromoo)", "event": "case-forwarded", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ComplaintReference} isin eeggachaa jira",
+      "body": "Dhimmi {ComplaintReference} ({ComplaintCategory}) sadarkaa itti aanutti ce'eera; amma sadarkaa {CurrentStage} irratti gocha eeggachaa jira. Yeroo xumuraa: {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "case-forwarded-sms-om", "name": "Case waiting for action (SMS, Afaan Oromoo)", "event": "case-forwarded", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Dhimmi {ComplaintReference} amma sadarkaa {CurrentStage} irra jira; gocha keessan eeggachaa jira. Yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "case-forwarded-email-om", "name": "Case waiting for action (Email, Afaan Oromoo)", "event": "case-forwarded", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ComplaintReference} gocha keessan eeggachaa jira",
+      "body": "Dhimmi {ComplaintReference} sadarkaa {CurrentStage} irra ga'ee gocha keessan eeggachaa jira.\n\nGosa: {ComplaintCategory}\nDursa: {Priority}\nYeroo xumuraa deebii: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-escalated-sms-om", "name": "Case escalated (SMS, Afaan Oromoo)", "event": "complaint-escalated", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Dhimmi {ComplaintReference} olkaafamee amma sadarkaa {CurrentStage} irra jira. Yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-escalated-email-om", "name": "Case escalated (Email, Afaan Oromoo)", "event": "complaint-escalated", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ComplaintReference} olkaafameera",
+      "body": "Dhimmi {ComplaintReference} olkaafamee sadarkaa {CurrentStage} irra jira; xiyyeeffannaa keessan barbaada.\n\nGosa: {ComplaintCategory}\nDursa: {Priority}\nYeroo xumuraa deebii: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "panel-review-started-sms-om", "name": "Panel appointment (SMS, Afaan Oromoo)", "event": "panel-review-started", "channel": "sms", "language": "om", "recipients": ["panel-member", "panel-chair"],
+      "body": "Paanaalii gamaaggamaa dhimma {ComplaintReference} keessatti miseensa taatanii ramadamtaniittu. Maaloo sagalee keessan kennaa; yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "panel-review-started-email-om", "name": "Panel appointment (Email, Afaan Oromoo)", "event": "panel-review-started", "channel": "email", "language": "om", "recipients": ["panel-member", "panel-chair"],
+      "subject": "Paanaalii gamaaggamaa dhimma {ComplaintReference} keessatti miseensa taataniittu",
+      "body": "Paanaalii gamaaggamaa dhimma {ComplaintReference} keessatti miseensa taatanii ramadamtaniittu.\n\nMaaloo walitti bu'iinsi fedhii yoo jiraate beeksisaa, sagalee keessanis galmeessaa. Yeroo xumuraa: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "decision-approved-inapp-om", "name": "Decision approved (In-app, Afaan Oromoo)", "event": "decision-approved", "channel": "in-app", "language": "om", "recipients": ["assigned-officer"],
+      "subject": "Murtiin dhimma {ComplaintReference} mirkanaa'eera",
+      "body": "Murtiin dhimma {ComplaintReference} irratti kenname mirkanaa'eera (Lakk. {DecisionNumber}, {DecisionType}). {Remarks}"
+    },
+    {
+      "code": "decision-approved-sms-om", "name": "Decision approved (SMS, Afaan Oromoo)", "event": "decision-approved", "channel": "sms", "language": "om", "recipients": ["assigned-officer"],
+      "body": "Murtiin dhimma {ComplaintReference} irratti kenname mirkanaa'eera (Lakk. {DecisionNumber}). {InstitutionName}"
+    },
+    {
+      "code": "decision-approved-email-om", "name": "Decision approved (Email, Afaan Oromoo)", "event": "decision-approved", "channel": "email", "language": "om", "recipients": ["assigned-officer"],
+      "subject": "Murtiin dhimma {ComplaintReference} mirkanaa'eera",
+      "body": "Murtiin dhimma {ComplaintReference} irratti kenname mirkanaa'eera.\n\nLakkoofsa murtii: {DecisionNumber}\nGuyyaa murtii: {DecisionDate}\nMurtii: {DecisionType}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-reopened-inapp-om", "name": "Case reopened (In-app, Afaan Oromoo)", "event": "complaint-reopened", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ReferenceNumber} irra deebi'ee banameera",
+      "body": "Dhimmi {ReferenceNumber} irra deebi'ee banamee amma sadarkaa {CurrentStage} irra jira. Yeroo xumuraa: {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "complaint-reopened-staff-sms-om", "name": "Case reopened (SMS, Afaan Oromoo)", "event": "complaint-reopened", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Dhimmi {ReferenceNumber} irra deebi'ee banamee sadarkaa {CurrentStage} irratti gocha eeggachaa jira. {InstitutionName}"
+    },
+    {
+      "code": "complaint-reopened-staff-email-om", "name": "Case reopened (Email, Afaan Oromoo)", "event": "complaint-reopened", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimmi {ReferenceNumber} irra deebi'ee banameera",
+      "body": "Dhimmi {ReferenceNumber} irra deebi'ee banamee sadarkaa {CurrentStage} irratti gocha eeggachaa jira.\n\nGosa: {ComplaintCategory}\nYeroo xumuraa deebii: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-staff-sms-om", "name": "Appeal filed (SMS, Afaan Oromoo)", "event": "appeal-filed", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Dhimma {ReferenceNumber} irratti oliyyannoon dhiyaateera. Yeroo xumuraa: {ResponseDeadline}. {InstitutionName}"
+    },
+    {
+      "code": "appeal-filed-staff-email-om", "name": "Appeal filed (Email, Afaan Oromoo)", "event": "appeal-filed", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Dhimma {ReferenceNumber} irratti oliyyannoon dhiyaateera",
+      "body": "Dhimma {ReferenceNumber} irratti oliyyannoon dhiyaatee sadarkaa {CurrentStage} irratti gamaaggama eeggachaa jira.\n\nYeroo xumuraa deebii: {ResponseDeadline}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "deadline-approaching-sms-om", "name": "Deadline approaching (SMS, Afaan Oromoo)", "event": "deadline-approaching", "channel": "sms", "language": "om", "recipients": ["assigned-officer", "responsible-role"],
+      "body": "Yaadachiisa: sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba. {InstitutionName}"
+    },
+    {
+      "code": "deadline-approaching-email-om", "name": "Deadline approaching (Email, Afaan Oromoo)", "event": "deadline-approaching", "channel": "email", "language": "om", "recipients": ["assigned-officer", "responsible-role"],
+      "subject": "Yeroon xumuraa dhiyaachaa jira: {ComplaintReference}",
+      "body": "Sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba.\n\nMaaloo gocha barbaachisu osoo yeroon xumuraa hin ga'in raawwadhaa.\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "deadline-exceeded-sms-om", "name": "Deadline exceeded (SMS, Afaan Oromoo)", "event": "deadline-exceeded", "channel": "sms", "language": "om", "recipients": ["assigned-officer", "supervising-officer"],
+      "body": "Yeroon darbeera: sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba ture. {InstitutionName}"
+    },
+    {
+      "code": "deadline-exceeded-email-om", "name": "Deadline exceeded (Email, Afaan Oromoo)", "event": "deadline-exceeded", "channel": "email", "language": "om", "recipients": ["assigned-officer", "supervising-officer"],
+      "subject": "Yeroon darbeera: {ComplaintReference}",
+      "body": "Sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba ture; amma yeroon isaa darbeera.\n\nMaaloo gocha barbaachisu raawwadhaa, ykn hoggantaa keessan wajjin karoora haaraa irratti waliigalaa.\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
     }
   ]
 }

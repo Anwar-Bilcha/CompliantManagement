@@ -51,7 +51,7 @@ public sealed class ConfigurationVersion
     public string? ValidationJson { get; set; }
 }
 
-public sealed class PlatformUser
+public sealed class PlatformUser : IMfaAccount
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string UserName { get; set; } = "";
@@ -63,6 +63,23 @@ public sealed class PlatformUser
     public DateTimeOffset? LastLoginAt { get; set; }
     public int FailedLoginCount { get; set; }
     public DateTimeOffset? LockoutEnd { get; set; }
+    public string? Phone => null;
+    // ---- two-step verification (optional per user; see IMfaAccount) ----
+    public bool MfaEnabled { get; set; }
+    /// <summary>totp | email | sms</summary>
+    public string? MfaMethod { get; set; }
+    /// <summary>Set by an administrator for this user only; the user must enrol at the next sign-in.</summary>
+    public bool MfaRequired { get; set; }
+    public string? MfaSecret { get; set; }
+    public string? MfaPendingMethod { get; set; }
+    public string? MfaPendingSecret { get; set; }
+    public string? MfaRecoveryCodes { get; set; }
+    public long? MfaLastTotpStep { get; set; }
+    public string? MfaCodeHash { get; set; }
+    public DateTimeOffset? MfaCodeExpiresAt { get; set; }
+    public DateTimeOffset? MfaCodeSentAt { get; set; }
+    public int MfaFailedAttempts { get; set; }
+    public DateTimeOffset? MfaEnrolledAt { get; set; }
 }
 
 public sealed class RefreshToken
@@ -88,6 +105,19 @@ public sealed class PlatformAuditRecord
     public string? TenantId { get; set; }
     public string? Details { get; set; }
     public string? IpAddress { get; set; }
+    /// <summary>Position in the tamper-evident chain (0 for records written before the chain existed).</summary>
+    public long Sequence { get; set; }
+    public string? PreviousHash { get; set; }
+    public string? Hash { get; set; }
+}
+
+/// <summary>Head of the platform audit hash chain (a single row).</summary>
+public sealed class PlatformAuditChainHead
+{
+    public int Id { get; set; } = 1;
+    public long Sequence { get; set; }
+    public string LastHash { get; set; } = "";
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 }
 
 /// <summary>
@@ -120,7 +150,7 @@ public sealed class IntegrationSetting
 // Tenant data (shared or dedicated tenant database)
 // =====================================================================
 
-public sealed class User : TenantEntity
+public sealed class User : TenantEntity, IMfaAccount
 {
     public string UserName { get; set; } = "";
     public string FullName { get; set; } = "";
@@ -135,6 +165,25 @@ public sealed class User : TenantEntity
     public DateTimeOffset? LastLoginAt { get; set; }
     public int FailedLoginCount { get; set; }
     public DateTimeOffset? LockoutEnd { get; set; }
+    /// <summary>Citizen accounts sign in with one-time codes on the public portal and have no staff access.</summary>
+    public bool IsCitizen { get; set; }
+    public DateTimeOffset? ContactVerifiedAt { get; set; }
+    // ---- two-step verification (optional per user; see IMfaAccount) ----
+    public bool MfaEnabled { get; set; }
+    /// <summary>totp | email | sms</summary>
+    public string? MfaMethod { get; set; }
+    /// <summary>Set by an administrator for this user only; the user must enrol at the next sign-in.</summary>
+    public bool MfaRequired { get; set; }
+    public string? MfaSecret { get; set; }
+    public string? MfaPendingMethod { get; set; }
+    public string? MfaPendingSecret { get; set; }
+    public string? MfaRecoveryCodes { get; set; }
+    public long? MfaLastTotpStep { get; set; }
+    public string? MfaCodeHash { get; set; }
+    public DateTimeOffset? MfaCodeExpiresAt { get; set; }
+    public DateTimeOffset? MfaCodeSentAt { get; set; }
+    public int MfaFailedAttempts { get; set; }
+    public DateTimeOffset? MfaEnrolledAt { get; set; }
     public List<UserRole> Roles { get; set; } = [];
 }
 
@@ -201,6 +250,8 @@ public sealed class Complainant : TenantEntity
     public string? Email { get; set; }
     public string? PreferredLanguage { get; set; }
     public Guid? UserId { get; set; }
+    /// <summary>Set when the contact details were confirmed with a one-time code.</summary>
+    public DateTimeOffset? ContactVerifiedAt { get; set; }
 }
 
 public sealed class Complaint : TenantEntity
@@ -242,6 +293,15 @@ public sealed class Complaint : TenantEntity
     public Guid? DuplicateOfId { get; set; }
     public Guid? CreatedByUserId { get; set; }
     public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
+
+    // ---- records management (data-retention.json) ----
+    public DateTimeOffset? ArchivedAt { get; set; }
+    public bool LegalHold { get; set; }
+    public string? LegalHoldReason { get; set; }
+    public string? LegalHoldBy { get; set; }
+    public DateTimeOffset? LegalHoldAt { get; set; }
+    /// <summary>Personal data and evidence were removed at the end of the retention period; statistics are kept.</summary>
+    public DateTimeOffset? DisposedAt { get; set; }
 }
 
 public enum TaskState { Open, Completed, Cancelled }
@@ -310,6 +370,8 @@ public sealed class EvidenceItem : TenantEntity
     public Guid? UploadedByUserId { get; set; }
     public string UploadedByName { get; set; } = "";
     public DateTimeOffset UploadedAt { get; set; }
+    /// <summary>The file was deleted when its retention period ended; the record and hash remain.</summary>
+    public DateTimeOffset? PurgedAt { get; set; }
 }
 
 public sealed class EvidenceAccessLog : TenantEntity
@@ -447,6 +509,9 @@ public sealed class NotificationMessage : TenantEntity
     public string? Provider { get; set; }
     /// <summary>Identifier the provider returned for the message, for tracing with the provider's support.</summary>
     public string? ProviderMessageId { get; set; }
+    /// <summary>Delivery lease: the worker instance that claimed the message, and until when.</summary>
+    public string? LeaseOwner { get; set; }
+    public DateTimeOffset? LeaseUntil { get; set; }
 }
 
 public sealed class AuditRecord : TenantEntity
@@ -459,6 +524,67 @@ public sealed class AuditRecord : TenantEntity
     public string? EntityId { get; set; }
     public string? Details { get; set; }
     public string? IpAddress { get; set; }
+    /// <summary>Position in the tenant's tamper-evident chain (0 for records written before the chain existed).</summary>
+    public long Sequence { get; set; }
+    public string? PreviousHash { get; set; }
+    public string? Hash { get; set; }
+}
+
+/// <summary>Head of a tenant's audit hash chain. Its concurrency stamp serialises writers so the chain never forks.</summary>
+public sealed class AuditChainHead : TenantEntity
+{
+    public long Sequence { get; set; }
+    public string LastHash { get; set; } = "";
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
+}
+
+public enum DisposalStatus { Pending, Approved, Rejected, Completed }
+
+/// <summary>A complaint whose retention period has ended, waiting for (or recording) the disposal decision.</summary>
+public sealed class DisposalRequest : TenantEntity
+{
+    public Guid ComplaintId { get; set; }
+    public string ReferenceNumber { get; set; } = "";
+    public DateTimeOffset ClosedAt { get; set; }
+    public DateTimeOffset RetainUntil { get; set; }
+    public DisposalStatus Status { get; set; } = DisposalStatus.Pending;
+    public DateTimeOffset RequestedAt { get; set; }
+    public string? DecidedBy { get; set; }
+    public DateTimeOffset? DecidedAt { get; set; }
+    public string? DecisionNote { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+}
+
+/// <summary>A generated letter or receipt. Its verification code is printed as a QR code for public verification.</summary>
+public sealed class IssuedDocument : TenantEntity
+{
+    public Guid ComplaintId { get; set; }
+    public string TemplateCode { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Language { get; set; } = "";
+    public string VerificationCode { get; set; } = "";
+    public string Sha256 { get; set; } = "";
+    public string StoragePath { get; set; } = "";
+    public long SizeBytes { get; set; }
+    public Guid? IssuedByUserId { get; set; }
+    public string IssuedByName { get; set; } = "";
+    public DateTimeOffset IssuedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+    public string? RevokedBy { get; set; }
+    public string? RevokedReason { get; set; }
+}
+
+/// <summary>A one-time code sent to an email address or phone number (citizen sign-in).</summary>
+public sealed class OtpChallenge : TenantEntity
+{
+    public string Purpose { get; set; } = "";
+    public string Channel { get; set; } = "";
+    public string Destination { get; set; } = "";
+    public string CodeHash { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public int Attempts { get; set; }
+    public DateTimeOffset? ConsumedAt { get; set; }
 }
 
 public sealed class NumberSequence : TenantEntity
@@ -476,4 +602,29 @@ public sealed class IdempotencyRecord : TenantEntity
     public Guid? UserId { get; set; }
     public string? ResultJson { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>Two-step verification state shared by tenant users and platform administrators.</summary>
+public interface IMfaAccount
+{
+    Guid Id { get; }
+    string UserName { get; }
+    string? Email { get; }
+    string? Phone { get; }
+    bool IsActive { get; }
+    bool MfaEnabled { get; set; }
+    string? MfaMethod { get; set; }
+    bool MfaRequired { get; set; }
+    string? MfaSecret { get; set; }
+    string? MfaPendingMethod { get; set; }
+    string? MfaPendingSecret { get; set; }
+    string? MfaRecoveryCodes { get; set; }
+    long? MfaLastTotpStep { get; set; }
+    string? MfaCodeHash { get; set; }
+    DateTimeOffset? MfaCodeExpiresAt { get; set; }
+    DateTimeOffset? MfaCodeSentAt { get; set; }
+    int MfaFailedAttempts { get; set; }
+    DateTimeOffset? MfaEnrolledAt { get; set; }
+    DateTimeOffset? LockoutEnd { get; set; }
+    DateTimeOffset? LastLoginAt { get; set; }
 }

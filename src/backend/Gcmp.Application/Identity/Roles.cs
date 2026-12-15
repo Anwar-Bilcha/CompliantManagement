@@ -130,6 +130,42 @@ public static class PermissionSeeder
 /// </summary>
 public static class RoleSeeder
 {
+    /// <summary>
+    /// Grants newly introduced catalog permissions (PermissionDef.IntroducedIn) to the tenant's built-in roles as its
+    /// configuration assigns them. Each permission is handled once per tenant (recorded in the audit trail), so permissions
+    /// an administrator removes later are not added back.
+    /// </summary>
+    public static async Task<int> GrantIntroducedPermissionsAsync(ITenantDbContext db, TenantConfiguration config, PlatformConfiguration platform,
+        DateTimeOffset now, CancellationToken ct)
+    {
+        var introduced = platform.Permissions.Permissions.Where(p => p.IntroducedIn is not null && p.Scope != "platform").Select(p => p.Code).ToList();
+        if (introduced.Count == 0) return 0;
+        var handled = (await db.AuditRecords.Where(a => a.Action == "permission.introduced" && a.EntityId != null && introduced.Contains(a.EntityId))
+            .Select(a => a.EntityId!).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
+        var pending = introduced.Where(c => !handled.Contains(c)).ToList();
+        if (pending.Count == 0) return 0;
+        var roles = await db.Roles.Include(r => r.Permissions).Where(r => r.IsSystem).ToListAsync(ct);
+        var granted = 0;
+        foreach (var code in pending)
+        {
+            var to = new List<string>();
+            foreach (var role in roles)
+                if (config.Permissions.Assignments.TryGetValue(role.Code, out var list) && list.Contains(code) && role.Permissions.All(p => p.PermissionCode != code))
+                {
+                    role.Permissions.Add(new RolePermission { RoleId = role.Id, PermissionCode = code });
+                    to.Add(role.Code);
+                    granted++;
+                }
+            db.AuditRecords.Add(new AuditRecord
+            {
+                OccurredAt = now, UserName = "System", Action = "permission.introduced", EntityType = "Permission", EntityId = code,
+                Details = System.Text.Json.JsonSerializer.Serialize(new { roles = to })
+            });
+        }
+        await db.SaveChangesAsync(ct);
+        return granted;
+    }
+
     public static async Task<int> SeedMissingAsync(ITenantDbContext db, TenantConfiguration config, PlatformConfiguration platform,
         string actor, DateTimeOffset now, CancellationToken ct)
     {

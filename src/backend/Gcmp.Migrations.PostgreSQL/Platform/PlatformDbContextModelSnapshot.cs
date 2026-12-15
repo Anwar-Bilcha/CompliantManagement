@@ -148,6 +148,28 @@ namespace Gcmp.Migrations.PostgreSQL.Platform
                     b.ToTable("IntegrationSettings");
                 });
 
+            modelBuilder.Entity("Gcmp.Domain.PlatformAuditChainHead", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LastHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlatformAuditChainHeads");
+                });
+
             modelBuilder.Entity("Gcmp.Domain.PlatformAuditRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -161,11 +183,22 @@ namespace Gcmp.Migrations.PostgreSQL.Platform
                     b.Property<string>("Details")
                         .HasColumnType("text");
 
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("IpAddress")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TenantId")
                         .HasColumnType("text");
@@ -174,6 +207,8 @@ namespace Gcmp.Migrations.PostgreSQL.Platform
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Sequence");
 
                     b.ToTable("PlatformAudit");
                 });
@@ -205,6 +240,48 @@ namespace Gcmp.Migrations.PostgreSQL.Platform
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("MfaCodeExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MfaCodeHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset?>("MfaCodeSentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("MfaEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("MfaEnrolledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MfaFailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("MfaLastTotpStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MfaMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("MfaPendingMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("MfaPendingSecret")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MfaRecoveryCodes")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("MfaRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MfaSecret")
+                        .HasColumnType("text");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

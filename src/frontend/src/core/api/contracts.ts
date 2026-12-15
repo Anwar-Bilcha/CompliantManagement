@@ -173,7 +173,35 @@ export interface CurrentUser {
   unit: CodeLabel | null;
 }
 
-export interface LoginResponse { accessToken: string; expiresAt: string; user: CurrentUser }
+export interface LoginResponse { accessToken: string; expiresAt: string; user: CurrentUser; recoveryCodes?: string[] | null }
+
+// ---------- Two-step verification (optional per user; an administrator can require it for a user) ----------
+export type MfaMethod = 'totp' | 'email' | 'sms';
+/** Returned by sign-in instead of a session when a second step is needed. */
+export interface MfaChallenge {
+  mfaRequired: true;
+  challengeToken: string;
+  /** The user must set up two-step verification now (required by their administrator). */
+  setupRequired: boolean;
+  /** Methods offered: for sign-in the user's method plus 'recovery'; for set-up the methods available to the account. */
+  methods: (MfaMethod | 'recovery')[];
+  method: MfaMethod | null;
+  emailHint: string;
+  phoneHint: string;
+  expiresAt: string;
+}
+export interface MfaSetupResult { method: MfaMethod; secret: string | null; otpAuthUri: string | null; qrCodeDataUrl: string | null; sentTo: string | null }
+export interface MfaStatus {
+  enabled: boolean;
+  method: MfaMethod | null;
+  required: boolean;
+  enrolledAt: string | null;
+  recoveryCodesRemaining: number;
+  availableMethods: MfaMethod[];
+  emailHint: string;
+  phoneHint: string;
+}
+export interface MfaEnabledResult { status: MfaStatus; recoveryCodes: string[] }
 
 // ---------- Client configuration ----------
 export interface NavItem { key: string; label: string; path: string; icon: string; order: number; group: 'main' | 'admin' | 'platform'; badge?: 'tasks' | null }
@@ -323,6 +351,8 @@ export interface EvidenceItem {
   sha256: string;
   uploadedBy: string;
   uploadedAt: string;
+  purgedAt?: string | null;
+  copyAvailable?: boolean;
 }
 
 // ---------- Tasks ----------
@@ -388,6 +418,9 @@ export interface AdminUser {
   preferredLanguage: string | null;
   lastLoginAt: string | null;
   createdAt: string;
+  mfaEnabled: boolean;
+  mfaMethod: MfaMethod | null;
+  mfaRequired: boolean;
 }
 
 export type ConfigStatus = 'Draft' | 'Validated' | 'PendingApproval' | 'Approved' | 'Active' | 'Archived';
@@ -568,3 +601,107 @@ export interface IntegrationSetting {
   effectiveSource: string;
 }
 export interface IntegrationTestResult { succeeded: boolean; message: string; testedAt: string }
+
+// ---------- Records management ----------
+export interface RecordsState {
+  archivedAt: string | null;
+  legalHold: boolean;
+  legalHoldReason: string | null;
+  legalHoldBy: string | null;
+  legalHoldAt: string | null;
+  disposedAt: string | null;
+  legalHoldEnabled: boolean;
+  canManageLegalHold: boolean;
+}
+export type DisposalStatus = 'Pending' | 'Approved' | 'Rejected' | 'Completed';
+export interface DisposalItem {
+  id: string;
+  complaintId: string;
+  referenceNumber: string;
+  closedAt: string;
+  retainUntil: string;
+  status: DisposalStatus;
+  requestedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  completedAt: string | null;
+  legalHold: boolean;
+}
+export interface RetentionPolicy {
+  complaintRetentionYears: number;
+  evidenceRetentionYears: number;
+  auditRetentionYears: number;
+  archiveAfterClosureMonths: number;
+  legalHoldEnabled: boolean;
+  disposalRequiresApproval: boolean;
+}
+export interface DisposalSummary { policy: RetentionPolicy; pending: number; onLegalHold: number; archived: number; disposed: number }
+
+// ---------- Documents (letters and receipts) ----------
+export interface DocumentTemplateOption { code: string; name: string; type: string; available: boolean }
+export interface IssuedDocument {
+  id: string;
+  templateCode: string;
+  title: string;
+  language: string;
+  verificationCode: string;
+  verificationUrl: string;
+  sha256: string;
+  sizeBytes: number;
+  issuedByName: string;
+  issuedAt: string;
+  revokedAt: string | null;
+  revokedBy: string | null;
+  revokedReason: string | null;
+  fileAvailable: boolean;
+}
+export interface ComplaintDocuments { templates: DocumentTemplateOption[]; issued: IssuedDocument[]; canIssue: boolean }
+export interface DocumentVerification {
+  found: boolean;
+  valid: boolean;
+  title: string | null;
+  referenceNumber: string | null;
+  institution: string | null;
+  issuedAt: string | null;
+  revokedAt: string | null;
+  revokedReason: string | null;
+  sha256: string | null;
+}
+
+// ---------- Notification delivery log ----------
+export interface DeliveryItem {
+  id: string;
+  createdAt: string;
+  eventCode: string;
+  channel: 'email' | 'sms';
+  recipient: string | null;
+  status: 'Pending' | 'Sent' | 'Failed';
+  attempts: number;
+  nextAttemptAt: string | null;
+  sentAt: string | null;
+  lastError: string | null;
+  provider: string | null;
+  providerMessageId: string | null;
+  complaintId: string | null;
+  referenceNumber: string | null;
+  subject: string | null;
+  isTest: boolean;
+}
+export interface DeliverySummary { pending: number; failed: number; sentLast24Hours: number }
+
+// ---------- Audit integrity ----------
+export interface AuditVerification {
+  intact: boolean;
+  checked: number;
+  unchained: number;
+  firstSequence: number | null;
+  lastSequence: number | null;
+  brokenAtSequence: number | null;
+  problem: string | null;
+}
+
+// ---------- Citizen accounts (public portal) ----------
+export interface CitizenCodeSent { sentTo: string; expiresAt: string }
+export interface CitizenProfile { id: string; fullName: string; email: string | null; phone: string | null; preferredLanguage: string | null; contactVerifiedAt: string | null }
+export interface CitizenComplaintItem { id: string; referenceNumber: string; category: string; status: StatusRef; submittedAt: string; lastUpdatedAt: string; awaitingResponse: boolean }

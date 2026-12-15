@@ -108,6 +108,10 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
     public DbSet<AuditRecord> AuditRecords => Set<AuditRecord>();
     public DbSet<NumberSequence> NumberSequences => Set<NumberSequence>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+    public DbSet<AuditChainHead> AuditChainHeads => Set<AuditChainHead>();
+    public DbSet<DisposalRequest> DisposalRequests => Set<DisposalRequest>();
+    public DbSet<IssuedDocument> IssuedDocuments => Set<IssuedDocument>();
+    public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -126,6 +130,9 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
             e.HasIndex(x => new { x.TenantId, x.UserName }).IsUnique();
             e.Property(x => x.UserName).HasMaxLength(100);
             e.HasMany(x => x.Roles).WithOne().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.MfaMethod).HasMaxLength(10);
+            e.Property(x => x.MfaPendingMethod).HasMaxLength(10);
+            e.Property(x => x.MfaCodeHash).HasMaxLength(128);
         });
         b.Entity<UserRole>(e => { e.HasIndex(x => new { x.TenantId, x.UserId, x.RoleCode }).IsUnique(); e.Property(x => x.RoleCode).HasMaxLength(100); });
         b.Entity<Permission>(e =>
@@ -191,10 +198,30 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
             e.HasIndex(x => new { x.Status, x.NextAttemptAt });
             e.Property(x => x.Provider).HasMaxLength(40);
             e.Property(x => x.ProviderMessageId).HasMaxLength(200);
+            e.Property(x => x.LeaseOwner).HasMaxLength(100);
         });
-        b.Entity<AuditRecord>(e => { e.HasIndex(x => new { x.TenantId, x.OccurredAt }); });
+        b.Entity<AuditRecord>(e =>
+        {
+            e.HasIndex(x => new { x.TenantId, x.OccurredAt });
+            e.HasIndex(x => new { x.TenantId, x.Sequence });
+            e.Property(x => x.PreviousHash).HasMaxLength(64);
+            e.Property(x => x.Hash).HasMaxLength(64);
+        });
         b.Entity<NumberSequence>(e => { e.HasIndex(x => new { x.TenantId, x.Key }).IsUnique(); e.Property(x => x.Key).HasMaxLength(200); e.Property(x => x.ConcurrencyStamp).IsConcurrencyToken(); });
         b.Entity<IdempotencyRecord>(e => { e.HasIndex(x => new { x.TenantId, x.Key, x.Operation }).IsUnique(); e.Property(x => x.Key).HasMaxLength(100); e.Property(x => x.Operation).HasMaxLength(200); });
+        b.Entity<AuditChainHead>(e => { e.HasIndex(x => x.TenantId).IsUnique(); e.Property(x => x.LastHash).HasMaxLength(64); e.Property(x => x.ConcurrencyStamp).IsConcurrencyToken(); });
+        b.Entity<DisposalRequest>(e => { e.HasIndex(x => new { x.TenantId, x.Status }); e.HasIndex(x => new { x.TenantId, x.ComplaintId }).IsUnique(); e.Property(x => x.ReferenceNumber).HasMaxLength(100); e.Property(x => x.DecidedBy).HasMaxLength(100); e.Property(x => x.DecisionNote).HasMaxLength(1000); });
+        b.Entity<IssuedDocument>(e =>
+        {
+            e.HasIndex(x => x.VerificationCode).IsUnique();
+            e.HasIndex(x => new { x.TenantId, x.ComplaintId });
+            e.Property(x => x.VerificationCode).HasMaxLength(40);
+            e.Property(x => x.TemplateCode).HasMaxLength(100);
+            e.Property(x => x.Sha256).HasMaxLength(64);
+            e.Property(x => x.Language).HasMaxLength(10);
+        });
+        b.Entity<OtpChallenge>(e => { e.HasIndex(x => new { x.TenantId, x.Destination, x.Purpose }); e.Property(x => x.Destination).HasMaxLength(200); e.Property(x => x.Purpose).HasMaxLength(40); e.Property(x => x.Channel).HasMaxLength(10); e.Property(x => x.CodeHash).HasMaxLength(128); });
+        b.Entity<Complaint>(e => { e.HasIndex(x => new { x.TenantId, x.ClosedAt }); e.Property(x => x.LegalHoldBy).HasMaxLength(100); e.Property(x => x.LegalHoldReason).HasMaxLength(1000); });
 
         foreach (var entity in b.Model.GetEntityTypes().Where(t => typeof(ITenantOwned).IsAssignableFrom(t.ClrType)))
         {
@@ -211,16 +238,42 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
         b.Entity<T>().HasQueryFilter(filter);
     }
 
-    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    public override int SaveChanges(bool acceptAllChangesOnSuccess) =>
+        SaveChangesAsync(acceptAllChangesOnSuccess).GetAwaiter().GetResult();
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         EnforceTenant();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        AuditChainWriter.RejectChanges(ChangeTracker);
+        for (var attempt = 1; ; attempt++)
+        {
+            await ChainAuditRecordsAsync(cancellationToken);
+            try
+            {
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException ex) when (attempt < 10 && ex.Entries.All(e => e.Entity is AuditChainHead))
+            {
+                // Another writer extended the chain first: reload the head and re-link this unit of work's records.
+                foreach (var entry in ex.Entries) await entry.ReloadAsync(cancellationToken);
+            }
+        }
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    /// <summary>Links the audit records of this unit of work to the tenant's hash chain.</summary>
+    private async Task ChainAuditRecordsAsync(CancellationToken ct)
     {
-        EnforceTenant();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var pending = ChangeTracker.Entries<AuditRecord>().Where(e => e.State == EntityState.Added).Select(e => e.Entity).ToList();
+        if (pending.Count == 0) return;
+        var tenantId = _tenant.TenantId!;
+        var head = AuditChainHeads.Local.FirstOrDefault(h => h.TenantId == tenantId)
+                   ?? await AuditChainHeads.FirstOrDefaultAsync(h => h.TenantId == tenantId, ct);
+        if (head is null)
+        {
+            head = new AuditChainHead { TenantId = tenantId };
+            AuditChainHeads.Add(head);
+        }
+        AuditChainWriter.Link(head, pending);
     }
 
     private void EnforceTenant()
@@ -256,9 +309,36 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PlatformAuditRecord> PlatformAudit => Set<PlatformAuditRecord>();
     public DbSet<IntegrationSetting> IntegrationSettings => Set<IntegrationSetting>();
+    public DbSet<PlatformAuditChainHead> PlatformAuditChainHeads => Set<PlatformAuditChainHead>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         DatabaseProvider.ConfigureConventions(configurationBuilder, db.Provider);
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess) =>
+        SaveChangesAsync(acceptAllChangesOnSuccess).GetAwaiter().GetResult();
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        AuditChainWriter.RejectChanges(ChangeTracker);
+        for (var attempt = 1; ; attempt++)
+        {
+            var pending = ChangeTracker.Entries<PlatformAuditRecord>().Where(e => e.State == EntityState.Added).Select(e => e.Entity).ToList();
+            if (pending.Count > 0)
+            {
+                var head = PlatformAuditChainHeads.Local.FirstOrDefault() ?? await PlatformAuditChainHeads.FirstOrDefaultAsync(cancellationToken);
+                if (head is null) PlatformAuditChainHeads.Add(head = new PlatformAuditChainHead());
+                AuditChainWriter.Link(head, pending);
+            }
+            try
+            {
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException ex) when (attempt < 10 && ex.Entries.All(e => e.Entity is PlatformAuditChainHead))
+            {
+                foreach (var entry in ex.Entries) await entry.ReloadAsync(cancellationToken);
+            }
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -279,7 +359,53 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             e.Property(x => x.UpdatedBy).HasMaxLength(100);
             e.Property(x => x.LastTestMessage).HasMaxLength(1000);
         });
+        b.Entity<PlatformAuditChainHead>(e => { e.HasKey(x => x.Id); e.Property(x => x.Id).ValueGeneratedNever(); e.Property(x => x.LastHash).HasMaxLength(64); e.Property(x => x.ConcurrencyStamp).IsConcurrencyToken(); });
+        b.Entity<PlatformAuditRecord>(e => { e.HasIndex(x => x.Sequence); e.Property(x => x.PreviousHash).HasMaxLength(64); e.Property(x => x.Hash).HasMaxLength(64); });
+        b.Entity<PlatformUser>(e => { e.Property(x => x.MfaMethod).HasMaxLength(10); e.Property(x => x.MfaPendingMethod).HasMaxLength(10); e.Property(x => x.MfaCodeHash).HasMaxLength(128); });
     }
 
     Task<int> IPlatformDbContext.SaveChangesAsync(CancellationToken ct) => SaveChangesAsync(ct);
+}
+
+
+/// <summary>Writes audit records into their hash chain and keeps audit trails append-only.</summary>
+internal static class AuditChainWriter
+{
+    public static void RejectChanges(Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker tracker)
+    {
+        if (tracker.Entries().Any(e => e.Entity is AuditRecord or PlatformAuditRecord && e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Audit records are append-only and cannot be changed or deleted.");
+    }
+
+    public static void Link(AuditChainHead head, List<AuditRecord> records)
+    {
+        var (sequence, last) = (head.Sequence, head.LastHash);
+        foreach (var r in records)
+        {
+            r.OccurredAt = Gcmp.Application.Administration.AuditChain.Normalize(r.OccurredAt);
+            r.Sequence = ++sequence;
+            r.PreviousHash = last;
+            r.Hash = Gcmp.Application.Administration.AuditChain.Compute(r);
+            last = r.Hash;
+        }
+        head.Sequence = sequence;
+        head.LastHash = last;
+        head.ConcurrencyStamp = Guid.NewGuid();
+    }
+
+    public static void Link(PlatformAuditChainHead head, List<PlatformAuditRecord> records)
+    {
+        var (sequence, last) = (head.Sequence, head.LastHash);
+        foreach (var r in records)
+        {
+            r.OccurredAt = Gcmp.Application.Administration.AuditChain.Normalize(r.OccurredAt);
+            r.Sequence = ++sequence;
+            r.PreviousHash = last;
+            r.Hash = Gcmp.Application.Administration.AuditChain.Compute(r);
+            last = r.Hash;
+        }
+        head.Sequence = sequence;
+        head.LastHash = last;
+        head.ConcurrencyStamp = Guid.NewGuid();
+    }
 }

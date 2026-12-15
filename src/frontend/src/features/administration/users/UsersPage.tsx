@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Pencil, Plus } from 'lucide-react';
+import { KeyRound, Pencil, Plus, ShieldCheck, ShieldOff } from 'lucide-react';
 import { api } from '../../../core/api/client';
 import type { AdminUser } from '../../../core/api/contracts';
 import { describeError, mapFieldErrors } from '../../../core/error-handling/errors';
@@ -11,7 +11,7 @@ import { useToast } from '../../../core/notifications/ToastProvider';
 import { Alert } from '../../../design-system/components/Alert';
 import { Badge } from '../../../design-system/components/Badge';
 import { Button } from '../../../design-system/components/Button';
-import { Dialog } from '../../../design-system/components/Dialog';
+import { ConfirmationDialog, Dialog } from '../../../design-system/components/Dialog';
 import { PageHeader } from '../../../design-system/patterns/PageHeader';
 import { FormBuilder } from '../../../shared/components/forms/FormBuilder';
 import { StandardListing } from '../../../shared/components/listing/StandardListing';
@@ -32,7 +32,7 @@ function UserDialog({ user, onClose }: { user: AdminUser | null | 'new'; onClose
   const existing = isNew ? null : user;
   const form = useFormState<Record<string, unknown>>(
     existing
-      ? { userName: existing.userName, fullName: existing.fullName, email: existing.email ?? '', phone: existing.phone ?? '', unit: existing.unit?.code ?? null, roles: existing.roles.map((r) => r.code), preferredLanguage: existing.preferredLanguage, isActive: existing.isActive }
+      ? { userName: existing.userName, fullName: existing.fullName, email: existing.email ?? '', phone: existing.phone ?? '', unit: existing.unit?.code ?? null, roles: existing.roles.map((r) => r.code), preferredLanguage: existing.preferredLanguage, isActive: existing.isActive, mfaRequired: existing.mfaRequired }
       : { roles: [], isActive: true },
   );
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,10 @@ function UserDialog({ user, onClose }: { user: AdminUser | null | 'new'; onClose
       { key: 'preferredLanguage', type: 'select', label: t('admin.users.fields.preferredLanguage'), required: false, staticOptions: languages.map((l) => ({ value: l.code, label: l.nativeName })) },
       ...(isNew
         ? [{ key: 'password', type: 'password' as const, label: t('admin.users.fields.password'), required: true, maxLength: 200, pattern: PASSWORD_PATTERN, patternMessage: t('validation.passwordPolicy'), help: t('validation.passwordPolicy') }]
-        : [{ key: 'isActive', type: 'checkbox' as const, label: t('admin.users.fields.isActive'), required: false }]),
+        : [
+            { key: 'isActive', type: 'checkbox' as const, label: t('admin.users.fields.isActive'), required: false },
+            { key: 'mfaRequired', type: 'checkbox' as const, label: t('admin.users.fields.mfaRequired'), help: t('admin.users.fields.mfaRequiredHelp'), required: false },
+          ]),
     ],
     [t, isNew, languages],
   );
@@ -78,7 +81,7 @@ function UserDialog({ user, onClose }: { user: AdminUser | null | 'new'; onClose
         await api.post<AdminUser>('/admin/users', { ...body, userName: String(v.userName).trim(), password: v.password });
         toast.success(t('admin.users.created', { name: body.fullName }));
       } else if (existing) {
-        await api.put<AdminUser>(`/admin/users/${existing.id}`, { ...body, isActive: v.isActive === true });
+        await api.put<AdminUser>(`/admin/users/${existing.id}`, { ...body, isActive: v.isActive === true, mfaRequired: v.mfaRequired === true });
         toast.success(t('admin.users.updated', { name: body.fullName }));
       }
       void queryClient.invalidateQueries({ queryKey: ['listing', '/admin/users'] });
@@ -162,7 +165,25 @@ export function UsersPage() {
   const fmt = useFormatters();
   const [editing, setEditing] = useState<AdminUser | 'new' | null>(null);
   const [resetting, setResetting] = useState<AdminUser | null>(null);
+  const [resettingMfa, setResettingMfa] = useState<AdminUser | null>(null);
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const queryClient = useQueryClient();
   useDocumentTitle(t('admin.users.title'));
+
+  const resetMfa = async (u: AdminUser) => {
+    setBusy(true);
+    try {
+      await api.post<AdminUser>(`/admin/users/${u.id}/reset-mfa`);
+      toast.success(t('admin.users.mfaReset', { name: u.fullName }));
+      void queryClient.invalidateQueries({ queryKey: ['listing', '/admin/users'] });
+      setResettingMfa(null);
+    } catch (err) {
+      toast.error(describeError(err, t));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const columns = useMemo<ListingColumn<AdminUser>[]>(
     () => [
@@ -194,6 +215,16 @@ export function UsersPage() {
         ),
       },
       { key: 'status', header: t('admin.users.columns.status'), sortKey: 'isActive', render: (u) => <Badge tone={u.isActive ? 'success' : 'neutral'}>{u.isActive ? t('common.active') : t('common.inactive')}</Badge> },
+      {
+        key: 'mfa',
+        header: t('admin.users.columns.mfa'),
+        render: (u) => (
+          <span className="cluster">
+            {u.mfaEnabled ? <Badge tone="success" icon={<ShieldCheck size={14} aria-hidden="true" />}>{t(`mfa.methods.${u.mfaMethod ?? 'totp'}`)}</Badge> : <Badge tone="neutral">{t('admin.users.mfaOff')}</Badge>}
+            {u.mfaRequired && <Badge tone="warning">{t('admin.users.mfaRequired')}</Badge>}
+          </span>
+        ),
+      },
       { key: 'lastLogin', header: t('admin.users.columns.lastLogin'), sortKey: 'lastLoginAt', render: (u) => (u.lastLoginAt ? fmt.dateTime(u.lastLoginAt) : t('admin.users.never')) },
     ],
     [t, fmt],
@@ -212,6 +243,7 @@ export function UsersPage() {
     () => [
       { key: 'edit', label: t('actions.edit'), icon: <Pencil size={16} aria-hidden="true" />, onSelect: (u) => setEditing(u) },
       { key: 'reset', label: t('admin.users.resetPassword'), icon: <KeyRound size={16} aria-hidden="true" />, onSelect: (u) => setResetting(u) },
+      { key: 'reset-mfa', label: t('admin.users.resetMfa'), icon: <ShieldOff size={16} aria-hidden="true" />, visible: (u) => u.mfaEnabled, onSelect: (u) => setResettingMfa(u) },
     ],
     [t],
   );
@@ -237,6 +269,16 @@ export function UsersPage() {
       />
       {editing && <UserDialog user={editing} onClose={() => setEditing(null)} />}
       {resetting && <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />}
+      <ConfirmationDialog
+        open={!!resettingMfa}
+        title={t('admin.users.resetMfa')}
+        message={t('admin.users.confirmResetMfa', { name: resettingMfa?.fullName ?? '' })}
+        confirmLabel={t('admin.users.resetMfa')}
+        tone="danger"
+        busy={busy}
+        onConfirm={() => resettingMfa && void resetMfa(resettingMfa)}
+        onCancel={() => setResettingMfa(null)}
+      />
     </>
   );
 }

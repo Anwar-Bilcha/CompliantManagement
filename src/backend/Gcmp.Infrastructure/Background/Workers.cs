@@ -61,15 +61,31 @@ public sealed class NotificationDeliveryWorker(IServiceScopeFactory scopes, ILog
     protected override Task RunForTenantAsync(IServiceProvider services, string tenantId, CancellationToken ct) =>
         DeliverPendingAsync(services, tenantId, _logger, ct);
 
-    /// <summary>Sends up to 50 due messages of one tenant. <paramref name="services"/> must belong to that tenant's scope.</summary>
+    /// <summary>Identifies this process in delivery leases.</summary>
+    public static readonly string Instance = $"{Environment.MachineName}:{Environment.ProcessId}";
+
+    /// <summary>
+    /// Sends up to 50 due messages of one tenant. <paramref name="services"/> must belong to that tenant's scope.
+    /// Each message is claimed with a short database lease first, so several API instances never send the same message twice.
+    /// </summary>
     public static async Task DeliverPendingAsync(IServiceProvider services, string tenantId, ILogger logger, CancellationToken ct)
     {
         var db = services.GetRequiredService<ITenantDbContext>();
         var clock = services.GetRequiredService<IClock>();
         var now = clock.UtcNow;
-        var pending = await db.NotificationMessages.Where(m => m.Status == DeliveryStatus.Pending && m.NextAttemptAt <= now)
-            .OrderBy(m => m.CreatedAt).Take(50).ToListAsync(ct);
-        if (pending.Count == 0) return;
+        var candidates = await db.NotificationMessages.AsNoTracking()
+            .Where(m => m.Status == DeliveryStatus.Pending && m.NextAttemptAt <= now && (m.LeaseUntil == null || m.LeaseUntil < now))
+            .OrderBy(m => m.CreatedAt).Select(m => m.Id).Take(50).ToListAsync(ct);
+        if (candidates.Count == 0) return;
+        var leaseUntil = now.AddMinutes(5);
+        var claimed = new List<Guid>();
+        foreach (var id in candidates)
+            if (await db.NotificationMessages
+                    .Where(m => m.Id == id && m.Status == DeliveryStatus.Pending && (m.LeaseUntil == null || m.LeaseUntil < now))
+                    .ExecuteUpdateAsync(u => u.SetProperty(m => m.LeaseUntil, leaseUntil).SetProperty(m => m.LeaseOwner, Instance), ct) == 1)
+                claimed.Add(id);
+        if (claimed.Count == 0) return;
+        var pending = await db.NotificationMessages.Where(m => claimed.Contains(m.Id)).OrderBy(m => m.CreatedAt).ToListAsync(ct);
         var config = await services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenantId, ct);
         var sender = services.GetRequiredService<ChannelDispatcher>();
         foreach (var message in pending)
@@ -93,8 +109,11 @@ public sealed class NotificationDeliveryWorker(IServiceScopeFactory scopes, ILog
                 logger.LogWarning("Delivery of {Channel} notification {Id} failed (attempt {Attempt}{Final}): {Error}",
                     message.Channel, message.Id, message.Attempts, message.Status == DeliveryStatus.Failed ? ", giving up" : "", message.LastError);
             }
+            message.LeaseOwner = null;
+            message.LeaseUntil = null;
+            // Saved per message so a crash part-way through never resends what was already delivered.
+            await db.SaveChangesAsync(ct);
         }
-        await db.SaveChangesAsync(ct);
     }
 }
 
@@ -117,6 +136,10 @@ public sealed class SlaMonitorWorker(IServiceScopeFactory scopes, ILogger<SlaMon
             var config = await configs.GetVersionAsync(task.Complaint!.ConfigurationVersionId, ct);
             if (task.DueAt <= now && task.OverdueSentAt is null)
             {
+                // Claim the alert in the database first: with several API instances only one raises it.
+                if (await db.Tasks.Where(t => t.Id == task.Id && t.OverdueSentAt == null)
+                        .ExecuteUpdateAsync(u => u.SetProperty(t => t.OverdueSentAt, now).SetProperty(t => t.WarningSentAt, t => t.WarningSentAt ?? now), ct) != 1)
+                    continue;
                 task.OverdueSentAt = now;
                 task.WarningSentAt ??= now;
                 await dispatcher.RaiseAsync("deadline-exceeded", task.Complaint, config, new NotificationContext(), ct);
@@ -133,10 +156,29 @@ public sealed class SlaMonitorWorker(IServiceScopeFactory scopes, ILogger<SlaMon
             }
             else if (task.WarningSentAt is null)
             {
+                if (await db.Tasks.Where(t => t.Id == task.Id && t.WarningSentAt == null)
+                        .ExecuteUpdateAsync(u => u.SetProperty(t => t.WarningSentAt, now), ct) != 1)
+                    continue;
                 task.WarningSentAt = now;
                 await dispatcher.RaiseAsync("deadline-approaching", task.Complaint, config, new NotificationContext(), ct);
             }
+            await db.SaveChangesAsync(ct);
         }
-        if (tasks.Count > 0) await db.SaveChangesAsync(ct);
+    }
+}
+
+/// <summary>Applies the records retention policy (archive, evidence purge, disposal proposals, audit purge) every six hours.</summary>
+public sealed class RetentionWorker(IServiceScopeFactory scopes, ILogger<RetentionWorker> logger)
+    : TenantWorker(scopes, logger, TimeSpan.FromHours(6))
+{
+    private readonly ILogger _logger = logger;
+
+    protected override async Task RunForTenantAsync(IServiceProvider services, string tenantId, CancellationToken ct)
+    {
+        var config = await services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenantId, ct);
+        var result = await services.GetRequiredService<Gcmp.Application.Records.RecordsService>().RunAsync(config, ct);
+        if (result.Archived + result.DisposalRequested + result.Disposed + result.EvidencePurged + result.AuditPurged > 0)
+            _logger.LogInformation("Retention for {Tenant}: {Archived} archived, {Requested} disposals proposed, {Disposed} disposed, {Evidence} evidence files and {Audit} audit records purged.",
+                tenantId, result.Archived, result.DisposalRequested, result.Disposed, result.EvidencePurged, result.AuditPurged);
     }
 }

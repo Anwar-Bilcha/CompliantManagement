@@ -31,6 +31,13 @@ const TemplateEditorPage = page(() => import('../../features/administration/noti
 const AuditPage = page(() => import('../../features/administration/audit/AuditPage'), 'AuditPage');
 const TenantsPage = page(() => import('../../features/platform/TenantsPage'), 'TenantsPage');
 const IntegrationsPage = page(() => import('../../features/platform/IntegrationsPage'), 'IntegrationsPage');
+const SecurityPage = page(() => import('../../features/account/SecurityPage'), 'SecurityPage');
+const DeliveryLogPage = page(() => import('../../features/administration/deliveries/DeliveryLogPage'), 'DeliveryLogPage');
+const RetentionPage = page(() => import('../../features/administration/retention/RetentionPage'), 'RetentionPage');
+const VerifyDocumentPage = page(() => import('../../features/public-portal/VerifyDocumentPage'), 'VerifyDocumentPage');
+const CitizenSignInPage = page(() => import('../../features/public-portal/citizen/CitizenPages'), 'CitizenSignInPage');
+const CitizenComplaintsPage = page(() => import('../../features/public-portal/citizen/CitizenPages'), 'CitizenComplaintsPage');
+const CitizenComplaintPage = page(() => import('../../features/public-portal/citizen/CitizenPages'), 'CitizenComplaintPage');
 
 function PlatformLogin() {
   return <LoginPage kind="platform" />;
@@ -44,6 +51,10 @@ export const routes: RouteObject[] = [
       { path: '/portal', element: <PortalLandingPage /> },
       { path: '/portal/submit', element: <SubmitComplaintPage /> },
       { path: '/portal/track', element: <TrackComplaintPage /> },
+      { path: '/portal/account/sign-in', element: <CitizenSignInPage /> },
+      { path: '/portal/account', element: <CitizenComplaintsPage /> },
+      { path: '/portal/account/complaints/:id', element: <CitizenComplaintPage /> },
+      { path: '/verify/:code', element: <VerifyDocumentPage /> },
     ],
   },
   { element: <AuthLayout />, children: [{ path: '/login', element: <LoginPage /> }] },
@@ -69,6 +80,9 @@ export const routes: RouteObject[] = [
       { path: '/admin/notification-templates/new', element: <RequirePermission permission="admin.notifications"><TemplateEditorPage /></RequirePermission> },
       { path: '/admin/notification-templates/:id', element: <RequirePermission permission="admin.notifications"><TemplateEditorPage /></RequirePermission> },
       { path: '/admin/audit', element: <RequirePermission permission="audit.view"><AuditPage /></RequirePermission> },
+      { path: '/admin/notification-deliveries', element: <RequirePermission permission="admin.notifications"><DeliveryLogPage /></RequirePermission> },
+      { path: '/admin/retention', element: <RequirePermission permission="records.dispose"><RetentionPage /></RequirePermission> },
+      { path: '/account/security', element: <SecurityPage /> },
     ],
   },
   {
@@ -77,6 +91,7 @@ export const routes: RouteObject[] = [
       { path: '/platform', element: <Navigate to="/platform/tenants" replace /> },
       { path: '/platform/tenants', element: <TenantsPage /> },
       { path: '/platform/integrations', element: <IntegrationsPage /> },
+      { path: '/platform/account/security', element: <SecurityPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

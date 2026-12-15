@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Gcmp.Application.Abstractions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -24,6 +25,8 @@ public static class GcmpClaims
     public const string Tenant = "tenant";
     public const string PlatformAdmin = "platform_admin";
     public const string FullName = "full_name";
+    /// <summary>Citizen accounts (public portal) — no staff access.</summary>
+    public const string Citizen = "citizen";
 }
 
 public sealed class PasswordHasherAdapter : Application.Abstractions.IPasswordHasher
@@ -52,6 +55,7 @@ public sealed class TokenService(IOptions<JwtOptions> options) : ITokenService
         };
         if (subject.TenantId is not null) claims.Add(new Claim(GcmpClaims.Tenant, subject.TenantId));
         if (subject.IsPlatformAdmin) claims.Add(new Claim(GcmpClaims.PlatformAdmin, "true"));
+        if (subject.IsCitizen) claims.Add(new Claim(GcmpClaims.Citizen, "true"));
         var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = _options.Issuer,
@@ -84,6 +88,49 @@ public sealed class TokenService(IOptions<JwtOptions> options) : ITokenService
 
     private string Sign(string tenantId, string payload) =>
         Base64UrlEncoder.Encode(HMACSHA256.HashData(Key, Encoding.UTF8.GetBytes($"upload|{tenantId}|{payload}")));
+
+    public string CreatePurposeToken(string purpose, string subject, DateTimeOffset expiresAt)
+    {
+        var payload = $"{Base64UrlEncoder.Encode(subject)}.{expiresAt.ToUnixTimeSeconds()}";
+        return $"{payload}.{SignPurpose(purpose, payload)}";
+    }
+
+    public string? ReadPurposeToken(string purpose, string token, DateTimeOffset now)
+    {
+        var parts = token.Split('.');
+        if (parts.Length != 3 || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var exp)) return null;
+        var expected = SignPurpose(purpose, $"{parts[0]}.{parts[1]}");
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(expected), Encoding.ASCII.GetBytes(parts[2]))) return null;
+        if (DateTimeOffset.FromUnixTimeSeconds(exp) < now) return null;
+        try { return Base64UrlEncoder.Decode(parts[0]); }
+        catch (FormatException) { return null; }
+    }
+
+    private string SignPurpose(string purpose, string payload) =>
+        Base64UrlEncoder.Encode(HMACSHA256.HashData(Key, Encoding.UTF8.GetBytes($"purpose|{purpose}|{payload}")));
+}
+
+/// <summary>Seals small secrets (authenticator keys) with ASP.NET Core Data Protection.</summary>
+public sealed class DataProtectionSealer(Microsoft.AspNetCore.DataProtection.IDataProtectionProvider provider) : IDataSealer
+{
+    public string Seal(string purpose, string plaintext) => provider.CreateProtector(purpose).Protect(plaintext);
+
+    public string? Unseal(string purpose, string sealedText)
+    {
+        try { return provider.CreateProtector(purpose).Unprotect(sealedText); }
+        catch (CryptographicException) { return null; }
+    }
+}
+
+/// <summary>QR codes as PNG images (QRCoder, no System.Drawing dependency).</summary>
+public sealed class QrCodeRenderer : IQrCodeRenderer
+{
+    public byte[] Png(string text, int pixelsPerModule = 8)
+    {
+        using var generator = new QRCoder.QRCodeGenerator();
+        using var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.M);
+        return new QRCoder.PngByteQRCode(data).GetGraphic(pixelsPerModule);
+    }
 }
 
 /// <summary>Resolves secret references from secure configuration (environment, user secrets, vault-backed providers).</summary>

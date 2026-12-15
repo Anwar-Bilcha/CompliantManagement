@@ -27,7 +27,7 @@
       "signature": { "label": { "en": "Registry officer", "am": "መዝጋቢ", "om": "Ogeessa galmee" }, "required": false },
       "footer": { "en": "{InstitutionName} · {InstitutionContactInformation}", "am": "{InstitutionName} · {InstitutionContactInformation}", "om": "{InstitutionName} · {InstitutionContactInformation}" },
       "pageNumbers": true,
-      "qrVerification": false
+      "qrVerification": true
     },
     {
       "code": "decision-letter",
@@ -52,7 +52,7 @@
       "signature": { "label": { "en": "Approving authority", "am": "አጽዳቂ አካል", "om": "Qaama mirkaneessu" }, "required": true },
       "footer": { "en": "{InstitutionName} · {InstitutionContactInformation}", "am": "{InstitutionName} · {InstitutionContactInformation}", "om": "{InstitutionName} · {InstitutionContactInformation}" },
       "pageNumbers": true,
-      "qrVerification": false
+      "qrVerification": true
     }
   ]
 }

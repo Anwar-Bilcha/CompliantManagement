@@ -7,6 +7,7 @@ import { StandardListing } from '../../../shared/components/listing/StandardList
 import type { ListingColumn } from '../../../shared/components/listing/DataTable';
 import type { ListingFilter } from '../../../shared/components/listing/FilterPanel';
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
+import { AuditIntegrity } from './AuditIntegrity';
 
 export function AuditPage() {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export function AuditPage() {
   return (
     <>
       <PageHeader title={t('admin.audit.title')} description={t('admin.audit.description')} />
+      <AuditIntegrity endpoint="/admin/audit/verify" />
       <StandardListing<AuditEntry> id="audit" endpoint="/admin/audit" exportEndpoint="/admin/audit/export" columns={columns} filters={filters} rowKey={(a) => a.id} defaultSort="at:desc" caption={t('admin.audit.title')} />
     </>
   );

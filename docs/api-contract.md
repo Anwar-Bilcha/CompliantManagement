@@ -907,3 +907,40 @@ export interface IntegrationSetting {
 * **Sessions**: platform administrators refresh through the same `POST /auth/refresh` without `X-Tenant-Id`. Refresh tokens rotate on every use; a just-rotated token is accepted again for 30 seconds so parallel refreshes (several tabs) do not log the user out. A locked account returns 401 with code `auth.locked`.
 * **Rule conditions** are serialized with only the keys of their shape (`all`, `any`, `not`, or `field`/`op`/`value`); unused keys are omitted.
 * **Assisted registration** (staff) may record a complainant without phone or email; public submissions require at least one.
+
+## Security, records and documents (added 16 December 2026)
+
+Types are in `src/frontend/src/core/api/contracts.ts` (`MfaChallenge`, `MfaStatus`, `RecordsState`, `DisposalItem`, `IssuedDocument`, `DocumentVerification`, `DeliveryItem`, `AuditVerification`, `Citizen*`).
+
+| Method | Path | Body → Response |
+|---|---|---|
+| POST | `/api/v1/auth/login` (and `/platform/auth/login`) | as before, or `MfaChallenge` (`mfaRequired: true`) when the account uses two-step verification |
+| POST | `/api/v1/auth/mfa/verify` (and `/platform/auth/mfa/verify`) | `{ challengeToken, method: 'totp' \| 'email' \| 'sms' \| 'recovery', code }` → `LoginResponse` (+ `recoveryCodes` after required enrolment); 401 `auth.mfaInvalid` / `auth.locked` / `auth.mfaExpired` |
+| POST | `/api/v1/auth/mfa/send` | `{ challengeToken }` → 204 (sends the email/SMS sign-in code) |
+| POST | `/api/v1/auth/mfa/setup` | `{ challengeToken, method }` → `MfaSetupResult` (enrolment required by an administrator) |
+| GET | `/api/v1/me/mfa` | → `MfaStatus` |
+| POST | `/api/v1/me/mfa/setup` · `/confirm` · `/send` · `/disable` · `/recovery-codes` | `{ method }` → `MfaSetupResult` · `{ code }` → `MfaEnabledResult` · → 204 · `{ method, code }` → `MfaStatus` · `{ method, code }` → `MfaEnabledResult` |
+| PUT | `/api/v1/admin/users/{id}` | adds `mfaRequired?: boolean`; `AdminUser` adds `mfaEnabled`, `mfaMethod`, `mfaRequired` |
+| POST | `/api/v1/admin/users/{id}/reset-mfa` | → `AdminUser` |
+| GET | `/api/v1/admin/audit/verify` · `/api/v1/platform/audit/verify` | → `AuditVerification` |
+| GET | `/api/v1/complaints/{id}/records` | → `RecordsState` |
+| POST | `/api/v1/complaints/{id}/records/legal-hold` · `/legal-hold/release` | `{ reason }` → `RecordsState` (permission `records.legal-hold`) |
+| GET | `/api/v1/admin/retention` | → `DisposalSummary` (permission `records.dispose`) |
+| GET | `/api/v1/admin/retention/disposals?status=&search=&page=&pageSize=` | → `PagedResult<DisposalItem>` |
+| POST | `/api/v1/admin/retention/disposals/{id}/approve` · `/reject` | `{ note }` → `DisposalItem` (approve disposes at once) |
+| GET | `/api/v1/complaints/{id}/documents` | → `ComplaintDocuments` |
+| POST | `/api/v1/complaints/{id}/documents` | `{ templateCode, language? }` → `IssuedDocument` (permission `documents.issue`) |
+| GET | `/api/v1/complaints/{id}/documents/{documentId}/file` | → PDF |
+| POST | `/api/v1/complaints/{id}/documents/{documentId}/revoke` | `{ reason }` → `IssuedDocument` |
+| GET | `/api/v1/public/documents/verify/{code}` | → `DocumentVerification` (anonymous, rate-limited) |
+| GET | `/api/v1/evidence/{id}/copy` | → watermarked PDF copy (PDF, JPEG, PNG evidence) |
+| GET | `/api/v1/admin/notification-deliveries?status=&channel=&event=&search=` · `/summary` | → `PagedResult<DeliveryItem>` · `DeliverySummary` (permission `admin.notifications`) |
+| POST | `/api/v1/admin/notification-deliveries/{id}/retry` · `/retry-failed` | → `{ requeued }` |
+| POST | `/api/v1/citizen/auth/code` · `/auth/verify` · `/auth/refresh` · `/auth/logout` | `{ channel, destination }` → `CitizenCodeSent` · `{ channel, destination, code, fullName? }` → `LoginResponse` (cookie `gcmp_crt`) · → `LoginResponse` · → 204 |
+| GET/PUT | `/api/v1/citizen/me` | → `CitizenProfile` |
+| GET | `/api/v1/citizen/complaints` · `/complaints/{id}` | → `CitizenComplaintItem[]` · `PublicTrackingResult` |
+| POST | `/api/v1/citizen/complaints/{id}/respond` | `{ message }` → `PublicTrackingResult` |
+| GET | `/api/health/ready` | → 200 `{ status: 'ready' }` or 503 |
+
+Citizen tokens are accepted only on `/api/v1/citizen/*` and `/api/v1/public/*` (403 `citizen.noStaffAccess` elsewhere). A citizen token sent with `POST /api/v1/public/complaints` links the complaint to the citizen account.
+

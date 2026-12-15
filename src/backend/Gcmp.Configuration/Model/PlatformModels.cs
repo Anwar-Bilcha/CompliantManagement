@@ -63,6 +63,11 @@ public sealed class PermissionDef
     public LocalizedText? Description { get; set; }
     /// <summary>tenant (grantable to tenant roles) | platform (platform administrators only).</summary>
     public string Scope { get; set; } = "tenant";
+    /// <summary>
+    /// Set for permissions added after tenants went live: once per tenant, they are granted to the built-in roles that the
+    /// tenant's configuration assigns them to. Later changes made on the Roles screen are never overridden.
+    /// </summary>
+    public string? IntroducedIn { get; set; }
 }
 
 public sealed class SecurityDefaults

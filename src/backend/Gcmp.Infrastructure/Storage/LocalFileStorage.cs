@@ -40,4 +40,17 @@ public sealed partial class LocalFileStorage(IOptions<StorageOptions> options) :
         if (!full.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) throw new UnauthorizedAccessException("Invalid storage path.");
         return Task.FromResult<Stream>(new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.Read));
     }
+
+    public Task DeleteAsync(string path, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return Task.CompletedTask;
+        var full = Path.GetFullPath(Path.Combine(Root, path));
+        if (!full.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) throw new UnauthorizedAccessException("Invalid storage path.");
+        if (File.Exists(full))
+        {
+            File.SetAttributes(full, FileAttributes.Normal);
+            File.Delete(full);
+        }
+        return Task.CompletedTask;
+    }
 }

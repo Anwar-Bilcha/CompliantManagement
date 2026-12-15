@@ -41,6 +41,12 @@ GCMP is a **configuration-driven, multi-tenant modular monolith**: one .NET 10 b
 | Authorization | Permissions are resolved per request from the user's roles and the tenant's `permissions.json`, restricted to the platform permission catalog. Case-level access (`CaseAccessService`) adds need-to-know scope (tenant / unit / assigned / own) and confidentiality. |
 | Notifications | Tenant-managed plain-text templates with placeholders; the platform renders email HTML. Sensitive placeholders are blocked per channel. Every dispatched message stores the exact rendered text. External channels are delivered by a retrying background worker. |
 | Delivery integrations | Email (SMTP via MailKit) and SMS (AfroMessage, Twilio, Africa's Talking, custom HTTP) are chosen per tenant: tenant setting → platform default → tenant package (`integrations.json` + `Secrets:*`) → development log. Platform administrators manage them at `/platform/integrations`; secrets are write-only and encrypted with Data Protection. Permanent failures stop retries; provider message ids are stored. See [notifications.md](notifications.md). |
+| Two-step verification | Per user and optional by default: users enrol themselves (authenticator app, email or SMS code, recovery codes); a tenant administrator can require it for an individual user. Sign-in returns a signed, single-use challenge instead of a session; wrong codes count towards lockout. Authenticator keys are sealed with Data Protection. See [security-and-records.md](security-and-records.md). |
+| Audit integrity | Tenant and platform audit records are hash-chained (sequence, previous hash, SHA-256 of the content) under a concurrency-checked chain head; the application refuses to change or delete them, and an integrity check re-computes the chain. |
+| Records management | `data-retention.json` drives a background worker: archive after closure, evidence purge, disposal proposals (approved by `records.dispose`, never while a legal hold applies), audit purge. Disposal removes personal data and files and keeps statistics. |
+| Documents | `document-templates.json` renders letters and receipts as PDF (QuestPDF) with the tenant's wording; each issued document is stored, fingerprinted and has a public verification code (QR code); revocation is visible to anyone who checks the code. |
+| Citizen accounts | Optional (`citizenRegistration`): passwordless sign-in with one-time codes that verify the contact; citizen sessions have their own refresh cookie and are refused on staff endpoints. |
+| Background work at scale | Notification delivery claims messages with database leases, SLA alerts are claimed with conditional updates, and the retention worker is idempotent, so several API instances can run side by side. |
 | Evidence | Allow-listed types verified by content signature, size limits, SHA-256 at upload, read-only originals in tenant-namespaced storage, integrity re-check and access log on every download. |
 | Exports | Server-side PDF and genuine XLSX over the full filtered + sorted result (or the current page), within the caller's permissions. Bundled OFL fonts render Ethiopic script. |
 
@@ -57,6 +63,7 @@ Institution names and branding, organizational hierarchy, categories and dynamic
 
 ## Known limitations / next steps
 
-* OTP verification and citizen self-registration, MFA, watermarked working copies, QR verification and document (letter) generation are modelled in configuration but not yet implemented.
-* SMS/email providers: `log`, `smtp` and a generic `http` SMS gateway adapter; production gateways need their secrets configured.
+* Amharic and Afaan Oromoo texts (including the drafted Afaan Oromoo notification templates) need institutional review; the Harari interface translation is pending (translation workbook, [translations.md](translations.md)).
+* Platform administrators manage their own two-step verification; there is no screen to reset another platform administrator's enrolment (reset in the database, see [operations.md](operations.md)).
+* Email/SMS providers: SMTP (MailKit) and AfroMessage, Twilio, Africa's Talking or a custom HTTP SMS gateway, configured by platform administrators at `/platform/integrations` (see [notifications.md](notifications.md)). Production gateways need their credentials entered there.
 * The QuestPDF Community licence applies to organisations below the revenue threshold of its licence terms; procurement should confirm licensing (the exporter is isolated behind `IExportService`).

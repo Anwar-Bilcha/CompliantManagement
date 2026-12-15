@@ -17,7 +17,7 @@ public static class KnownCatalogs
     public static readonly string[] NavigationKeys =
     [
         "dashboard", "tasks", "complaints", "reports",
-        "admin-users", "admin-roles", "admin-configuration", "admin-notification-templates", "admin-audit"
+        "admin-users", "admin-roles", "admin-configuration", "admin-notification-templates", "admin-notification-deliveries", "admin-audit", "admin-retention"
     ];
 
     public static readonly string[] SystemLookupSources =

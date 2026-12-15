@@ -1,15 +1,15 @@
 {
   "assignments": {
     "tenant-admin": ["admin.users", "admin.roles", "admin.configuration", "admin.notifications", "audit.view", "reports.view"],
-    "registry-officer": ["complaints.view", "complaints.view.identity", "complaints.create", "complaints.register", "complaints.export", "cases.act", "cases.close", "cases.notes", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload", "appeals.file"],
-    "complaint-office-head": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "complaints.assign", "cases.act", "cases.close", "cases.reopen", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload", "sla.extend", "reports.view", "reports.export"],
+    "registry-officer": ["complaints.view", "complaints.view.identity", "complaints.create", "complaints.register", "complaints.export", "cases.act", "cases.close", "cases.notes", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload", "appeals.file", "documents.issue"],
+    "complaint-office-head": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "complaints.assign", "cases.act", "cases.close", "cases.reopen", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload", "sla.extend", "reports.view", "reports.export", "documents.issue"],
     "investigator": ["complaints.view", "complaints.view.identity", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "evidence.view", "evidence.upload"],
     "reviewer": ["complaints.view", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "evidence.view"],
-    "decision-maker": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "reports.view", "reports.export"],
-    "attorney-general": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "appeals.exceptional", "reports.view", "reports.export", "audit.view", "admin.configuration.approve"],
+    "decision-maker": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "reports.view", "reports.export", "documents.issue"],
+    "attorney-general": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.export", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "appeals.exceptional", "reports.view", "reports.export", "audit.view", "admin.configuration.approve", "documents.issue", "records.legal-hold", "records.dispose"],
     "panel-chair": ["complaints.view", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "evidence.view", "panels.participate"],
     "panel-member": ["complaints.view", "cases.notes", "cases.notes.internal", "tasks.view", "evidence.view", "panels.participate"],
     "ethics-officer": ["complaints.view", "complaints.view.identity", "complaints.view.confidential", "complaints.assign", "cases.act", "cases.close", "cases.reopen", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload"],
-    "legal-auditor": ["complaints.view", "complaints.view.confidential", "complaints.export", "evidence.view", "tasks.view", "tasks.view.all", "reports.view", "reports.export", "audit.view"]
+    "legal-auditor": ["complaints.view", "complaints.view.confidential", "complaints.export", "evidence.view", "tasks.view", "tasks.view.all", "reports.view", "reports.export", "audit.view", "records.legal-hold"]
   }
 }

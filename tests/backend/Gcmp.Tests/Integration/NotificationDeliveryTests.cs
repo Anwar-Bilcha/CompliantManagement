@@ -223,4 +223,51 @@ public class NotificationDeliveryTests(GcmpApiFactory factory) : IClassFixture<G
         Assert.Equal(HttpStatusCode.NotFound, (await platform.GetAsync("/api/v1/platform/integrations/fax?scope=platform")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await platform.GetAsync("/api/v1/platform/integrations/email?scope=no-such-tenant")).StatusCode);
     }
+
+    [Fact]
+    public async Task Several_delivery_workers_never_send_the_same_message_twice()
+    {
+        await using var smtp = new FakeSmtpServer();
+        await UseSmtpAsync(smtp);
+        var (id, reference, _) = await SubmitAsync("parallel@example.org");
+        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => DeliverAsync("harari-ag")));
+        Assert.Single(smtp.Received, m => m.To.SequenceEqual(["parallel@example.org"]) && m.Message.Subject.Contains(reference));
+        var messages = await MessagesAsync("harari-ag", id);
+        Assert.All(messages.Where(m => m.Channel == "email"), m => Assert.Equal((DeliveryStatus.Sent, 1, (string?)null), (m.Status, m.Attempts, m.LeaseOwner)));
+    }
+
+    [Fact]
+    public async Task Citizens_sign_in_with_a_one_time_code_and_see_their_own_complaints()
+    {
+        await using var smtp = new FakeSmtpServer();
+        await UseSmtpAsync(smtp);
+        var portal = factory.Client("demo-municipality");
+        var sent = await (await portal.PostAsJsonAsync("/api/v1/citizen/auth/code", new { channel = "email", destination = "Resident@Example.org" })).JsonAsync();
+        Assert.Equal("r•••@example.org", sent.GetProperty("sentTo").GetString());
+        var mail = Assert.Single(smtp.Received, m => m.To.SequenceEqual(["resident@example.org"]));
+        var code = System.Text.RegularExpressions.Regex.Match(mail.Message.TextBody, @"\b\d{6}\b").Value;
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await portal.PostAsJsonAsync("/api/v1/citizen/auth/verify",
+            new { channel = "email", destination = "resident@example.org", code = code == "000000" ? "111111" : "000000" })).StatusCode);
+        var session = await (await portal.PostAsJsonAsync("/api/v1/citizen/auth/verify",
+            new { channel = "email", destination = "resident@example.org", code, fullName = "Ayan Hussein" })).JsonAsync();
+        var citizen = factory.Client("demo-municipality", session.GetProperty("accessToken").GetString());
+
+        var created = await (await citizen.PostAsJsonAsync("/api/v1/public/complaints", new
+        {
+            complaintType = "service-request", category = "POTHOLE", confidentiality = "public", subject = "Pothole on my street",
+            description = "Deep pothole in front of house 12.", fields = new { district = "NORTH", location = "Main St 12", blockingTraffic = false },
+            complainant = new { fullName = "Ayan Hussein", email = "resident@example.org" }
+        })).JsonAsync();
+        var mine = await (await citizen.GetAsync("/api/v1/citizen/complaints")).JsonAsync();
+        var item = Assert.Single(mine.EnumerateArray());
+        Assert.Equal(created.GetProperty("referenceNumber").GetString(), item.GetProperty("referenceNumber").GetString());
+        var detail = await (await citizen.GetAsync($"/api/v1/citizen/complaints/{item.GetProperty("id").GetString()}")).JsonAsync();
+        Assert.Equal(created.GetProperty("referenceNumber").GetString(), detail.GetProperty("referenceNumber").GetString());
+
+        // Citizen sessions have no staff access, and the feature is off where the institution has not enabled it.
+        Assert.Equal(HttpStatusCode.Forbidden, (await citizen.GetAsync("/api/v1/complaints")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await factory.Client("harari-ag").PostAsJsonAsync("/api/v1/citizen/auth/code",
+            new { channel = "email", destination = "resident@example.org" })).StatusCode);
+    }
 }

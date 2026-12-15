@@ -11,9 +11,10 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Fonts\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fonts\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

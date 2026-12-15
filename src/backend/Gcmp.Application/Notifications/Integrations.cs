@@ -127,7 +127,8 @@ public sealed class IntegrationResolver(IPlatformDbContext platformDb, ISecretPr
     private async Task<List<IntegrationSetting>> RowsAsync(CancellationToken ct) =>
         (await cache.GetOrCreateAsync(CacheKey, async entry =>
         {
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
+            // A few rows at most: re-reading every 5 seconds keeps every API instance within seconds of a change made on another.
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(5);
             return await platformDb.IntegrationSettings.AsNoTracking().ToListAsync(ct);
         }))!;
 }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Pencil, Send } from 'lucide-react';
+import { ensureCitizenToken } from '../public-portal/citizen/citizenSession';
 import { api, newIdempotencyKey } from '../../core/api/client';
 import { uploadWithProgress } from '../../core/api/transfer';
 import type { ComplaintFormDefinition, ComplaintSubmission, ComplaintSubmissionResult, Confidentiality, EvidenceItem, Option } from '../../core/api/contracts';
@@ -223,7 +224,10 @@ export function ComplaintForm({ mode, onSubmitted }: { mode: 'public' | 'staff';
       intakeChannel: mode === 'staff' ? ((v.intakeChannel as string) || null) : undefined,
     };
     try {
-      const result = await api.post<ComplaintSubmissionResult>(mode === 'public' ? '/public/complaints' : '/complaints', payload, { idempotencyKey, auth: mode === 'staff' });
+      // A signed-in citizen's submission is linked to their account (the public endpoint reads the citizen token).
+      const citizenToken = mode === 'public' ? await ensureCitizenToken().catch(() => null) : null;
+      const result = await api.post<ComplaintSubmissionResult>(mode === 'public' ? '/public/complaints' : '/complaints', payload,
+        { idempotencyKey, auth: mode === 'staff', headers: citizenToken ? { Authorization: `Bearer ${citizenToken}` } : undefined });
       let finalItems = files;
       if (files.length) {
         setPhase('uploading');

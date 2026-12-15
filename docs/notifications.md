@@ -16,7 +16,9 @@ deliver the messages.
    placeholders are filled in and the **rendered text is stored** with the message.
 4. In-app messages are delivered immediately. Email and SMS messages are queued (`NotificationMessages`, status
    `Pending`) and sent by `NotificationDeliveryWorker` every 15 seconds.
-5. Each message records the provider that accepted it and the provider's message id (`Provider`, `ProviderMessageId`).
+5. Several API instances can deliver at the same time: each message is first claimed with a short database lease
+   (`LeaseOwner`, `LeaseUntil`), so it is sent once.
+6. Each message records the provider that accepted it and the provider's message id (`Provider`, `ProviderMessageId`).
    Temporary failures are retried (`delivery.maxRetries`, `delivery.retryDelaySeconds × attempt`). Permanent failures
    are marked `Failed` at once: an invalid address, a phone number the gateway rejects, or a recipient the mail server
    refuses.
@@ -67,6 +69,13 @@ versions them. Templates that the active configuration defines but the database 
 Templates that already exist are never overwritten. To roll new events and templates out to an existing tenant, change
 `notifications.json` and `workflows.json` in a new configuration version. The version must then be approved by a
 second person and activated. The templates are imported on activation.
+
+### Delivery log (tenant administrators)
+
+**Administration → Delivery log** (`admin.notifications`) lists every email and SMS with its status, attempts, last
+error, provider and provider message id. Recipient addresses are masked and message bodies are not shown. After the
+cause of a failure is fixed (provider settings, a wrong address), **Send again** queues a failed message again, and
+**Send all failed again** queues every failed message.
 
 ## Delivery integrations (platform administrators)
 

@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Gcmp.Application.Abstractions;
+using Gcmp.Application.Localization;
+using Gcmp.Application.Administration;
 using Gcmp.Application.ConfigurationEngine;
 using Gcmp.Application.Identity;
 using Gcmp.Application.Platform;
@@ -46,9 +48,18 @@ public sealed class Bootstrapper(
                 var package = ConfigurationFileLoader.LoadPackage(dir);
                 var (config, _) = TenantConfigurationFactory.Build(package, Guid.Empty, 0);
                 if (string.IsNullOrWhiteSpace(config.TenantId) || await platformDb.Tenants.AnyAsync(t => t.Id == config.TenantId, ct)) continue;
-                var users = seed.Enabled ? LoadSeedUsers(root, config.TenantId) : [];
-                var tenant = await provisioning.ProvisionAsync(package, null, users, seed.Enabled ? seed.DefaultPassword : null, "system", ct);
-                if (seed.Enabled && seed.SampleData && tenant.Status == TenantStatus.Active) await demoData.SeedAsync(tenant.Id, ct);
+                try
+                {
+                    var users = seed.Enabled ? LoadSeedUsers(root, config.TenantId) : [];
+                    var tenant = await provisioning.ProvisionAsync(package, null, users, seed.Enabled ? seed.DefaultPassword : null, "system", ct);
+                    if (seed.Enabled && seed.SampleData && tenant.Status == TenantStatus.Active) await demoData.SeedAsync(tenant.Id, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // One tenant that cannot be provisioned (e.g. its dedicated connection string is missing) must not stop the others.
+                    logger.LogError(ex, "Tenant package {Tenant} could not be imported.", config.TenantId);
+                    platformDb.ChangeTracker.Clear();
+                }
             }
 
         foreach (var tenant in await platformDb.Tenants.AsNoTracking().Where(t => t.Status != TenantStatus.Onboarding).ToListAsync(ct))
@@ -70,11 +81,31 @@ public sealed class Bootstrapper(
         var config = await scope.Services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenantId, ct);
         var added = await RoleSeeder.SeedMissingAsync(db, config, platform, "system", clock.UtcNow, ct);
         if (added > 0) logger.LogInformation("Seeded {Count} roles from configuration for tenant {Tenant}.", added, tenantId);
+        var granted = await RoleSeeder.GrantIntroducedPermissionsAsync(db, config, platform, clock.UtcNow, ct);
+        if (granted > 0) logger.LogInformation("Granted {Count} newly introduced permissions to built-in roles of tenant {Tenant}.", granted, tenantId);
         var templates = await TenantProvisioningService.SeedMissingTemplatesAsync(db, config, "system", clock.UtcNow, ct);
         if (templates > 0)
         {
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Imported {Count} notification templates from the active configuration for tenant {Tenant}.", templates, tenantId);
+        }
+    }
+
+    /// <summary>
+    /// Server texts for languages added from translation workbooks (configuration/platform/server-translations/&lt;lang&gt;.json,
+    /// written by scripts/translations.py import).
+    /// </summary>
+    public static void LoadServerTranslations(string configurationRoot, ILogger logger)
+    {
+        var folder = Path.Combine(configurationRoot, "platform", "server-translations");
+        if (!Directory.Exists(folder)) return;
+        foreach (var file in Directory.EnumerateFiles(folder, "*.json"))
+        {
+            var language = Path.GetFileNameWithoutExtension(file);
+            var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file)) ?? [];
+            var applied = ServerMessages.AddLanguage(language, texts) + ClientConfigurationService.AddLanguage(language, texts)
+                          + Gcmp.Application.Complaints.ComplaintFormService.AddLanguage(language, texts);
+            logger.LogInformation("Loaded {Count} server texts for language {Language}.", applied, language);
         }
     }
 

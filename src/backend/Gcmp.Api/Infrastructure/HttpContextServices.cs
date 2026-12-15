@@ -14,6 +14,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUse
     public string? FullName => Claim(GcmpClaims.FullName);
     public string? TenantId => Claim(GcmpClaims.Tenant);
     public bool IsPlatformAdmin => Claim(GcmpClaims.PlatformAdmin) == "true";
+    public bool IsCitizen => Claim(GcmpClaims.Citizen) == "true";
     public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
     private string? Claim(string type) => Principal?.FindFirst(type)?.Value;
 }

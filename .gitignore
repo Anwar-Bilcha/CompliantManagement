@@ -37,3 +37,6 @@ src/backend/Gcmp.Api/wwwroot/
 
 # Backups of local development databases
 /data-backup-*/
+
+# Python tooling (scripts/translations.py)
+__pycache__/

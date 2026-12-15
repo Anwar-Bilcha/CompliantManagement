@@ -4,9 +4,11 @@ using Gcmp.Application.Common;
 using Gcmp.Application.ConfigurationEngine;
 using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
+using Gcmp.Application.Localization;
 using Gcmp.Domain;
 using Gcmp.SharedKernel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Gcmp.Application.Identity;
 
@@ -16,16 +18,21 @@ public sealed record CurrentUserDto(
     Guid Id, string UserName, string FullName, string? Email, string? Phone, string? TenantId, bool IsPlatformAdmin,
     string? PreferredLanguage, int? PreferredPageSize, IReadOnlyList<CodeLabel> Roles, IReadOnlyList<string> Permissions, CodeLabel? Unit);
 
-public sealed record LoginResult(string AccessToken, DateTimeOffset ExpiresAt, CurrentUserDto User, string RefreshToken, DateTimeOffset RefreshExpiresAt);
+public sealed record LoginResult(string AccessToken, DateTimeOffset ExpiresAt, CurrentUserDto User, string RefreshToken, DateTimeOffset RefreshExpiresAt,
+    IReadOnlyList<string>? RecoveryCodes = null);
 
 public sealed record PreferencesRequest(string? PreferredLanguage, int? PreferredPageSize);
 
 public sealed class AuthService(
     ITenantContext tenant, ITenantDbContext db, IPlatformDbContext platformDb, IPasswordHasher hasher, ITokenService tokens,
     PlatformConfiguration platform, ITenantConfigurationProvider configs, IUserContextAccessor userContext, ICurrentUser currentUser,
-    LabelsFactory labelsFactory, IRoleDirectory roleDirectory, AuditService audit, IClock clock)
+    LabelsFactory labelsFactory, IRoleDirectory roleDirectory, AuditService audit, MfaService mfa, IRequestLanguage requestLanguage,
+    Microsoft.Extensions.Logging.ILogger<AuthService> logger, IClock clock)
 {
-    public async Task<LoginResult> LoginTenantUserAsync(LoginRequest request, CancellationToken ct)
+    private const string MfaPurpose = "mfa-login";
+    private const string PlatformIssuer = "GCMP Platform";
+
+    public async Task<LoginOutcome> LoginTenantUserAsync(LoginRequest request, CancellationToken ct)
     {
         var tenantId = tenant.TenantId ?? throw new BusinessRuleException("tenant.required", "Tenant is required.");
         var config = await configs.GetActiveAsync(tenantId, ct);
@@ -34,7 +41,7 @@ public sealed class AuthService(
         var user = await db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.UserName == name, ct);
         var now = clock.UtcNow;
 
-        if (user is null || !user.IsActive) throw new UnauthorizedException(labels.Message("invalidCredentials"), "auth.invalid");
+        if (user is null || !user.IsActive || user.IsCitizen) throw new UnauthorizedException(labels.Message("invalidCredentials"), "auth.invalid");
         if (user.LockoutEnd > now) throw new UnauthorizedException(labels.Message("accountLocked"), "auth.locked");
         if (!hasher.Verify(user.PasswordHash, request.Password))
         {
@@ -44,6 +51,7 @@ public sealed class AuthService(
                 user.LockoutEnd = now.AddMinutes(platform.Security.Lockout.LockoutMinutes);
                 user.FailedLoginCount = 0;
                 audit.Record("auth.lockout", "User", user.Id.ToString(), null, user.Id, user.UserName);
+                logger.LogWarning("Account {User} of tenant {Tenant} locked after repeated failed sign-ins.", user.UserName, tenantId);
             }
             audit.Record("auth.failed", "User", user.Id.ToString(), null, user.Id, user.UserName);
             await db.SaveChangesAsync(ct);
@@ -52,15 +60,21 @@ public sealed class AuthService(
 
         user.FailedLoginCount = 0;
         user.LockoutEnd = null;
+        if (user.MfaEnabled || user.MfaRequired)
+        {
+            audit.Record("auth.password-verified", "User", user.Id.ToString(), new { mfa = user.MfaEnabled ? user.MfaMethod : "setup" }, user.Id, user.UserName);
+            await db.SaveChangesAsync(ct);
+            return new LoginOutcome(null, Challenge(user, "tenant", tenantId));
+        }
         user.LastLoginAt = now;
         audit.Record("auth.login", "User", user.Id.ToString(), null, user.Id, user.UserName);
         await db.SaveChangesAsync(ct);
 
         var dto = await BuildTenantUserDtoAsync(user, config, labels.Language, ct);
-        return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, tenantId, false), dto, ct);
+        return new LoginOutcome(await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, tenantId, false), dto, ct), null);
     }
 
-    public async Task<LoginResult> LoginPlatformUserAsync(LoginRequest request, CancellationToken ct)
+    public async Task<LoginOutcome> LoginPlatformUserAsync(LoginRequest request, CancellationToken ct)
     {
         var name = request.UserName.Trim().ToLowerInvariant();
         var user = await platformDb.PlatformUsers.FirstOrDefaultAsync(u => u.UserName == name, ct);
@@ -74,16 +88,212 @@ public sealed class AuthService(
             {
                 user.LockoutEnd = now.AddMinutes(platform.Security.Lockout.LockoutMinutes);
                 user.FailedLoginCount = 0;
+                platformDb.PlatformAudit.Add(new PlatformAuditRecord { OccurredAt = now, UserName = user.UserName, Action = "platform.lockout", IpAddress = currentUser.IpAddress });
+                logger.LogWarning("Platform administrator account {User} locked after repeated failed sign-ins.", user.UserName);
             }
             await platformDb.SaveChangesAsync(ct);
             throw new UnauthorizedException("The user name or password is incorrect.", "auth.invalid");
         }
         user.FailedLoginCount = 0;
         user.LockoutEnd = null;
+        if (user.MfaEnabled || user.MfaRequired)
+        {
+            await platformDb.SaveChangesAsync(ct);
+            return new LoginOutcome(null, Challenge(user, "platform", null));
+        }
         user.LastLoginAt = now;
         platformDb.PlatformAudit.Add(new PlatformAuditRecord { OccurredAt = now, UserName = user.UserName, Action = "platform.login", IpAddress = currentUser.IpAddress });
         await platformDb.SaveChangesAsync(ct);
-        return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, null, true), PlatformDto(user), ct);
+        return new LoginOutcome(await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, null, true), PlatformDto(user), ct), null);
+    }
+
+    // ---------------------------------------------------------------- two-step sign-in
+
+    private MfaChallenge Challenge(IMfaAccount a, string kind, string? tenantId)
+    {
+        var expires = clock.UtcNow.AddMinutes(MfaService.CodeMinutes);
+        var token = tokens.CreatePurposeToken(MfaPurpose, $"{kind}|{tenantId}|{a.Id:N}|{a.LastLoginAt?.UtcTicks ?? 0}", expires);
+        var setup = !a.MfaEnabled;
+        IReadOnlyList<string> methods = setup ? MfaService.AvailableMethods(a) : [a.MfaMethod!, "recovery"];
+        return new MfaChallenge(token, setup, methods, setup ? null : a.MfaMethod, OneTimeCode.Mask(a.Email), OneTimeCode.Mask(a.Phone), expires);
+    }
+
+    private sealed record MfaAccountContext(IMfaAccount Account, string Kind, string? TenantId, TenantConfiguration? Config, string Language, string Institution,
+        Func<CancellationToken, Task> SaveAsync);
+
+    private UnauthorizedException ChallengeExpired(string language) =>
+        new(ServerMessages.Get("mfa.challengeExpired", [language, "en"]), "auth.mfaExpired");
+
+    private string PlatformLanguage => requestLanguage.Requested is { Length: > 0 } l ? l : "en";
+
+    private async Task<MfaAccountContext> ResolveChallengeAsync(string kind, string? token, CancellationToken ct)
+    {
+        var subject = string.IsNullOrEmpty(token) ? null : tokens.ReadPurposeToken(MfaPurpose, token, clock.UtcNow);
+        var parts = subject?.Split('|');
+        if (parts is not { Length: 4 } || parts[0] != kind || !Guid.TryParseExact(parts[2], "N", out var id)) throw ChallengeExpired(PlatformLanguage);
+        if (kind == "tenant")
+        {
+            if (tenant.TenantId != parts[1]) throw ChallengeExpired(PlatformLanguage);
+            var config = await configs.GetActiveAsync(parts[1], ct);
+            var labels = labelsFactory.For(config);
+            var user = await db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Id == id, ct);
+            if (user is null || !user.IsActive || (user.LastLoginAt?.UtcTicks ?? 0).ToString() != parts[3]) throw ChallengeExpired(labels.Language);
+            if (user.LockoutEnd > clock.UtcNow) throw new UnauthorizedException(labels.Message("accountLocked"), "auth.locked");
+            return new MfaAccountContext(user, kind, parts[1], config, labels.Language, labels.T(config.Tenant.Name), db.SaveChangesAsync);
+        }
+        var pu = await platformDb.PlatformUsers.FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (pu is null || !pu.IsActive || (pu.LastLoginAt?.UtcTicks ?? 0).ToString() != parts[3]) throw ChallengeExpired(PlatformLanguage);
+        if (pu.LockoutEnd > clock.UtcNow) throw new UnauthorizedException(ServerMessages.Get("accountLocked", [PlatformLanguage, "en"]), "auth.locked");
+        return new MfaAccountContext(pu, kind, null, null, PlatformLanguage, PlatformIssuer, platformDb.SaveChangesAsync);
+    }
+
+    /// <summary>Sends the sign-in code for an email or SMS method.</summary>
+    public async Task MfaSendAsync(string kind, MfaChallengeRequest request, CancellationToken ct)
+    {
+        var c = await ResolveChallengeAsync(kind, request.ChallengeToken, ct);
+        var method = c.Account.MfaEnabled ? c.Account.MfaMethod : null;
+        if (method is not ("email" or "sms"))
+            throw new BusinessRuleException("mfa.methodUnavailable", ServerMessages.Get("mfa.methodUnavailable", [c.Language, "en"]));
+        await mfa.SendCodeAsync(c.Account, method, c.Institution, c.Language, c.TenantId, c.Config, ct);
+        await c.SaveAsync(ct);
+    }
+
+    /// <summary>Starts enrolment during sign-in for a user whose administrator requires two-step verification.</summary>
+    public async Task<MfaSetupResult> MfaSetupAsync(string kind, MfaChallengeRequest request, CancellationToken ct)
+    {
+        var c = await ResolveChallengeAsync(kind, request.ChallengeToken, ct);
+        if (c.Account.MfaEnabled) throw new BusinessRuleException("mfa.alreadyEnabled", ServerMessages.Get("mfa.alreadyEnabled", [c.Language, "en"]));
+        var result = await mfa.BeginSetupAsync(c.Account, request.Method, c.Institution, c.Language, c.TenantId, c.Config, ct);
+        await c.SaveAsync(ct);
+        return result;
+    }
+
+    /// <summary>Completes a two-step sign-in (and enrolment, when it was required) and starts the session.</summary>
+    public async Task<LoginResult> MfaVerifyAsync(string kind, MfaVerifyRequest request, CancellationToken ct)
+    {
+        var c = await ResolveChallengeAsync(kind, request.ChallengeToken, ct);
+        var a = c.Account;
+        var enrolling = !a.MfaEnabled;
+        if (enrolling && a.MfaPendingMethod is null) throw new BusinessRuleException("mfa.noSetup", ServerMessages.Get("mfa.noSetup", [c.Language, "en"]));
+        var now = clock.UtcNow;
+        if (!mfa.Verify(a, request.Method, request.Code, enrolling))
+        {
+            var locked = mfa.RegisterFailure(a);
+            if (locked) logger.LogWarning("Account {User} locked after repeated wrong verification codes.", a.UserName);
+            RecordAuth(c, locked ? "auth.lockout" : "auth.mfa-failed", null);
+            await c.SaveAsync(ct);
+            throw locked
+                ? new UnauthorizedException(ServerMessages.Get("accountLocked", [c.Language, "en"]), "auth.locked")
+                : new UnauthorizedException(ServerMessages.Get("mfa.invalidCode", [c.Language, "en"]), "auth.mfaInvalid");
+        }
+        MfaService.RegisterSuccess(a);
+        var recovery = enrolling ? mfa.CompleteEnrolment(a) : null;
+        a.LastLoginAt = now;
+        RecordAuth(c, enrolling ? "auth.mfa-enrolled" : "auth.login", new { mfa = request.Method ?? a.MfaMethod });
+        await c.SaveAsync(ct);
+        LoginResult session;
+        if (c.Kind == "tenant")
+        {
+            var user = (User)a;
+            var dto = await BuildTenantUserDtoAsync(user, c.Config!, c.Language, ct);
+            session = await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, c.TenantId, false), dto, ct);
+        }
+        else
+        {
+            var pu = (PlatformUser)a;
+            session = await IssueAsync(new TokenSubject(pu.Id, pu.UserName, pu.FullName, null, true), PlatformDto(pu), ct);
+        }
+        return session with { RecoveryCodes = recovery };
+    }
+
+    private void RecordAuth(MfaAccountContext c, string action, object? details)
+    {
+        if (c.Kind == "tenant") audit.Record(action, "User", c.Account.Id.ToString(), details, c.Account.Id, c.Account.UserName);
+        else platformDb.PlatformAudit.Add(new PlatformAuditRecord
+        {
+            OccurredAt = clock.UtcNow, UserName = c.Account.UserName, Action = $"platform.{action}", IpAddress = currentUser.IpAddress,
+            Details = details is null ? null : System.Text.Json.JsonSerializer.Serialize(details)
+        });
+    }
+
+    // ---------------------------------------------------------------- two-step verification settings (signed-in user)
+
+    private async Task<MfaAccountContext> CurrentAccountAsync(CancellationToken ct)
+    {
+        if (currentUser.IsPlatformAdmin)
+        {
+            var pu = await platformDb.PlatformUsers.FirstOrDefaultAsync(u => u.Id == currentUser.UserId, ct) ?? throw new UnauthorizedException();
+            return new MfaAccountContext(pu, "platform", null, null, PlatformLanguage, PlatformIssuer, platformDb.SaveChangesAsync);
+        }
+        var ctx = await userContext.GetAsync(ct);
+        var labels = labelsFactory.For(ctx.Config);
+        var user = await db.Users.FirstAsync(u => u.Id == ctx.UserId, ct);
+        return new MfaAccountContext(user, "tenant", ctx.Config.TenantId, ctx.Config, labels.Language, labels.T(ctx.Config.Tenant.Name), db.SaveChangesAsync);
+    }
+
+    public async Task<MfaStatus> GetMfaAsync(CancellationToken ct) => MfaService.Status((await CurrentAccountAsync(ct)).Account);
+
+    public async Task<MfaSetupResult> BeginMfaSetupAsync(MfaSetupRequest request, CancellationToken ct)
+    {
+        var c = await CurrentAccountAsync(ct);
+        var result = await mfa.BeginSetupAsync(c.Account, request.Method, c.Institution, c.Language, c.TenantId, c.Config, ct);
+        await c.SaveAsync(ct);
+        return result;
+    }
+
+    public async Task<MfaEnabledResult> ConfirmMfaAsync(MfaCodeRequest request, CancellationToken ct)
+    {
+        var c = await CurrentAccountAsync(ct);
+        if (c.Account.MfaPendingMethod is null) throw new BusinessRuleException("mfa.noSetup", ServerMessages.Get("mfa.noSetup", [c.Language, "en"]));
+        await RequireCodeAsync(c, request with { Method = c.Account.MfaPendingMethod }, enrolling: true, ct);
+        var codes = mfa.CompleteEnrolment(c.Account);
+        RecordAuth(c, "mfa.enabled", new { method = c.Account.MfaMethod });
+        await c.SaveAsync(ct);
+        return new MfaEnabledResult(MfaService.Status(c.Account), codes);
+    }
+
+    public async Task SendMfaCodeAsync(CancellationToken ct)
+    {
+        var c = await CurrentAccountAsync(ct);
+        if (!c.Account.MfaEnabled || c.Account.MfaMethod is not ("email" or "sms"))
+            throw new BusinessRuleException("mfa.methodUnavailable", ServerMessages.Get("mfa.methodUnavailable", [c.Language, "en"]));
+        await mfa.SendCodeAsync(c.Account, c.Account.MfaMethod, c.Institution, c.Language, c.TenantId, c.Config, ct);
+        await c.SaveAsync(ct);
+    }
+
+    public async Task<MfaStatus> DisableMfaAsync(MfaCodeRequest request, CancellationToken ct)
+    {
+        var c = await CurrentAccountAsync(ct);
+        if (!c.Account.MfaEnabled) throw new BusinessRuleException("mfa.notEnabled", ServerMessages.Get("mfa.notEnabled", [c.Language, "en"]));
+        if (c.Account.MfaRequired) throw new BusinessRuleException("mfa.required", ServerMessages.Get("mfa.required", [c.Language, "en"]));
+        await RequireCodeAsync(c, request, enrolling: false, ct);
+        MfaService.Disable(c.Account);
+        RecordAuth(c, "mfa.disabled", null);
+        await c.SaveAsync(ct);
+        return MfaService.Status(c.Account);
+    }
+
+    public async Task<MfaEnabledResult> RegenerateRecoveryCodesAsync(MfaCodeRequest request, CancellationToken ct)
+    {
+        var c = await CurrentAccountAsync(ct);
+        if (!c.Account.MfaEnabled) throw new BusinessRuleException("mfa.notEnabled", ServerMessages.Get("mfa.notEnabled", [c.Language, "en"]));
+        await RequireCodeAsync(c, request, enrolling: false, ct);
+        var codes = mfa.NewRecoveryCodes(c.Account);
+        RecordAuth(c, "mfa.recovery-codes", null);
+        await c.SaveAsync(ct);
+        return new MfaEnabledResult(MfaService.Status(c.Account), codes);
+    }
+
+    private async Task RequireCodeAsync(MfaAccountContext c, MfaCodeRequest request, bool enrolling, CancellationToken ct)
+    {
+        if (mfa.Verify(c.Account, request.Method, request.Code, enrolling))
+        {
+            MfaService.RegisterSuccess(c.Account);
+            return;
+        }
+        mfa.RegisterFailure(c.Account);
+        await c.SaveAsync(ct);
+        throw new ValidationFailedException([new FieldError("code", "mfa.invalidCode", ServerMessages.Get("mfa.invalidCode", [c.Language, "en"]))]);
     }
 
     private static readonly TimeSpan RotationGrace = TimeSpan.FromSeconds(30);
@@ -111,7 +321,7 @@ public sealed class AuthService(
         if (user is null || !user.IsActive) throw new UnauthorizedException("The session has expired.", "auth.expired");
         var config = await configs.GetActiveAsync(stored.TenantId, ct);
         var dto = await BuildTenantUserDtoAsync(user, config, labelsFactory.For(config).Language, ct);
-        return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, stored.TenantId, false), dto, ct);
+        return await IssueAsync(new TokenSubject(user.Id, user.UserName, user.FullName, stored.TenantId, false, user.IsCitizen), dto, ct);
     }
 
     public async Task LogoutAsync(string? refreshToken, CancellationToken ct)
@@ -185,7 +395,7 @@ public sealed class AuthService(
     private static CurrentUserDto PlatformDto(PlatformUser u) =>
         new(u.Id, u.UserName, u.FullName, u.Email, null, null, true, "en", null, [], ["platform.tenants"], null);
 
-    private async Task<LoginResult> IssueAsync(TokenSubject subject, CurrentUserDto dto, CancellationToken ct)
+    internal async Task<LoginResult> IssueAsync(TokenSubject subject, CurrentUserDto dto, CancellationToken ct)
     {
         var (access, expires) = tokens.CreateAccessToken(subject, platform.Security.Session.AccessTokenMinutes);
         var refresh = tokens.CreateOpaqueToken();

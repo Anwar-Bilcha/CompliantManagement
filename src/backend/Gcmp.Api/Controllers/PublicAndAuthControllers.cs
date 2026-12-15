@@ -67,6 +67,12 @@ public sealed class PublicController(
     [EnableRateLimiting("tracking")]
     public Task<PublicTrackingResult> Track([FromBody] TrackingRequest body, CancellationToken ct) => tracking.TrackAsync(body, ct);
 
+    /// <summary>Checks the verification code printed (as a QR code) on a letter or receipt.</summary>
+    [HttpGet("documents/verify/{code}")]
+    [EnableRateLimiting("tracking")]
+    public Task<Gcmp.Application.Documents.DocumentVerification> VerifyDocument(string code, [FromServices] Gcmp.Application.Documents.DocumentService documents,
+        CancellationToken ct) => documents.VerifyAsync(code, ct);
+
     [HttpPost("complaints/respond")]
     [EnableRateLimiting("tracking")]
     public Task<PublicTrackingResult> Respond([FromBody] RespondRequest body, CancellationToken ct) => tracking.RespondAsync(body, ct);
@@ -80,7 +86,31 @@ public sealed class AuthController(AuthService auth) : ApiControllerBase
     [AllowAnonymous]
     [HttpPost("login")]
     [EnableRateLimiting("login")]
-    public async Task<object> Login([FromBody] LoginRequest body, CancellationToken ct) => Issue(await auth.LoginTenantUserAsync(body, ct));
+    public async Task<object> Login([FromBody] LoginRequest body, CancellationToken ct) => Respond(await auth.LoginTenantUserAsync(body, ct));
+
+    /// <summary>Second sign-in step: the code from the authenticator app, email, SMS, or a recovery code.</summary>
+    [AllowAnonymous]
+    [HttpPost("mfa/verify")]
+    [EnableRateLimiting("login")]
+    public async Task<object> MfaVerify([FromBody] MfaVerifyRequest body, CancellationToken ct) => Issue(await auth.MfaVerifyAsync("tenant", body, ct));
+
+    [AllowAnonymous]
+    [HttpPost("mfa/send")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> MfaSend([FromBody] MfaChallengeRequest body, CancellationToken ct)
+    {
+        await auth.MfaSendAsync("tenant", body, ct);
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("mfa/setup")]
+    [EnableRateLimiting("login")]
+    public Task<MfaSetupResult> MfaSetup([FromBody] MfaChallengeRequest body, CancellationToken ct) => auth.MfaSetupAsync("tenant", body, ct);
+
+    internal object Respond(LoginOutcome outcome) => outcome.Mfa is { } m
+        ? new { mfaRequired = true, m.ChallengeToken, m.SetupRequired, m.Methods, m.Method, m.EmailHint, m.PhoneHint, m.ExpiresAt }
+        : Issue(outcome.Session!);
 
     [AllowAnonymous]
     [HttpPost("refresh")]
@@ -107,7 +137,7 @@ public sealed class AuthController(AuthService auth) : ApiControllerBase
         {
             HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
         });
-        return new { result.AccessToken, result.ExpiresAt, result.User };
+        return new { result.AccessToken, result.ExpiresAt, result.User, result.RecoveryCodes };
     }
 }
 
@@ -119,12 +149,38 @@ public sealed class PlatformAuthController(AuthService auth) : ApiControllerBase
     [EnableRateLimiting("login")]
     public async Task<object> Login([FromBody] LoginRequest body, CancellationToken ct)
     {
-        var result = await auth.LoginPlatformUserAsync(body, ct);
+        var outcome = await auth.LoginPlatformUserAsync(body, ct);
+        return outcome.Mfa is { } m
+            ? new { mfaRequired = true, m.ChallengeToken, m.SetupRequired, m.Methods, m.Method, m.EmailHint, m.PhoneHint, m.ExpiresAt }
+            : Issue(outcome.Session!);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("mfa/verify")]
+    [EnableRateLimiting("login")]
+    public async Task<object> MfaVerify([FromBody] MfaVerifyRequest body, CancellationToken ct) => Issue(await auth.MfaVerifyAsync("platform", body, ct));
+
+    [AllowAnonymous]
+    [HttpPost("mfa/send")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> MfaSend([FromBody] MfaChallengeRequest body, CancellationToken ct)
+    {
+        await auth.MfaSendAsync("platform", body, ct);
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("mfa/setup")]
+    [EnableRateLimiting("login")]
+    public Task<MfaSetupResult> MfaSetup([FromBody] MfaChallengeRequest body, CancellationToken ct) => auth.MfaSetupAsync("platform", body, ct);
+
+    private object Issue(LoginResult result)
+    {
         Response.Cookies.Append("gcmp_rt", result.RefreshToken, new CookieOptions
         {
             HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
         });
-        return new { result.AccessToken, result.ExpiresAt, result.User };
+        return new { result.AccessToken, result.ExpiresAt, result.User, result.RecoveryCodes };
     }
 }
 
@@ -136,4 +192,32 @@ public sealed class MeController(AuthService auth) : ApiControllerBase
 
     [HttpPut("preferences")]
     public Task<CurrentUserDto> Preferences([FromBody] PreferencesRequest body, CancellationToken ct) => auth.UpdatePreferencesAsync(body, ct);
+
+    // Two-step verification is optional by default; each user manages it here (administrators can require it per user).
+    [HttpGet("mfa")]
+    public Task<MfaStatus> Mfa(CancellationToken ct) => auth.GetMfaAsync(ct);
+
+    [HttpPost("mfa/setup")]
+    [EnableRateLimiting("login")]
+    public Task<MfaSetupResult> MfaSetup([FromBody] MfaSetupRequest body, CancellationToken ct) => auth.BeginMfaSetupAsync(body, ct);
+
+    [HttpPost("mfa/confirm")]
+    [EnableRateLimiting("login")]
+    public Task<MfaEnabledResult> MfaConfirm([FromBody] MfaCodeRequest body, CancellationToken ct) => auth.ConfirmMfaAsync(body, ct);
+
+    [HttpPost("mfa/send")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> MfaSend(CancellationToken ct)
+    {
+        await auth.SendMfaCodeAsync(ct);
+        return NoContent();
+    }
+
+    [HttpPost("mfa/disable")]
+    [EnableRateLimiting("login")]
+    public Task<MfaStatus> MfaDisable([FromBody] MfaCodeRequest body, CancellationToken ct) => auth.DisableMfaAsync(body, ct);
+
+    [HttpPost("mfa/recovery-codes")]
+    [EnableRateLimiting("login")]
+    public Task<MfaEnabledResult> MfaRecoveryCodes([FromBody] MfaCodeRequest body, CancellationToken ct) => auth.RegenerateRecoveryCodesAsync(body, ct);
 }

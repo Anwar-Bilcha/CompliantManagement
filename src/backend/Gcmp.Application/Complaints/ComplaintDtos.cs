@@ -94,7 +94,7 @@ public sealed record CaseNoteDto(Guid Id, string Body, bool IsInternal, string A
 public sealed record NoteRequest(string? Body, bool IsInternal);
 
 public sealed record EvidenceItemDto(
-    Guid Id, string FileName, string ContentType, long SizeBytes, CodeLabel EvidenceType, string? Description, string Sha256, string UploadedBy, DateTimeOffset UploadedAt);
+    Guid Id, string FileName, string ContentType, long SizeBytes, CodeLabel EvidenceType, string? Description, string Sha256, string UploadedBy, DateTimeOffset UploadedAt, DateTimeOffset? PurgedAt = null, bool CopyAvailable = false);
 
 public sealed record UploadedFile(string FileName, long Length, Func<Stream> OpenReadStream);
 

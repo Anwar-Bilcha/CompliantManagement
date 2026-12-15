@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, Plus } from 'lucide-react';
+import { Download, Eye, Plus, Stamp } from 'lucide-react';
 import { api } from '../../core/api/client';
 import { downloadFile, openBlobInNewTab, uploadWithProgress } from '../../core/api/transfer';
 import type { ComplaintFormDefinition, EvidenceItem } from '../../core/api/contracts';
@@ -104,10 +104,18 @@ export function EvidencePanel({ complaintId, canView, canUpload }: { complaintId
                 </span>
               </div>
               <span className="cluster">
+                {e.purgedAt ? <span className="text-small text-muted">{t('evidence.purged', { date: fmt.date(e.purgedAt) })}</span> : (
+                <>
                 <Button size="sm" variant="secondary" icon={<Eye size={16} aria-hidden="true" />} onClick={() => void open(e)} aria-label={`${t('evidence.view')}: ${e.fileName}`}>
                   {t('evidence.view')}
                 </Button>
                 <Button size="sm" variant="ghost" iconOnly icon={<Download size={16} aria-hidden="true" />} onClick={() => void download(e)} aria-label={`${t('evidence.download')}: ${e.fileName}`} />
+                {e.copyAvailable && (
+                  <Button size="sm" variant="ghost" iconOnly icon={<Stamp size={16} aria-hidden="true" />} title={t('evidence.copy')}
+                    onClick={() => void downloadFile(`/evidence/${e.id}/copy`).catch((err) => toast.error(describeError(err, t)))} aria-label={`${t('evidence.copy')}: ${e.fileName}`} />
+                )}
+                </>
+                )}
               </span>
             </li>
           ))}

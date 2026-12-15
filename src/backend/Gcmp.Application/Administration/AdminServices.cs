@@ -28,9 +28,11 @@ public sealed class UserListQuery : ListQuery
 }
 
 public sealed record AdminUser(Guid Id, string UserName, string FullName, string? Email, string? Phone, CodeLabel? Unit, IReadOnlyList<CodeLabel> Roles,
-    bool IsActive, string? PreferredLanguage, DateTimeOffset? LastLoginAt, DateTimeOffset CreatedAt);
+    bool IsActive, string? PreferredLanguage, DateTimeOffset? LastLoginAt, DateTimeOffset CreatedAt, bool MfaEnabled = false, string? MfaMethod = null,
+    bool MfaRequired = false);
 public sealed record CreateUserRequest(string? UserName, string? FullName, string? Email, string? Phone, string? Unit, List<string>? Roles, string? PreferredLanguage, string? Password);
-public sealed record UpdateUserRequest(string? FullName, string? Email, string? Phone, string? Unit, List<string>? Roles, string? PreferredLanguage, bool IsActive);
+public sealed record UpdateUserRequest(string? FullName, string? Email, string? Phone, string? Unit, List<string>? Roles, string? PreferredLanguage, bool IsActive,
+    bool? MfaRequired = null);
 public sealed record ResetPasswordRequest(string? NewPassword);
 
 public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor users, LabelsFactory labelsFactory, IPasswordHasher hasher,
@@ -47,7 +49,7 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
 
     private IQueryable<User> Filter(UserListQuery q)
     {
-        var users1 = db.Users.AsNoTracking().Include(x => x.Roles).AsQueryable();
+        var users1 = db.Users.AsNoTracking().Include(x => x.Roles).Where(x => !x.IsCitizen).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q.Search))
         {
             var s = q.Search.Trim().ToLower();
@@ -135,6 +137,11 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         user.UnitCode = r.Unit;
         user.PreferredLanguage = r.PreferredLanguage;
         user.IsActive = r.IsActive;
+        if (r.MfaRequired is { } required && required != user.MfaRequired)
+        {
+            user.MfaRequired = required;
+            audit.Record(required ? "user.mfa-required" : "user.mfa-optional", "User", user.Id.ToString(), new { user.UserName });
+        }
         var wanted = r.Roles!.Distinct().ToList();
         db.UserRoles.RemoveRange(user.Roles.Where(x => !wanted.Contains(x.RoleCode)));
         foreach (var code in wanted.Where(code => user.Roles.All(x => x.RoleCode != code)))
@@ -157,6 +164,17 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         user.FailedLoginCount = 0;
         audit.Record("user.password-reset", "User", user.Id.ToString());
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Switches two-step verification off for a user who lost their device; they enrol again at the next sign-in if it is required.</summary>
+    public async Task<AdminUser> ResetMfaAsync(Guid id, CancellationToken ct)
+    {
+        var (_, l) = await AdminAsync(ct);
+        var user = await db.Users.Include(x => x.Roles).FirstOrDefaultAsync(x => x.Id == id && !x.IsCitizen, ct) ?? throw new NotFoundException();
+        MfaService.Disable(user);
+        audit.Record("user.mfa-reset", "User", user.Id.ToString(), new { user.UserName });
+        await db.SaveChangesAsync(ct);
+        return Map(user, l);
     }
 
     private void ValidatePassword(string? password, Labels l, List<FieldError> errors, string field = "password")
@@ -183,7 +201,8 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
     private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 
     private static AdminUser Map(User x, Labels l) => new(x.Id, x.UserName, x.FullName, x.Email, x.Phone, l.Unit(x.UnitCode),
-        x.Roles.Select(r => l.Role(r.RoleCode)!).ToList(), x.IsActive, x.PreferredLanguage, x.LastLoginAt, x.CreatedAt);
+        x.Roles.Select(r => l.Role(r.RoleCode)!).ToList(), x.IsActive, x.PreferredLanguage, x.LastLoginAt, x.CreatedAt, x.MfaEnabled, x.MfaEnabled ? x.MfaMethod : null,
+        x.MfaRequired);
 }
 
 // =========================================================================
@@ -200,6 +219,26 @@ public sealed record AuditEntry(Guid Id, DateTimeOffset At, string? User, string
 
 public sealed class AuditQueryService(ITenantDbContext db, IUserContextAccessor users, LabelsFactory labelsFactory, IExportService exporter, IClock clock)
 {
+    /// <summary>Re-computes the tenant's audit hash chain and reports the first break, if any.</summary>
+    public async Task<AuditChain.Verification> VerifyAsync(CancellationToken ct)
+    {
+        var u = await users.GetAsync(ct);
+        u.Require("audit.view");
+        var unchained = await db.AuditRecords.LongCountAsync(a => a.Sequence == 0, ct);
+        var head = await db.AuditChainHeads.AsNoTracking().FirstOrDefaultAsync(ct);
+        var verifier = new AuditChain.Verifier();
+        long after = 0;
+        while (true)
+        {
+            var batch = await db.AuditRecords.AsNoTracking().Where(a => a.Sequence > after).OrderBy(a => a.Sequence).Take(2000).ToListAsync(ct);
+            if (batch.Count == 0) break;
+            foreach (var r in batch)
+                if (!verifier.Add(r.Sequence, r.PreviousHash, r.Hash, AuditChain.Compute(r))) return verifier.Result(unchained, head?.Sequence ?? 0, head?.LastHash);
+            after = batch[^1].Sequence;
+        }
+        return verifier.Result(unchained, head?.Sequence ?? 0, head?.LastHash);
+    }
+
     private IQueryable<AuditRecord> Filter(AuditListQuery q)
     {
         var a = db.AuditRecords.AsNoTracking();

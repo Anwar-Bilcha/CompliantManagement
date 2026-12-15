@@ -1,8 +1,8 @@
 {
   "assignments": {
-    "council-admin": ["admin.users", "admin.roles", "admin.configuration", "admin.configuration.approve", "admin.notifications", "audit.view", "reports.view", "reports.export", "complaints.view"],
-    "service-desk": ["complaints.view", "complaints.view.identity", "complaints.create", "complaints.assign", "complaints.export", "cases.act", "cases.close", "cases.reopen", "cases.notes", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload"],
+    "council-admin": ["admin.users", "admin.roles", "admin.configuration", "admin.configuration.approve", "admin.notifications", "audit.view", "reports.view", "reports.export", "complaints.view", "records.legal-hold", "records.dispose"],
+    "service-desk": ["complaints.view", "complaints.view.identity", "complaints.create", "complaints.assign", "complaints.export", "cases.act", "cases.close", "cases.reopen", "cases.notes", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload", "documents.issue"],
     "field-officer": ["complaints.view", "cases.act", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.team", "evidence.view", "evidence.upload"],
-    "supervisor": ["complaints.view", "complaints.view.identity", "complaints.export", "cases.act", "cases.reopen", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "reports.view", "reports.export"]
+    "supervisor": ["complaints.view", "complaints.view.identity", "complaints.export", "cases.act", "cases.reopen", "cases.notes", "cases.notes.internal", "tasks.view", "tasks.view.all", "evidence.view", "decisions.approve", "reports.view", "reports.export", "documents.issue"]
   }
 }

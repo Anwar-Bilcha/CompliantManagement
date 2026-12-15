@@ -68,11 +68,11 @@ public class MigrationTests : IDisposable
     {
         var connection = Sqlite("legacy");
         await CreateLegacyTenantDatabaseAsync(connection);
+        // Written with SQL against the old schema: today's model has columns the legacy database does not.
         await using (var legacy = LegacyTenantContext(connection))
-        {
-            legacy.Users.Add(new User { UserName = "kept", FullName = "Existing user" });
-            await legacy.SaveChangesAsync();
-        }
+            await legacy.Database.ExecuteSqlRawAsync(
+                "INSERT INTO \"Users\" (\"Id\", \"TenantId\", \"UserName\", \"FullName\", \"PasswordHash\", \"IsActive\", \"CreatedAt\", \"FailedLoginCount\") " +
+                "VALUES ({0}, 'legacy-tenant', 'kept', 'Existing user', '', 1, 0, 0)", Guid.NewGuid().ToString().ToUpperInvariant());
 
         // The first migration is recorded as applied (running it again would fail on the existing tables); later ones run.
         await using var db = DatabaseContexts.Tenant("Sqlite", connection);

@@ -80,7 +80,7 @@ public sealed class CaseService(
 public sealed class EvidenceService(
     ITenantContext tenant, ITenantDbContext db, IUserContextAccessor users, CaseAccessService access,
     ITenantConfigurationProvider configs, LabelsFactory labelsFactory, IFileStorage storage, PlatformConfiguration platform,
-    AuditService audit, IClock clock)
+    AuditService audit, IEvidenceWatermarker watermarker, IClock clock)
 {
     public async Task<List<EvidenceItemDto>> ListAsync(Guid complaintId, CancellationToken ct)
     {
@@ -156,6 +156,7 @@ public sealed class EvidenceService(
         u.Require("evidence.view");
         var item = await db.Evidence.AsNoTracking().FirstOrDefaultAsync(e => e.Id == evidenceId, ct) ?? throw new NotFoundException();
         await access.GetAccessibleAsync(u, item.ComplaintId, ct);
+        if (item.PurgedAt is not null) throw new BusinessRuleException("evidence.purged", labelsFactory.For(u.Config).Message("evidence.purged"));
 
         await using var stream = await storage.OpenReadAsync(item.StoragePath, ct);
         var copy = new MemoryStream();
@@ -172,8 +173,54 @@ public sealed class EvidenceService(
         return (copy, item.ContentType, item.FileName);
     }
 
+    /// <summary>
+    /// A watermarked working copy (PDF) naming the case, the person and the time, for sharing or printing. The original stays
+    /// sealed; its integrity is checked first and the copy is recorded in the evidence access log.
+    /// </summary>
+    public async Task<(Stream Content, string FileName)> CopyAsync(Guid evidenceId, CancellationToken ct)
+    {
+        var u = await users.GetAsync(ct);
+        u.Require("evidence.view");
+        var l = labelsFactory.For(u.Config);
+        var item = await db.Evidence.AsNoTracking().FirstOrDefaultAsync(e => e.Id == evidenceId, ct) ?? throw new NotFoundException();
+        var complaint = await access.GetAccessibleAsync(u, item.ComplaintId, ct);
+        if (item.PurgedAt is not null) throw new BusinessRuleException("evidence.purged", l.Message("evidence.purged"));
+        if (!watermarker.Supports(item.ContentType)) throw new BusinessRuleException("evidence.copyUnsupported", l.Message("evidence.copyUnsupported"));
+
+        byte[] bytes;
+        await using (var stream = await storage.OpenReadAsync(item.StoragePath, ct))
+        await using (var buffer = new MemoryStream())
+        {
+            await stream.CopyToAsync(buffer, ct);
+            bytes = buffer.ToArray();
+        }
+        var verified = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() == item.Sha256;
+        var now = clock.UtcNow;
+        db.EvidenceAccessLogs.Add(new EvidenceAccessLog { EvidenceId = item.Id, UserId = u.UserId, UserName = u.FullName, Action = "copy", OccurredAt = now, HashVerified = verified });
+        if (!verified)
+        {
+            audit.Record("evidence.integrity-failure", "Evidence", item.Id.ToString());
+            await db.SaveChangesAsync(ct);
+            throw new ConflictException("evidence.integrity", "The stored file failed its integrity check and cannot be served. The incident has been recorded.");
+        }
+        byte[] copy;
+        try
+        {
+            copy = watermarker.Watermark(bytes, item.ContentType,
+                $"{complaint.ReferenceNumber} · {u.FullName} · {DateText.Format(now, u.Config.Tenant.Timezone, "gregory", "en", includeTime: true)}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new BusinessRuleException("evidence.copyFailed", l.Message("evidence.copyFailed"));
+        }
+        audit.Record("evidence.copied", "Evidence", item.Id.ToString(), new { complaint.ReferenceNumber, item.FileName });
+        await db.SaveChangesAsync(ct);
+        return (new MemoryStream(copy), $"{Path.GetFileNameWithoutExtension(item.FileName)}-copy.pdf");
+    }
+
     private static EvidenceItemDto Map(EvidenceItem e, Labels l) =>
-        new(e.Id, e.FileName, e.ContentType, e.SizeBytes, l.ListItem("evidence-type", e.EvidenceTypeCode)!, e.Description, e.Sha256, e.UploadedByName, e.UploadedAt);
+        new(e.Id, e.FileName, e.ContentType, e.SizeBytes, l.ListItem("evidence-type", e.EvidenceTypeCode)!, e.Description, e.Sha256, e.UploadedByName, e.UploadedAt,
+            e.PurgedAt, e.PurgedAt is null && e.ContentType is "application/pdf" or "image/jpeg" or "image/png");
 
     public static bool MatchesSignature(byte[] bytes, AllowedFileType type)
     {
@@ -218,6 +265,16 @@ public sealed class PublicTrackingService(
     public async Task<PublicTrackingResult> RespondAsync(RespondRequest request, CancellationToken ct)
     {
         var (complaint, config) = await FindAsync(request.ReferenceNumber, request.TrackingCode, ct, track: true);
+        return await RespondToAsync(complaint, config, request.Message, ct);
+    }
+
+    /// <summary>The public view of a complaint the caller is entitled to (signed-in citizen).</summary>
+    public Task<PublicTrackingResult> ViewAsync(Complaint complaint, CancellationToken ct) => BuildAsync(complaint, ct);
+
+    /// <summary>Records the complainant's answer to an information request (tracking page or citizen account).</summary>
+    public async Task<PublicTrackingResult> RespondToAsync(Complaint complaint, TenantConfiguration config, string? responseMessage, CancellationToken ct)
+    {
+        var request = new RespondRequest(complaint.ReferenceNumber, null, responseMessage);
         var l = labelsFactory.For(config);
         var wf = config.Workflow(complaint.WorkflowCode)!;
         var stage = wf.Stage(complaint.StageCode);

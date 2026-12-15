@@ -53,6 +53,10 @@ public interface ITenantDbContext
     DbSet<AuditRecord> AuditRecords { get; }
     DbSet<NumberSequence> NumberSequences { get; }
     DbSet<IdempotencyRecord> IdempotencyRecords { get; }
+    DbSet<AuditChainHead> AuditChainHeads { get; }
+    DbSet<DisposalRequest> DisposalRequests { get; }
+    DbSet<IssuedDocument> IssuedDocuments { get; }
+    DbSet<OtpChallenge> OtpChallenges { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default);
@@ -68,6 +72,7 @@ public interface IPlatformDbContext
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<PlatformAuditRecord> PlatformAudit { get; }
     DbSet<IntegrationSetting> IntegrationSettings { get; }
+    DbSet<PlatformAuditChainHead> PlatformAuditChainHeads { get; }
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
 
@@ -79,6 +84,8 @@ public interface ICurrentUser
     string? FullName { get; }
     string? TenantId { get; }
     bool IsPlatformAdmin { get; }
+    /// <summary>A citizen account signed in on the public portal (no staff access).</summary>
+    bool IsCitizen => false;
     string? IpAddress { get; }
 }
 
@@ -92,6 +99,25 @@ public interface IFileStorage
 {
     Task<string> SaveAsync(string tenantId, string area, Stream content, string extension, CancellationToken ct);
     Task<Stream> OpenReadAsync(string path, CancellationToken ct);
+    /// <summary>Deletes a stored file (records disposal); missing files are ignored.</summary>
+    Task DeleteAsync(string path, CancellationToken ct);
+}
+
+/// <summary>A letter or receipt ready to be laid out as PDF.</summary>
+public sealed record DocumentRenderModel(
+    string Institution, string Title, IReadOnlyList<(string Heading, string Body)> Sections, string? SignatureLabel, string? Footer,
+    bool PageNumbers, byte[]? QrPng, string? VerificationText, string IssuedLine, string PrimaryColor, string Language);
+
+public interface IDocumentRenderer
+{
+    byte[] Render(DocumentRenderModel model);
+}
+
+/// <summary>Produces watermarked working copies of evidence (PDF output); originals are never modified.</summary>
+public interface IEvidenceWatermarker
+{
+    bool Supports(string contentType);
+    byte[] Watermark(byte[] original, string contentType, string text);
 }
 
 public interface IPasswordHasher
@@ -100,7 +126,7 @@ public interface IPasswordHasher
     bool Verify(string hash, string password);
 }
 
-public sealed record TokenSubject(Guid UserId, string UserName, string FullName, string? TenantId, bool IsPlatformAdmin);
+public sealed record TokenSubject(Guid UserId, string UserName, string FullName, string? TenantId, bool IsPlatformAdmin, bool IsCitizen = false);
 
 public interface ITokenService
 {
@@ -109,6 +135,24 @@ public interface ITokenService
     string Hash(string token);
     string CreateUploadToken(string tenantId, Guid complaintId, DateTimeOffset expiresAt);
     Guid? ValidateUploadToken(string tenantId, string token, DateTimeOffset now);
+    /// <summary>A short-lived signed token for one purpose (e.g. a pending two-step sign-in).</summary>
+    string CreatePurposeToken(string purpose, string subject, DateTimeOffset expiresAt);
+    /// <summary>Returns the subject of a valid, unexpired token for the purpose, otherwise null.</summary>
+    string? ReadPurposeToken(string purpose, string token, DateTimeOffset now);
+}
+
+/// <summary>Encrypts small secrets at rest for one purpose (authenticator keys, …).</summary>
+public interface IDataSealer
+{
+    string Seal(string purpose, string plaintext);
+    string? Unseal(string purpose, string sealedText);
+}
+
+/// <summary>Renders QR codes (authenticator set-up, document verification).</summary>
+public interface IQrCodeRenderer
+{
+    /// <summary>A PNG image of the QR code.</summary>
+    byte[] Png(string text, int pixelsPerModule = 8);
 }
 
 public sealed record ExportColumn(string Header, string Type = "text");

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, configureApi } from '../api/client';
-import type { CurrentUser, LoginResponse } from '../api/contracts';
+import type { CurrentUser, LoginResponse, MfaChallenge } from '../api/contracts';
 import { sessionKindStore, tokenStore, type SessionKind } from './tokenStore';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
@@ -11,14 +11,22 @@ interface AuthContextValue {
   user: CurrentUser | null;
   /** Set when the session expired involuntarily (used to show a message on the login page). */
   sessionExpired: boolean;
-  login: (userName: string, password: string, kind?: SessionKind) => Promise<CurrentUser>;
+  /** Signs in; resolves with the user, or with a two-step challenge when the account uses two-step verification. */
+  login: (userName: string, password: string, kind?: SessionKind) => Promise<LoginOutcome>;
+  /** Completes a two-step sign-in (and enrolment when it was required); returns recovery codes issued at enrolment. */
+  completeMfa: (kind: SessionKind, challengeToken: string, method: string, code: string) => Promise<{ user: CurrentUser; recoveryCodes: string[] | null }>;
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: readonly string[]) => boolean;
   updatePreferences: (patch: { preferredLanguage?: string; preferredPageSize?: number }) => Promise<void>;
 }
 
+export type LoginOutcome = { user: CurrentUser; mfa?: undefined } | { user?: undefined; mfa: MfaChallenge };
+
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/** Base path of the authentication endpoints for a session kind. */
+export const authBase = (kind: SessionKind) => (kind === 'platform' ? '/platform/auth' : '/auth');
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -100,11 +108,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (userName: string, password: string, kind: SessionKind = 'tenant') => {
-      const path = kind === 'platform' ? '/platform/auth/login' : '/auth/login';
-      const response = await api.post<LoginResponse>(path, { userName, password }, { auth: false, tenant: kind === 'tenant' });
+      const response = await api.post<LoginResponse | MfaChallenge>(`${authBase(kind)}/login`, { userName, password }, { auth: false, tenant: kind === 'tenant' });
+      if ('mfaRequired' in response && response.mfaRequired) return { mfa: response };
+      const session = response as LoginResponse;
+      queryClient.clear();
+      applySession(session, kind);
+      return { user: session.user };
+    },
+    [applySession, queryClient],
+  );
+
+  const completeMfa = useCallback(
+    async (kind: SessionKind, challengeToken: string, method: string, code: string) => {
+      const response = await api.post<LoginResponse>(`${authBase(kind)}/mfa/verify`, { challengeToken, method, code }, { auth: false, tenant: kind === 'tenant' });
       queryClient.clear();
       applySession(response, kind);
-      return response.user;
+      return { user: response.user, recoveryCodes: response.recoveryCodes ?? null };
     },
     [applySession, queryClient],
   );
@@ -136,8 +155,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, sessionExpired, login, logout, hasPermission, hasAnyPermission, updatePreferences }),
-    [status, user, sessionExpired, login, logout, hasPermission, hasAnyPermission, updatePreferences],
+    () => ({ status, user, sessionExpired, login, completeMfa, logout, hasPermission, hasAnyPermission, updatePreferences }),
+    [status, user, sessionExpired, login, completeMfa, logout, hasPermission, hasAnyPermission, updatePreferences],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -47,8 +47,19 @@ public sealed class ClientConfigurationService(
         new("admin-roles", "/admin/roles", "key-round", "admin", "administration", u => u.Has("admin.roles"), T("Roles", "ሚናዎች", "Gaheewwan")),
         new("admin-configuration", "/admin/configuration", "settings", "admin", "administration", u => u.Has("admin.configuration") || u.Has("admin.configuration.approve"), T("Configuration", "ውቅረት", "Qindaa'ina")),
         new("admin-notification-templates", "/admin/notification-templates", "mail", "admin", "notifications", u => u.Has("admin.notifications"), T("Notification templates", "የማሳወቂያ አብነቶች", "Fakkiiwwan beeksisaa")),
-        new("admin-audit", "/admin/audit", "shield-check", "admin", "audit-management", u => u.Has("audit.view"), T("Audit trail", "የኦዲት መዝገብ", "Galmee odiitii"))
+        new("admin-notification-deliveries", "/admin/notification-deliveries", "send", "admin", "notifications", u => u.Has("admin.notifications"), T("Delivery log", "የመላኪያ መዝገብ", "Galmee ergaa")),
+        new("admin-audit", "/admin/audit", "shield-check", "admin", "audit-management", u => u.Has("audit.view"), T("Audit trail", "የኦዲት መዝገብ", "Galmee odiitii")),
+        new("admin-retention", "/admin/retention", "archive", "admin", "audit-management", u => u.Has("records.dispose"), T("Records retention", "የመዛግብት ማቆያ", "Kuusaa galmeewwanii"))
     ];
+
+    /// <summary>Menu labels for a language added from a translation workbook (ids "navigation.&lt;key&gt;").</summary>
+    public static int AddLanguage(string language, IReadOnlyDictionary<string, string> texts)
+    {
+        var applied = 0;
+        foreach (var nav in Navigation)
+            if (texts.TryGetValue($"navigation.{nav.Key}", out var text) && !string.IsNullOrWhiteSpace(text)) { nav.Label[language] = text; applied++; }
+        return applied;
+    }
 
     public async Task<PublicTenantProfile> PublicProfileAsync(string apiBase, CancellationToken ct)
     {

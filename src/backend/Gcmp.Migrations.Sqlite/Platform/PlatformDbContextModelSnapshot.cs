@@ -143,6 +143,28 @@ namespace Gcmp.Migrations.Sqlite.Platform
                     b.ToTable("IntegrationSettings");
                 });
 
+            modelBuilder.Entity("Gcmp.Domain.PlatformAuditChainHead", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlatformAuditChainHeads");
+                });
+
             modelBuilder.Entity("Gcmp.Domain.PlatformAuditRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -156,10 +178,21 @@ namespace Gcmp.Migrations.Sqlite.Platform
                     b.Property<string>("Details")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("IpAddress")
                         .HasColumnType("TEXT");
 
                     b.Property<long>("OccurredAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Sequence")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("TenantId")
@@ -169,6 +202,8 @@ namespace Gcmp.Migrations.Sqlite.Platform
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Sequence");
 
                     b.ToTable("PlatformAudit");
                 });
@@ -200,6 +235,48 @@ namespace Gcmp.Migrations.Sqlite.Platform
 
                     b.Property<long?>("LockoutEnd")
                         .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MfaCodeExpiresAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MfaCodeHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("MfaCodeSentAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("MfaEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MfaEnrolledAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MfaFailedAttempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MfaLastTotpStep")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MfaMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MfaPendingMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MfaPendingSecret")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MfaRecoveryCodes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MfaRequired")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MfaSecret")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

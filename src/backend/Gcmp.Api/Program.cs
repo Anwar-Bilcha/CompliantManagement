@@ -6,6 +6,7 @@ using Gcmp.Api.Infrastructure;
 using Gcmp.Application.Abstractions;
 using Gcmp.Configuration.Model;
 using Gcmp.Infrastructure;
+using Gcmp.Infrastructure.Persistence;
 using Gcmp.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -74,7 +75,15 @@ builder.Services.AddOptions<Microsoft.AspNetCore.RateLimiting.RateLimiterOptions
 var origins = config.GetSection("Cors:Origins").Get<string[]>() ?? [];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
     .WithExposedHeaders("Content-Disposition")));
-builder.Services.Configure<ForwardedHeadersOptions>(o => o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Behind a reverse proxy, list it so client addresses (rate limits, audit) and HTTPS are taken from its headers.
+    foreach (var proxy in config.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+        if (System.Net.IPAddress.TryParse(proxy, out var ip)) o.KnownProxies.Add(ip);
+    foreach (var network in config.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+        if (System.Net.IPNetwork.TryParse(network, out var net)) o.KnownIPNetworks.Add(net);
+});
 
 var app = builder.Build();
 
@@ -86,6 +95,12 @@ if (migrateOnly)
     return;
 }
 
+if (!app.Environment.IsDevelopment() && string.IsNullOrEmpty(config["DataProtection:Certificate:Path"])
+    && string.IsNullOrEmpty(config["DataProtection:Certificate:Thumbprint"]) && !config.GetValue("DataProtection:UseWindowsDpapi", false))
+    app.Logger.LogWarning("Data Protection keys are stored without encryption at rest. Set DataProtection:Certificate:Path (or Thumbprint); see docs/operations.md.");
+
+Bootstrapper.LoadServerTranslations(app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Gcmp.Application.Platform.PlatformOptions>>().Value.ConfigurationRoot, app.Logger);
+
 await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<Bootstrapper>().RunAsync(app.Lifetime.ApplicationStopping);
 
@@ -93,7 +108,9 @@ app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseSecurityHeaders();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
+// The API description: open in development, for signed-in users elsewhere (OpenApi:Enabled=false turns it off).
 if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
+else if (config.GetValue("OpenApi:Enabled", true)) app.MapOpenApi().RequireAuthorization();
 
 var spa = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "index.html");
 if (File.Exists(spa))
@@ -108,7 +125,12 @@ app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
-if (File.Exists(spa)) app.MapFallbackToFile("index.html").AllowAnonymous();
+// Readiness: the platform database answers (orchestrators stop routing traffic while it does not).
+app.MapGet("/api/health/ready", async (PlatformDbContext platformDb, CancellationToken ct) =>
+    await platformDb.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "ready" }) : Results.Json(new { status = "unavailable" }, statusCode: 503))
+    .AllowAnonymous();
+// Client-side routes fall back to the SPA; unknown /api paths stay 404 so probes and clients are not misled.
+if (File.Exists(spa)) app.MapFallbackToFile("{*path:regex(^(?!api(/|$)).*$)}", "index.html").AllowAnonymous();
 
 app.Run();
 

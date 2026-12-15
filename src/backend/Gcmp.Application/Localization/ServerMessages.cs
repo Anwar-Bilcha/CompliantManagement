@@ -121,8 +121,90 @@ public static class ServerMessages
         ["roleScope.assigned"] = T("Assigned cases only", "የተመደቡ ጉዳዮች ብቻ", "Dhimmoota ramadaman qofa"),
         ["roleScope.unit"] = T("Own unit and its sub-units", "የራስ የሥራ ክፍልና ንዑሳን ክፍሎቹ", "Kutaa ofii fi kutaalee isaa jalaa"),
         ["roleScope.tenant"] = T("Whole institution", "መላው ተቋም", "Dhaabbata guutuu"),
-        ["roleScope.own"] = T("Own records only", "የራስ መዛግብት ብቻ", "Galmee ofii qofa")
+        ["roleScope.own"] = T("Own records only", "የራስ መዛግብት ብቻ", "Galmee ofii qofa"),
+
+        // two-step verification
+        ["mfa.invalidCode"] = T("The code is not correct or has expired.", "ኮዱ ትክክል አይደለም ወይም ጊዜው አልፏል።", "Koodiin sirrii miti ykn yeroon isaa darbeera."),
+        ["mfa.challengeExpired"] = T("The sign-in step has expired. Sign in again.", "የመግቢያ ደረጃው ጊዜ አልፏል። እንደገና ይግቡ።", "Sadarkaan seensaa yeroon isaa darbeera. Irra deebi'aa seenaa."),
+        ["mfa.methodUnavailable"] = T("This verification method is not available for your account.", "ይህ የማረጋገጫ ዘዴ ለመለያዎ አይገኝም።", "Malli mirkaneessaa kun herrega keessaniif hin argamu."),
+        ["mfa.sendFailed"] = T("The code could not be sent. Try another method or contact your administrator.", "ኮዱ ሊላክ አልቻለም። ሌላ ዘዴ ይሞክሩ ወይም አስተዳዳሪዎን ያነጋግሩ።", "Koodiin erguu hin dandeenye. Mala biraa yaalaa ykn bulchaa keessan qunnamaa."),
+        ["mfa.sendTooSoon"] = T("A code was sent less than a minute ago. Check your messages or try again shortly.", "ከአንድ ደቂቃ ባነሰ ጊዜ በፊት ኮድ ተልኳል። መልእክቶችዎን ይመልከቱ ወይም ትንሽ ቆይተው ይሞክሩ።", "Koodiin daqiiqaa tokko gadi dura ergameera. Ergaawwan keessan ilaalaa ykn yeroo muraasa booda yaalaa."),
+        ["mfa.required"] = T("Your administrator requires two-step verification for your account, so it cannot be switched off.", "አስተዳዳሪዎ ለመለያዎ ባለሁለት ደረጃ ማረጋገጫ ስለሚፈልግ ሊጠፋ አይችልም።", "Bulchaan keessan herrega keessaniif mirkaneessa sadarkaa lamaa waan barbaaduuf dhaamsuu hin danda'amu."),
+        ["mfa.notEnabled"] = T("Two-step verification is not switched on.", "ባለሁለት ደረጃ ማረጋገጫ አልበራም።", "Mirkaneessi sadarkaa lamaa hin banamne."),
+        ["mfa.alreadyEnabled"] = T("Two-step verification is already switched on.", "ባለሁለት ደረጃ ማረጋገጫ ቀድሞ በርቷል።", "Mirkaneessi sadarkaa lamaa duraan banameera."),
+        ["mfa.noSetup"] = T("Start the set-up again.", "ማዘጋጀቱን እንደገና ይጀምሩ።", "Qindeessuu irra deebi'aa jalqabaa."),
+        ["mfa.codeSms"] = T("{code} is your sign-in code for {institution}. It expires in {minutes} minutes. Do not share it.", "{code} ለ{institution} የመግቢያ ኮድዎ ነው። በ{minutes} ደቂቃ ውስጥ ጊዜው ያልፋል። ለማንም አያጋሩ።", "{code} koodii seensaa {institution} keessanii ti. Daqiiqaa {minutes} keessatti yeroon isaa darba. Nama biraaf hin qoodinaa."),
+        ["mfa.codeEmailSubject"] = T("Your sign-in code", "የመግቢያ ኮድዎ", "Koodii seensaa keessan"),
+        ["mfa.codeEmailBody"] = T("Your sign-in code for {institution} is {code}.\n\nIt expires in {minutes} minutes. If you did not try to sign in, change your password and tell your administrator.", "ለ{institution} የመግቢያ ኮድዎ {code} ነው።\n\nበ{minutes} ደቂቃ ውስጥ ጊዜው ያልፋል። ለመግባት ካልሞከሩ የይለፍ ቃልዎን ይቀይሩ፤ ለአስተዳዳሪዎም ያሳውቁ።", "Koodiin seensaa {institution} keessanii {code} dha.\n\nDaqiiqaa {minutes} keessatti yeroon isaa darba. Yoo seenuu hin yaalin, jecha icciitii keessan jijjiiraatii bulchaa keessanitti himaa."),
+
+        // citizen accounts and one-time codes
+        ["otp.codeSms"] = T("{code} is your verification code for {institution}. It expires in {minutes} minutes.", "{code} ለ{institution} የማረጋገጫ ኮድዎ ነው። በ{minutes} ደቂቃ ውስጥ ጊዜው ያልፋል።", "{code} koodii mirkaneessaa {institution} keessanii ti. Daqiiqaa {minutes} keessatti yeroon isaa darba."),
+        ["otp.codeEmailSubject"] = T("Your verification code", "የማረጋገጫ ኮድዎ", "Koodii mirkaneessaa keessan"),
+        ["otp.codeEmailBody"] = T("Your verification code for {institution} is {code}.\n\nIt expires in {minutes} minutes. If you did not request it, you can ignore this message.", "ለ{institution} የማረጋገጫ ኮድዎ {code} ነው።\n\nበ{minutes} ደቂቃ ውስጥ ጊዜው ያልፋል። ካልጠየቁት ይህን መልእክት ችላ ማለት ይችላሉ።", "Koodiin mirkaneessaa {institution} keessanii {code} dha.\n\nDaqiiqaa {minutes} keessatti yeroon isaa darba. Yoo isin hin gaafatin, ergaa kana dhiisuu dandeessu."),
+        ["citizen.disabled"] = T("Online accounts are not available for this institution.", "ለዚህ ተቋም የመስመር ላይ መለያዎች አይገኙም።", "Dhaabbata kanaaf herregni toora interneetii hin jiru."),
+        ["citizen.contactRequired"] = T("Enter a valid email address or phone number.", "ትክክለኛ የኢሜይል አድራሻ ወይም ስልክ ቁጥር ያስገቡ።", "Teessoo imeelii ykn lakkoofsa bilbilaa sirrii galchaa."),
+
+        // records management
+        ["legalHold.disabled"] = T("Legal holds are not enabled for this institution.", "ለዚህ ተቋም ሕጋዊ እገዳ አልተፈቀደም።", "Dhaabbata kanaaf dhorkaan seeraa hin hayyamamne."),
+        ["legalHold.already"] = T("The complaint is already under legal hold.", "ቅሬታው ቀድሞ በሕጋዊ እገዳ ሥር ነው።", "Komiin kun duraan dhorkaa seeraa jala jira."),
+        ["legalHold.none"] = T("The complaint is not under legal hold.", "ቅሬታው በሕጋዊ እገዳ ሥር አይደለም።", "Komiin kun dhorkaa seeraa jala hin jiru."),
+        ["disposal.notPending"] = T("Only pending disposal requests can be decided.", "ውሳኔ ሊሰጥባቸው የሚችሉት በመጠባበቅ ላይ ያሉ የማስወገድ ጥያቄዎች ብቻ ናቸው።", "Gaaffiiwwan balleessuu eeggachaa jiran qofatu murtaa'uu danda'a."),
+        ["disposal.onHold"] = T("The complaint is under legal hold and cannot be disposed of.", "ቅሬታው በሕጋዊ እገዳ ሥር ስለሆነ ሊወገድ አይችልም።", "Komiin kun dhorkaa seeraa jala waan jiruuf balleeffamuu hin danda'u."),
+        ["complaint.disposed"] = T("The personal data of this complaint was removed at the end of its retention period.", "የዚህ ቅሬታ የግል መረጃ የማቆያ ጊዜው ሲያበቃ ተወግዷል።", "Odeeffannoon dhuunfaa komii kanaa yeroon kuusaa isaa yommuu xumuramu haqameera."),
+
+        // documents
+        ["document.templateUnknown"] = T("Select a document from the list.", "ከዝርዝሩ ውስጥ ሰነድ ይምረጡ።", "Tarree keessaa sanada filadhaa."),
+        ["document.revoked"] = T("The document has already been revoked.", "ሰነዱ ቀድሞ ተሰርዟል።", "Sanadni kun duraan haqameera."),
+        ["document.verifyAt"] = T("Verify this document at", "ይህን ሰነድ እዚህ ያረጋግጡ፦", "Sanada kana asitti mirkaneessaa:"),
+        ["document.reasonRequired"] = T("Give the reason for revoking the document.", "ሰነዱ የሚሰረዝበትን ምክንያት ይጻፉ።", "Sababa sanadni itti haqamu barreessaa."),
+
+        // evidence copies
+        ["evidence.copyUnsupported"] = T("A watermarked copy can be made only of PDF, JPEG and PNG files.", "የውሃ ምልክት ያለበት ቅጂ ሊዘጋጅ የሚችለው ለPDF፣ JPEG እና PNG ፋይሎች ብቻ ነው።", "Garagalchi mallattoo bishaanii qabu faayiloota PDF, JPEG fi PNG qofaaf qophaa'a."),
+        ["evidence.copyFailed"] = T("A watermarked copy of this file could not be produced.", "የዚህ ፋይል የውሃ ምልክት ያለበት ቅጂ ሊዘጋጅ አልቻለም።", "Garagalchi mallattoo bishaanii faayila kanaa qophaa'uu hin dandeenye."),
+        ["evidence.purged"] = T("The file was deleted at the end of its retention period.", "ፋይሉ የማቆያ ጊዜው ሲያበቃ ተሰርዟል።", "Faayilli yeroon kuusaa isaa yommuu xumuramu haqameera."),
+
+        // notification delivery log
+        ["delivery.notRetryable"] = T("Only failed messages can be sent again.", "እንደገና ሊላኩ የሚችሉት ያልተሳኩ መልእክቶች ብቻ ናቸው።", "Ergaawwan hin milkoofne qofatu irra deebi'ee ergamuu danda'a."),
+
+        // platform administration (tenants, integrations)
+        ["tenant.idPattern"] = T("Use 3–41 lowercase letters, digits or '-', starting with a letter.", "በፊደል የሚጀምሩ ከ3 እስከ 41 የሚደርሱ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች ወይም '-' ይጠቀሙ።", "Qubee xixiqqaa, lakkoofsa ykn '-' 3 hanga 41, qubeedhaan jalqabu fayyadamaa."),
+        ["tenant.idDuplicate"] = T("This tenant identifier is already in use.", "ይህ የተቋም መለያ ቀድሞ ጥቅም ላይ ውሏል።", "Eenyummaan dhaabbataa kun duraan itti fayyadamameera."),
+        ["tenant.nameRequired"] = T("Enter the institution name (3–200 characters).", "የተቋሙን ስም ያስገቡ (ከ3 እስከ 200 ፊደላት)።", "Maqaa dhaabbataa galchaa (qubee 3 hanga 200)."),
+        ["tenant.connectionUnknown"] = T("Select a connection string that is configured in secure configuration.", "በደህንነቱ የተጠበቀ ውቅረት ውስጥ የተዘጋጀ የግንኙነት ሕብረቁምፊ ይምረጡ።", "Toora walqunnamtii qindaa'ina nageenyaa keessatti qindaa'e filadhaa."),
+        ["tenant.templateUnknown"] = T("Select a configuration template.", "የውቅረት አብነት ይምረጡ።", "Unka qindaa'inaa filadhaa."),
+        ["tenant.adminUserPattern"] = T("Use 3–50 lowercase letters, digits, '.', '_' or '-'.", "ከ3 እስከ 50 የሚደርሱ ትናንሽ ፊደላት፣ ቁጥሮች፣ '.'፣ '_' ወይም '-' ይጠቀሙ።", "Qubee xixiqqaa, lakkoofsa, '.', '_' ykn '-' 3 hanga 50 fayyadamaa."),
+        ["passwordPolicyIssues"] = T("The password needs {issues}.", "የይለፍ ቃሉ {issues} ያስፈልገዋል።", "Jechi icciitii {issues} barbaada."),
+        ["range"] = T("Enter a whole number between {min} and {max}.", "ከ{min} እስከ {max} ያለ ሙሉ ቁጥር ያስገቡ።", "Lakkoofsa guutuu {min} fi {max} gidduu jiru galchaa."),
+        ["integration.countryCode"] = T("Enter the country calling code without '+', for example 251.", "የአገር መደወያ ኮዱን ያለ '+' ያስገቡ፤ ለምሳሌ 251።", "Koodii bilbilaa biyyaa '+' malee galchaa, fakkeenyaaf 251."),
+        ["integration.templatePlaceholders"] = T("The request must contain {to} (or {toDigits}) and {message}.", "ጥያቄው {to} (ወይም {toDigits}) እና {message} መያዝ አለበት።", "Gaaffiin {to} (ykn {toDigits}) fi {message} qabaachuu qaba."),
+        ["integration.notConfigured"] = T("Save the settings before testing them.", "ቅንብሮቹን ከመሞከርዎ በፊት ያስቀምጡ።", "Osoo hin yaalin dura qindaa'ina olkaa'aa.")
     };
+
+    /// <summary>
+    /// Adds a language from a translation file (configuration/platform/server-translations/&lt;lang&gt;.json, keys like
+    /// "messages.required", "reportColumns.reference"). Only keys this class owns are applied; returns how many were applied.
+    /// </summary>
+    public static int AddLanguage(string language, IReadOnlyDictionary<string, string> texts)
+    {
+        var applied = 0;
+        // Workbook ids map onto message keys: messages.x → x, caseHistory.x → event.x, reportColumns.x → col.x, exportHeadings.x → export.x.
+        (string Prefix, string Key)[] map = [("messages.", ""), ("caseHistory.", "event."), ("reportColumns.", "col."), ("exportHeadings.", "export.")];
+        foreach (var (id, text) in texts)
+        {
+            if (string.IsNullOrWhiteSpace(text)) continue;
+            foreach (var (prefix, keyPrefix) in map)
+                if (id.StartsWith(prefix, StringComparison.Ordinal) && Messages.TryGetValue(keyPrefix + id[prefix.Length..], out var localized))
+                {
+                    localized[language] = text;
+                    applied++;
+                    break;
+                }
+        }
+        return applied;
+    }
+
+    /// <summary>The language chain for a request outside a tenant (platform administration).</summary>
+    public static string[] Chain(string? requested) => requested is { Length: > 0 } r ? [r, "en"] : ["en"];
 
     public static string Get(string key, IReadOnlyList<string> chain, IReadOnlyDictionary<string, object?>? args = null)
     {

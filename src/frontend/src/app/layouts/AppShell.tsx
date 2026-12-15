@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { LogOut, Menu as MenuIcon } from 'lucide-react';
+import { LogOut, Menu as MenuIcon, ShieldCheck } from 'lucide-react';
 import { api } from '../../core/api/client';
 import type { NavItem, TaskSummary } from '../../core/api/contracts';
 import { useAuth } from '../../core/auth/AuthProvider';
@@ -77,6 +77,7 @@ function UserMenu() {
       items={[
         ...(user.roles.length ? [{ key: 'roles', label: `${t('auth.roles')}: ${user.roles.map((r) => r.label).join(', ')}`, disabled: true }] : []),
         ...(user.unit ? [{ key: 'unit', label: `${t('auth.unit')}: ${user.unit.label}`, disabled: true }] : []),
+        { key: 'security', label: t('security.title'), icon: <ShieldCheck size={16} aria-hidden="true" />, to: user.isPlatformAdmin ? '/platform/account/security' : '/account/security' },
         {
           key: 'logout',
           label: t('actions.signOut'),

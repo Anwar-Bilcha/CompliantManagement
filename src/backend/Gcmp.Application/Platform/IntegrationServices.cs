@@ -31,7 +31,7 @@ public sealed record IntegrationTestResult(bool Succeeded, string Message, DateT
 /// </summary>
 public sealed partial class IntegrationAdminService(
     IPlatformDbContext db, ICurrentUser user, IntegrationResolver resolver, IMessageTransport transport,
-    ITenantConfigurationProvider configs, IMemoryCache cache, IClock clock)
+    ITenantConfigurationProvider configs, IMemoryCache cache, IRequestLanguage language, IClock clock)
 {
     /// <summary>The API name of the platform-wide default scope.</summary>
     public const string PlatformScope = "platform";
@@ -47,6 +47,8 @@ public sealed partial class IntegrationAdminService(
     {
         if (!user.IsAuthenticated || !user.IsPlatformAdmin) throw new ForbiddenException();
     }
+
+    private string M(string key, Dictionary<string, object?>? args = null) => Localization.ServerMessages.Get(key, Localization.ServerMessages.Chain(language.Requested), args);
 
     public static List<IntegrationChannelDto> Catalog() =>
         IntegrationCatalog.Channels.Select(ch => new IntegrationChannelDto(ch,
@@ -83,7 +85,7 @@ public sealed partial class IntegrationAdminService(
         RequirePlatformAdmin();
         await CheckAsync(channel, scope, ct);
         var provider = IntegrationCatalog.Find(channel, request.Provider?.Trim())
-                       ?? throw new ValidationFailedException([new FieldError("provider", "invalidOption", "Select a provider from the list.")]);
+                       ?? throw new ValidationFailedException([new FieldError("provider", "invalidOption", M("invalidOption"))]);
         var row = await db.IntegrationSettings.FirstOrDefaultAsync(r => r.Scope == StorageScope(scope) && r.Channel == channel, ct);
         var sameProvider = row?.Provider == provider.Code;
         var previousSettings = sameProvider ? IntegrationResolver.ReadSettings(row!.SettingsJson) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -110,14 +112,14 @@ public sealed partial class IntegrationAdminService(
                     if (value!.Length > 0) secrets[field.Key] = value;
                 }
                 else if (previousSecrets.TryGetValue(field.Key, out var kept)) secrets[field.Key] = kept;
-                if (field.Required && !secrets.ContainsKey(field.Key)) errors.Add(new FieldError(field.Key, "required", "This field is required."));
-                else if (secrets.TryGetValue(field.Key, out var secret) && secret.Length > 4000) errors.Add(new FieldError(field.Key, "maxLength", "The value is too long."));
+                if (field.Required && !secrets.ContainsKey(field.Key)) errors.Add(new FieldError(field.Key, "required", M("required")));
+                else if (secrets.TryGetValue(field.Key, out var secret) && secret.Length > 4000) errors.Add(new FieldError(field.Key, "maxLength", M("maxLength", new() { ["max"] = 4000 })));
                 continue;
             }
             var text = Incoming(request.Settings, field.Key)?.Trim();
             if (string.IsNullOrEmpty(text))
             {
-                if (field.Required && field.Default is null) errors.Add(new FieldError(field.Key, "required", "This field is required."));
+                if (field.Required && field.Default is null) errors.Add(new FieldError(field.Key, "required", M("required")));
                 continue;
             }
             if (ValidateValue(field, text) is { } error) errors.Add(error);
@@ -166,7 +168,7 @@ public sealed partial class IntegrationAdminService(
         RequirePlatformAdmin();
         await CheckAsync(channel, scope, ct);
         var row = await db.IntegrationSettings.FirstOrDefaultAsync(r => r.Scope == StorageScope(scope) && r.Channel == channel, ct)
-                  ?? throw new BusinessRuleException("integration.notConfigured", "Save the settings before testing them.");
+                  ?? throw new BusinessRuleException("integration.notConfigured", M("integration.notConfigured"));
         var send = string.Equals(request.Mode, "send", StringComparison.OrdinalIgnoreCase);
         var recipient = request.Recipient?.Trim() ?? "";
         if (send)
@@ -174,7 +176,7 @@ public sealed partial class IntegrationAdminService(
             var valid = channel == IntegrationCatalog.Email ? FieldValidator.IsEmail(recipient) : PhoneRegex().IsMatch(CompactPhone(recipient));
             if (!valid)
                 throw new ValidationFailedException([new FieldError("recipient", channel == IntegrationCatalog.Email ? "invalidEmail" : "invalidPhone",
-                    channel == IntegrationCatalog.Email ? "Enter a valid email address." : "Enter a valid phone number, for example +251911234567.")]);
+                    M(channel == IntegrationCatalog.Email ? "invalidEmail" : "invalidPhone"))]);
         }
 
         var now = clock.UtcNow;
@@ -218,44 +220,43 @@ public sealed partial class IntegrationAdminService(
         return new IntegrationTestResult(succeeded, message, now);
     }
 
-    private static FieldError? ValidateValue(IntegrationFieldDef field, string text)
+    private FieldError? ValidateValue(IntegrationFieldDef field, string text)
     {
         switch (field.Type)
         {
             case "number":
                 if (!int.TryParse(text, out var n) || (field.Min is { } min && n < min) || (field.Max is { } max && n > max))
-                    return new FieldError(field.Key, "range", $"Enter a whole number between {field.Min ?? 0} and {field.Max ?? int.MaxValue}.",
+                    return new FieldError(field.Key, "range", M("range", new() { ["min"] = field.Min ?? 0, ["max"] = field.Max ?? int.MaxValue }),
                         new Dictionary<string, object?> { ["min"] = field.Min, ["max"] = field.Max });
                 return null;
             case "email":
-                return FieldValidator.IsEmail(text) ? null : new FieldError(field.Key, "invalidEmail", "Enter a valid email address.");
+                return FieldValidator.IsEmail(text) ? null : new FieldError(field.Key, "invalidEmail", M("invalidEmail"));
             case "url":
                 return Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
-                    ? null : new FieldError(field.Key, "invalidUrl", "Enter a full web address starting with https://.");
+                    ? null : new FieldError(field.Key, "invalidUrl", M("invalidUrl"));
             case "phone":
-                return PhoneRegex().IsMatch(CompactPhone(text)) ? null : new FieldError(field.Key, "invalidPhone", "Enter a valid phone number, for example +251911234567.");
+                return PhoneRegex().IsMatch(CompactPhone(text)) ? null : new FieldError(field.Key, "invalidPhone", M("invalidPhone"));
             case "select":
-                return field.Options?.Contains(text) == true ? null : new FieldError(field.Key, "invalidOption", "Select a value from the list.");
+                return field.Options?.Contains(text) == true ? null : new FieldError(field.Key, "invalidOption", M("invalidOption"));
             default:
                 var limit = field.Type == "textarea" ? 4000 : 500;
-                return text.Length <= limit ? null : new FieldError(field.Key, "maxLength", $"Use at most {limit} characters.",
+                return text.Length <= limit ? null : new FieldError(field.Key, "maxLength", M("maxLength", new() { ["max"] = limit }),
                     new Dictionary<string, object?> { ["max"] = limit });
         }
     }
 
     /// <summary>Checks that need more than one field.</summary>
-    private static IEnumerable<FieldError> ValidateProvider(IntegrationProviderDef provider, Func<string, string?> value)
+    private IEnumerable<FieldError> ValidateProvider(IntegrationProviderDef provider, Func<string, string?> value)
     {
         if (provider.Field("defaultCountryCode") is not null && value("defaultCountryCode") is { } cc && !CountryCodeRegex().IsMatch(cc))
-            yield return new FieldError("defaultCountryCode", "pattern", "Enter the country calling code without '+', for example 251.");
+            yield return new FieldError("defaultCountryCode", "pattern", M("integration.countryCode"));
         if (provider.Code == "http")
         {
             var get = value("method") == "GET";
             var target = get ? "url" : "bodyTemplate";
             var template = get ? value("url") : value("bodyTemplate");
             if (template is not null && (!template.Contains("{to}") && !template.Contains("{toDigits}") || !template.Contains("{message}")))
-                yield return new FieldError(target, "placeholder.mandatory",
-                    get ? "The address must contain {to} (or {toDigits}) and {message}." : "The request body must contain {to} (or {toDigits}) and {message}.");
+                yield return new FieldError(target, "placeholder.mandatory", M("integration.templatePlaceholders"));
         }
     }
 

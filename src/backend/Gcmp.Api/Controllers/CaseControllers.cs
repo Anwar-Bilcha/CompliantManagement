@@ -1,11 +1,14 @@
 using Gcmp.Application.Administration;
 using Gcmp.Application.Common;
 using Gcmp.Application.Complaints;
+using Gcmp.Application.Identity;
 using Gcmp.Application.Lookups;
 using Gcmp.Application.Reporting;
 using Gcmp.Application.Workflow;
 using Gcmp.SharedKernel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Gcmp.Api.Controllers;
 
@@ -84,6 +87,15 @@ public sealed class EvidenceController(EvidenceService evidence) : ApiController
             ? File(content, contentType)
             : File(content, contentType, fileName);
     }
+
+    /// <summary>A watermarked working copy (PDF) of a PDF or image; the original is never modified.</summary>
+    [HttpGet("{id:guid}/copy")]
+    public async Task<IActionResult> Copy(Guid id, CancellationToken ct)
+    {
+        var (content, fileName) = await evidence.CopyAsync(id, ct);
+        Response.Headers.CacheControl = "no-store";
+        return File(content, "application/pdf", fileName);
+    }
 }
 
 [Route("api/v1/panels")]
@@ -157,4 +169,106 @@ public sealed class NotificationsController(InAppNotificationService notificatio
 
     [HttpPost("read-all")]
     public async Task<IActionResult> ReadAll(CancellationToken ct) { await notifications.MarkReadAsync(null, ct); return NoContent(); }
+}
+
+/// <summary>Records management on a case: archive state, legal hold.</summary>
+[Route("api/v1/complaints/{id:guid}/records")]
+public sealed class ComplaintRecordsController(Gcmp.Application.Records.RecordsService records) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<Gcmp.Application.Records.RecordsState> Get(Guid id, CancellationToken ct) => records.StateAsync(id, ct);
+
+    [HttpPost("legal-hold")]
+    public Task<Gcmp.Application.Records.RecordsState> Hold(Guid id, [FromBody] Gcmp.Application.Records.LegalHoldRequest body, CancellationToken ct) =>
+        records.SetLegalHoldAsync(id, body, ct);
+
+    [HttpPost("legal-hold/release")]
+    public Task<Gcmp.Application.Records.RecordsState> Release(Guid id, [FromBody] Gcmp.Application.Records.LegalHoldRequest body, CancellationToken ct) =>
+        records.ReleaseLegalHoldAsync(id, body, ct);
+}
+
+/// <summary>Letters and receipts issued for a case (PDF with QR verification).</summary>
+[Route("api/v1/complaints/{id:guid}/documents")]
+public sealed class ComplaintDocumentsController(Gcmp.Application.Documents.DocumentService documents) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<Gcmp.Application.Documents.ComplaintDocuments> List(Guid id, CancellationToken ct) => documents.ListAsync(id, ct);
+
+    [HttpPost]
+    public Task<Gcmp.Application.Documents.IssuedDocumentDto> Issue(Guid id, [FromBody] Gcmp.Application.Documents.IssueDocumentRequest body, CancellationToken ct) =>
+        documents.IssueAsync(id, body, ct);
+
+    [HttpGet("{documentId:guid}/file")]
+    public async Task<IActionResult> Download(Guid id, Guid documentId, CancellationToken ct)
+    {
+        var (content, fileName) = await documents.OpenAsync(id, documentId, ct);
+        return File(content, "application/pdf", fileName);
+    }
+
+    [HttpPost("{documentId:guid}/revoke")]
+    public Task<Gcmp.Application.Documents.IssuedDocumentDto> Revoke(Guid id, Guid documentId, [FromBody] Gcmp.Application.Documents.RevokeDocumentRequest body, CancellationToken ct) =>
+        documents.RevokeAsync(id, documentId, body, ct);
+}
+
+/// <summary>Signed-in citizens (public portal accounts, feature switch citizenRegistration).</summary>
+[Route("api/v1/citizen")]
+public sealed class CitizenController(CitizenService citizens, AuthService auth) : ApiControllerBase
+{
+    private const string RefreshCookie = "gcmp_crt";
+    private const string CookiePath = "/api/v1/citizen/auth";
+
+    [AllowAnonymous]
+    [HttpPost("auth/code")]
+    [EnableRateLimiting("login")]
+    public Task<CitizenCodeSent> SendCode([FromBody] CitizenCodeRequest body, CancellationToken ct) => citizens.SendCodeAsync(body, ct);
+
+    [AllowAnonymous]
+    [HttpPost("auth/verify")]
+    [EnableRateLimiting("login")]
+    public async Task<object> Verify([FromBody] CitizenVerifyRequest body, CancellationToken ct) => Issue(await citizens.VerifyAsync(body, ct));
+
+    [AllowAnonymous]
+    [HttpPost("auth/refresh")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> Refresh(CancellationToken ct)
+    {
+        var token = Request.Cookies[RefreshCookie];
+        if (string.IsNullOrEmpty(token)) return Unauthorized(new { title = "The session has expired.", status = 401, code = "auth.expired" });
+        var result = await auth.RefreshAsync(token, ct);
+        if (result.User.Roles.Count > 0 || result.User.Permissions.Count > 0) return Unauthorized(new { title = "The session has expired.", status = 401, code = "auth.expired" });
+        return Ok(Issue(result));
+    }
+
+    [AllowAnonymous]
+    [HttpPost("auth/logout")]
+    public async Task<IActionResult> Logout(CancellationToken ct)
+    {
+        await auth.LogoutAsync(Request.Cookies[RefreshCookie], ct);
+        Response.Cookies.Delete(RefreshCookie, new CookieOptions { Path = CookiePath });
+        return NoContent();
+    }
+
+    [HttpGet("me")]
+    public Task<CitizenProfile> Me(CancellationToken ct) => citizens.ProfileAsync(ct);
+
+    [HttpPut("me")]
+    public Task<CitizenProfile> UpdateMe([FromBody] CitizenProfileRequest body, CancellationToken ct) => citizens.UpdateProfileAsync(body, ct);
+
+    [HttpGet("complaints")]
+    public Task<List<CitizenComplaintItem>> Complaints(CancellationToken ct) => citizens.ComplaintsAsync(ct);
+
+    [HttpGet("complaints/{id:guid}")]
+    public Task<PublicTrackingResult> Complaint(Guid id, CancellationToken ct) => citizens.ComplaintAsync(id, ct);
+
+    [HttpPost("complaints/{id:guid}/respond")]
+    public Task<PublicTrackingResult> Respond(Guid id, [FromBody] CitizenRespondRequest body, CancellationToken ct) => citizens.RespondAsync(id, body, ct);
+
+    private object Issue(LoginResult result)
+    {
+        Response.Cookies.Append(RefreshCookie, result.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = CookiePath, Expires = result.RefreshExpiresAt
+        });
+        return new { result.AccessToken, result.ExpiresAt, result.User };
+    }
 }

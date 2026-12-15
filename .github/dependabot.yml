@@ -1,0 +1,63 @@
+version: 2
+
+updates:
+  # Backend NuGet packages. Each project folder is listed (glob) instead of /src/backend so that discovery does not
+  # depend on Dependabot reading Gcmp.slnx, and the test project under /tests is included.
+  - package-ecosystem: nuget
+    directories:
+      - /src/backend/*
+      - /tests/backend/*
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    ignore:
+      # These follow the .NET major version and move together with TargetFramework (net10.0) in a planned upgrade.
+      - dependency-name: Microsoft.AspNetCore.*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.EntityFrameworkCore*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.Extensions.*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.Bcl.*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Npgsql.EntityFrameworkCore.PostgreSQL
+        update-types: ["version-update:semver-major"]
+    groups:
+      # A package goes into the first group that matches it.
+      test-tooling:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet.*", "Microsoft.AspNetCore.Mvc.Testing"]
+      dotnet-platform:
+        patterns: ["Microsoft.*", "System.*", "Npgsql*"]
+        update-types: [minor, patch]
+      libraries:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Frontend npm packages.
+  - package-ecosystem: npm
+    directory: /src/frontend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  # Actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns: ["*"]

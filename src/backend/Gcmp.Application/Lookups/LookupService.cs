@@ -77,7 +77,7 @@ public sealed class LookupService(
 
     private async Task<PagedResult<OptionDto>> UsersAsync(TenantConfiguration c, Labels l, LookupQuery q, int page, int size, CancellationToken ct)
     {
-        var users = db.Users.AsNoTracking().Where(u => u.IsActive);
+        var users = db.Users.AsNoTracking().Where(u => u.IsActive && !u.IsCitizen);
         if (!string.IsNullOrWhiteSpace(q.Role)) users = users.Where(u => u.Roles.Any(r => r.RoleCode == q.Role));
         if (!string.IsNullOrWhiteSpace(q.Parent)) users = users.Where(u => u.UnitCode == q.Parent);
         if (!string.IsNullOrWhiteSpace(q.Search))

@@ -151,7 +151,7 @@ public sealed record CreateTenantRequest(string? TenantId, string? Name, string?
 /// <summary>Platform administration. Platform administrators manage tenants but never see tenant case records.</summary>
 public sealed partial class PlatformTenantService(
     IPlatformDbContext db, ICurrentUser user, TenantProvisioningService provisioning, ConfigurationValidator validator, PlatformConfiguration platform,
-    ITenantConfigurationProvider configs, ITenantDatabaseManager databases, IOptions<PlatformOptions> options, IClock clock)
+    ITenantConfigurationProvider configs, ITenantDatabaseManager databases, IOptions<PlatformOptions> options, IRequestLanguage language, IClock clock)
 {
     [GeneratedRegex("^[a-z][a-z0-9-]{2,40}$")]
     private static partial Regex TenantIdRegex();
@@ -159,6 +159,27 @@ public sealed partial class PlatformTenantService(
     private void RequirePlatformAdmin()
     {
         if (!user.IsAuthenticated || !user.IsPlatformAdmin) throw new ForbiddenException();
+    }
+
+    private string M(string key, Dictionary<string, object?>? args = null) => Localization.ServerMessages.Get(key, Localization.ServerMessages.Chain(language.Requested), args);
+
+    /// <summary>Re-computes the platform audit hash chain.</summary>
+    public async Task<Administration.AuditChain.Verification> VerifyAuditAsync(CancellationToken ct)
+    {
+        RequirePlatformAdmin();
+        var unchained = await db.PlatformAudit.LongCountAsync(a => a.Sequence == 0, ct);
+        var head = await db.PlatformAuditChainHeads.AsNoTracking().FirstOrDefaultAsync(ct);
+        var verifier = new Administration.AuditChain.Verifier();
+        long after = 0;
+        while (true)
+        {
+            var batch = await db.PlatformAudit.AsNoTracking().Where(a => a.Sequence > after).OrderBy(a => a.Sequence).Take(2000).ToListAsync(ct);
+            if (batch.Count == 0) break;
+            foreach (var r in batch)
+                if (!verifier.Add(r.Sequence, r.PreviousHash, r.Hash, Administration.AuditChain.Compute(r))) return verifier.Result(unchained, head?.Sequence ?? 0, head?.LastHash);
+            after = batch[^1].Sequence;
+        }
+        return verifier.Result(unchained, head?.Sequence ?? 0, head?.LastHash);
     }
 
     public async Task<PagedResult<TenantSummary>> ListAsync(string? search, int page, int pageSize, CancellationToken ct)
@@ -193,24 +214,24 @@ public sealed partial class PlatformTenantService(
         RequirePlatformAdmin();
         var errors = new List<FieldError>();
         var tenantId = (r.TenantId ?? "").Trim().ToLowerInvariant();
-        if (!TenantIdRegex().IsMatch(tenantId)) errors.Add(new FieldError("tenantId", "pattern", "Use 3–41 lowercase letters, digits or '-', starting with a letter."));
-        else if (await db.Tenants.AnyAsync(t => t.Id == tenantId, ct) || tenantId == "platform") errors.Add(new FieldError("tenantId", "duplicate", "This tenant identifier is already in use."));
+        if (!TenantIdRegex().IsMatch(tenantId)) errors.Add(new FieldError("tenantId", "pattern", M("tenant.idPattern")));
+        else if (await db.Tenants.AnyAsync(t => t.Id == tenantId, ct) || tenantId == "platform") errors.Add(new FieldError("tenantId", "duplicate", M("tenant.idDuplicate")));
         var name = (r.Name ?? "").Trim();
-        if (name.Length < 3 || name.Length > 200) errors.Add(new FieldError("name", "required", "Enter the institution name (3–200 characters)."));
-        if (r.DefaultLanguage is null || platform.FindLanguage(r.DefaultLanguage) is null) errors.Add(new FieldError("defaultLanguage", "invalidOption", "Select a language from the list."));
+        if (name.Length < 3 || name.Length > 200) errors.Add(new FieldError("name", "required", M("tenant.nameRequired")));
+        if (r.DefaultLanguage is null || platform.FindLanguage(r.DefaultLanguage) is null) errors.Add(new FieldError("defaultLanguage", "invalidOption", M("invalidOption")));
         var mode = r.DeploymentMode is "SharedDatabase" or "DedicatedDatabase" ? r.DeploymentMode : null;
-        if (mode is null) errors.Add(new FieldError("deploymentMode", "invalidOption", "Select a deployment mode."));
+        if (mode is null) errors.Add(new FieldError("deploymentMode", "invalidOption", M("invalidOption")));
         if (mode == "DedicatedDatabase" && (string.IsNullOrWhiteSpace(r.ConnectionStringName) || !databases.HasConnectionString(r.ConnectionStringName)))
-            errors.Add(new FieldError("connectionStringName", "invalidOption", "Select a connection string that is configured in secure configuration."));
+            errors.Add(new FieldError("connectionStringName", "invalidOption", M("tenant.connectionUnknown")));
         var templateDir = ConfigurationFileLoader.TemplateDirectories(options.Value.ConfigurationRoot).FirstOrDefault(d => Path.GetFileName(d) == r.TemplateCode);
-        if (templateDir is null) errors.Add(new FieldError("templateCode", "invalidOption", "Select a configuration template."));
+        if (templateDir is null) errors.Add(new FieldError("templateCode", "invalidOption", M("tenant.templateUnknown")));
         var admin = r.Admin;
         var adminUser = (admin?.UserName ?? "").Trim().ToLowerInvariant();
-        if (!Regex.IsMatch(adminUser, "^[a-z0-9][a-z0-9._-]{2,49}$")) errors.Add(new FieldError("admin.userName", "pattern", "Use 3–50 lowercase letters, digits, '.', '_' or '-'."));
-        if (string.IsNullOrWhiteSpace(admin?.FullName)) errors.Add(new FieldError("admin.fullName", "required", "This field is required."));
-        if (!string.IsNullOrWhiteSpace(admin?.Email) && !Common.FieldValidator.IsEmail(admin.Email.Trim())) errors.Add(new FieldError("admin.email", "invalidEmail", "Enter a valid email address."));
+        if (!Regex.IsMatch(adminUser, "^[a-z0-9][a-z0-9._-]{2,49}$")) errors.Add(new FieldError("admin.userName", "pattern", M("tenant.adminUserPattern")));
+        if (string.IsNullOrWhiteSpace(admin?.FullName)) errors.Add(new FieldError("admin.fullName", "required", M("required")));
+        if (!string.IsNullOrWhiteSpace(admin?.Email) && !Common.FieldValidator.IsEmail(admin.Email.Trim())) errors.Add(new FieldError("admin.email", "invalidEmail", M("invalidEmail")));
         var pwIssues = Identity.AuthService.PasswordPolicyErrors(admin?.Password ?? "", platform.Security.Password);
-        if (pwIssues.Count > 0) errors.Add(new FieldError("admin.password", "passwordPolicy", $"The password needs {string.Join(", ", pwIssues)}."));
+        if (pwIssues.Count > 0) errors.Add(new FieldError("admin.password", "passwordPolicy", M("passwordPolicyIssues", new() { ["issues"] = string.Join(", ", pwIssues) })));
         if (errors.Count > 0) throw new ValidationFailedException(errors);
 
         var package = ConfigurationFileLoader.LoadPackage(templateDir!);

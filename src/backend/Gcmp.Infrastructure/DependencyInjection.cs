@@ -29,7 +29,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddGcmp(this IServiceCollection services, IConfiguration configuration, string contentRoot, bool backgroundWorkers = true)
     {
-        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        // The QuestPDF licence tier is a deployment decision (Pdf:QuestPdfLicense = Community | Professional | Enterprise).
+        QuestPDF.Settings.License = Enum.TryParse<QuestPDF.Infrastructure.LicenseType>(configuration["Pdf:QuestPdfLicense"], true, out var license)
+            ? license : QuestPDF.Infrastructure.LicenseType.Community;
         ExportService.RegisterBundledFonts(Path.Combine(AppContext.BaseDirectory, "Fonts"));
 
         services.Configure<PlatformOptions>(configuration.GetSection("Platform"));
@@ -74,9 +76,27 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IExportService, ExportService>();
         services.AddSingleton<ISecretStore, ConfigurationSecretStore>();
-        services.AddDataProtection().SetApplicationName("gcmp")
+        var keys = services.AddDataProtection().SetApplicationName("gcmp")
             .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(Path.Combine(contentRoot, configuration["DataProtection:KeysPath"] ?? "data/keys"))));
+        // Keys encrypt integration secrets and authenticator keys: protect them at rest in production.
+        if (configuration["DataProtection:Certificate:Path"] is { Length: > 0 } certificatePath)
+            keys.ProtectKeysWithCertificate(System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
+                Path.GetFullPath(Path.Combine(contentRoot, certificatePath)), configuration["DataProtection:Certificate:Password"]));
+        else if (configuration["DataProtection:Certificate:Thumbprint"] is { Length: > 0 } thumbprint)
+            keys.ProtectKeysWithCertificate(thumbprint);
+        else if (configuration.GetValue("DataProtection:UseWindowsDpapi", false) && OperatingSystem.IsWindows())
+            keys.ProtectKeysWithDpapi();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<IDataSealer, DataProtectionSealer>();
+        services.AddSingleton<IQrCodeRenderer, QrCodeRenderer>();
+        services.AddScoped<OneTimeCodeSender>();
+        services.AddScoped<MfaService>();
+        services.AddScoped<CitizenService>();
+        services.AddScoped<Gcmp.Application.Records.RecordsService>();
+        services.AddScoped<Gcmp.Application.Documents.DocumentService>();
+        services.AddScoped<DeliveryLogService>();
+        services.AddSingleton<IDocumentRenderer, DocumentRenderer>();
+        services.AddSingleton<IEvidenceWatermarker, EvidenceWatermarker>();
         services.AddHttpClient(HttpSmsGateway.ClientName, c => c.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<SmtpEmailSender>();
         services.AddSingleton<ISmsGateway, AfroMessageGateway>();
@@ -130,6 +150,7 @@ public static class DependencyInjection
         {
             services.AddHostedService<NotificationDeliveryWorker>();
             services.AddHostedService<SlaMonitorWorker>();
+            services.AddHostedService<RetentionWorker>();
         }
         return services;
     }

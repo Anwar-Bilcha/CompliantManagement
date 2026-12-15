@@ -72,19 +72,30 @@ public sealed class ComplaintFormService(ITenantContext tenant, ITenantConfigura
             staff ? (config.List("intake-channel")?.Items ?? []).Where(i => i.Active).Select(i => new OptionDto(i.Code, l.T(i.Label))).ToList() : null);
     }
 
-    public static string ConfidentialityLabel(string code, Labels l) => code switch
+    private static readonly Dictionary<string, LocalizedText> IdentityModes = new()
     {
-        "anonymous" => l.T(new LocalizedText { ["en"] = "Anonymous – do not record my identity", ["am"] = "ስም-አልባ – ማንነቴ አይመዝገብ", ["om"] = "Maqaa malee – eenyummaan koo hin galmeeffamin" }),
-        "confidential" => l.T(new LocalizedText { ["en"] = "Confidential – restrict who can see my identity", ["am"] = "ሚስጥራዊ – ማንነቴን የሚያዩትን ይገድቡ", ["om"] = "Icciitii – kan eenyummaa koo argu daangessaa" }),
-        _ => l.T(new LocalizedText { ["en"] = "Standard", ["am"] = "መደበኛ", ["om"] = "Idilee" })
+        ["anonymous"] = new() { ["en"] = "Anonymous – do not record my identity", ["am"] = "ስም-አልባ – ማንነቴ አይመዝገብ", ["om"] = "Maqaa malee – eenyummaan koo hin galmeeffamin" },
+        ["confidential"] = new() { ["en"] = "Confidential – restrict who can see my identity", ["am"] = "ሚስጥራዊ – ማንነቴን የሚያዩትን ይገድቡ", ["om"] = "Icciitii – kan eenyummaa koo argu daangessaa" },
+        ["standard"] = new() { ["en"] = "Standard", ["am"] = "መደበኛ", ["om"] = "Idilee" }
     };
+
+    public static string ConfidentialityLabel(string code, Labels l) => l.T(IdentityModes.TryGetValue(code, out var text) ? text : IdentityModes["standard"]);
+
+    /// <summary>Identity-mode labels for a language added from a translation workbook (ids "identityMode.&lt;code&gt;").</summary>
+    public static int AddLanguage(string language, IReadOnlyDictionary<string, string> texts)
+    {
+        var applied = 0;
+        foreach (var (code, text) in IdentityModes)
+            if (texts.TryGetValue($"identityMode.{code}", out var t) && !string.IsNullOrWhiteSpace(t)) { text[language] = t; applied++; }
+        return applied;
+    }
 }
 
 /// <summary>Public and assisted complaint intake: validation, classification, reference generation and workflow start.</summary>
 public sealed class ComplaintSubmissionService(
     ITenantContext tenant, ITenantDbContext db, ITenantConfigurationProvider configs, LabelsFactory labelsFactory,
     IUserContextAccessor users, FieldValidator fieldValidator, NumberGenerator numbers, NotificationDispatcher notifications,
-    IdempotencyService idempotency, AuditService audit, ITokenService tokens, PlatformConfiguration platform, IClock clock)
+    IdempotencyService idempotency, AuditService audit, ITokenService tokens, PlatformConfiguration platform, ICurrentUser currentUser, IClock clock)
 {
     private const string TrackingAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -157,6 +168,16 @@ public sealed class ComplaintSubmissionService(
             values = await fieldValidator.ValidateAsync(fields, s.Fields ?? [], l, "fields.", "fields.", Extra, errors, ct);
         }
         if (errors.Count > 0) throw new ValidationFailedException(errors, l.Message("validationFailed"));
+
+        // A signed-in citizen's complaint is linked to their account; contact details they verified with a code are marked verified.
+        if (complainant is not null && currentUser.IsCitizen && currentUser.UserId is { } citizenId
+            && await db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == citizenId && x.IsCitizen, ct) is { } citizen)
+        {
+            complainant.UserId = citizen.Id;
+            var sameEmail = citizen.Email is not null && string.Equals(citizen.Email, complainant.Email, StringComparison.OrdinalIgnoreCase);
+            var samePhone = citizen.Phone is not null && citizen.Phone == complainant.Phone?.Replace(" ", "");
+            if (sameEmail || samePhone) complainant.ContactVerifiedAt = citizen.ContactVerifiedAt;
+        }
 
         var workflow = config.Workflow(type!.Workflow)!;
         var stage = workflow.Stage(workflow.InitialStage)!;

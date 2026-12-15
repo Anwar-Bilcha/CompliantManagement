@@ -121,6 +121,16 @@
       "description": { "en": "Download reports as PDF or Excel files.", "am": "ሪፖርቶችን በPDF ወይም በExcel ፋይል ማውረድ።", "om": "Gabaasota faayilii PDF ykn Excel'n buufachuu." }
     },
     {
+      "code": "records.legal-hold", "module": "audit-management", "introducedIn": "2026-12-16",
+      "name": { "en": "Place and release legal holds", "am": "ሕጋዊ እገዳ መጣልና ማንሳት", "om": "Dhorkaa seeraa kaa'uu fi kaasuu" },
+      "description": { "en": "Protect a case from archiving and disposal while it is needed for legal proceedings.", "am": "ለሕጋዊ ሂደት በሚያስፈልግበት ጊዜ ጉዳዩ እንዳይመዘገብ ወይም እንዳይወገድ መጠበቅ።", "om": "Yeroo adeemsa seeraatiif barbaachisutti dhimmichi akka hin kuufamneef ykn hin balleeffamneef eeguu." }
+    },
+    {
+      "code": "records.dispose", "module": "audit-management", "introducedIn": "2026-12-16",
+      "name": { "en": "Approve disposal of records", "am": "የመዛግብት መወገድን ማጽደቅ", "om": "Balleessuu galmeewwanii raggaasisuu" },
+      "description": { "en": "Review complaints whose retention period has ended and approve or refuse removal of their personal data.", "am": "የማቆያ ጊዜያቸው ያበቃ ቅሬታዎችን መገምገምና የግል መረጃቸው እንዲወገድ ማጽደቅ ወይም አለመቀበል።", "om": "Komiiwwan yeroon kuusaa isaanii xumurame ilaaluu fi odeeffannoon dhuunfaa isaanii akka haqamu raggaasisuu ykn didu." }
+    },
+    {
       "code": "audit.view", "module": "audit-management",
       "name": { "en": "View the audit trail", "am": "የኦዲት መዝገቡን ማየት", "om": "Galmee odiitii ilaaluu" },
       "description": { "en": "See who did what, and when.", "am": "ማን ምን እና መቼ እንዳደረገ ማየት።", "om": "Eenyu maal akka hojjete fi yoom akka hojjete ilaaluu." }
@@ -144,6 +154,11 @@
       "code": "admin.configuration.approve", "module": "administration",
       "name": { "en": "Approve configuration", "am": "ውቅረትን ማጽደቅ", "om": "Qindaa'ina raggaasisuu" },
       "description": { "en": "Approve and activate configuration versions.", "am": "የውቅረት ስሪቶችን ማጽደቅና ሥራ ላይ ማዋል።", "om": "Fooyya'iinsa qindaa'inaa raggaasisuu fi hojiirra oolchuu." }
+    },
+    {
+      "code": "documents.issue", "module": "documents", "introducedIn": "2026-12-16",
+      "name": { "en": "Issue letters and receipts", "am": "ደብዳቤዎችንና ደረሰኞችን ማውጣት", "om": "Xalayaawwanii fi ragaawwan kennuu" },
+      "description": { "en": "Generate official letters and receipts for a case, with a verification QR code, and revoke them.", "am": "ለጉዳይ የማረጋገጫ QR ኮድ ያላቸው ይፋዊ ደብዳቤዎችንና ደረሰኞችን ማዘጋጀትና መሰረዝ።", "om": "Dhimma tokkoof xalayaawwan fi ragaawwan seera qabeessa koodii QR mirkaneessaa qaban qopheessuu fi haquu." }
     },
     {
       "code": "admin.notifications", "module": "notifications",

@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # Explicit bash runs with -eo pipefail, so a failing command in a pipeline fails the step.
+    shell: bash
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/backend/**/*.csproj', 'src/backend/Directory.Build.props', 'tests/backend/**/*.csproj', 'tests/backend/Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore src/backend/Gcmp.slnx
+
+      - name: Build
+        run: dotnet build src/backend/Gcmp.slnx -c Release --no-restore
+
+      # SQLite by default: the tests create temporary database files, no services needed.
+      - name: Test
+        run: >
+          dotnet test tests/backend/Gcmp.Tests -c Release --no-build
+          --logger "trx;LogFileName=backend-tests.trx"
+          --results-directory "${{ github.workspace }}/TestResults"
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Check NuGet packages for known vulnerabilities
+        run: |
+          dotnet list src/backend/Gcmp.slnx package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt
+          if grep -q "has the following vulnerable packages" vulnerable-packages.txt; then
+            echo "::error::Vulnerable NuGet packages found. Update them (see the list above) or document an accepted risk."
+            exit 1
+          fi
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Build
+        run: npm run build
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # gitleaks lists the commits of a pull request through the API.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # The repository belongs to a personal account, so gitleaks-action needs no GITLEAKS_LICENSE.
+      # Findings are reported in the job summary and as an uploaded artifact; PR comments are off because they
+      # would need pull-requests: write.
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
+  docker:
+    name: Container image
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          load: true
+          tags: gcmp:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Start the image with SQLite and throw-away settings, wait for its own HEALTHCHECK to report healthy, and
+      # check that the API and the SPA answer. This catches missing files, permissions and start-up errors.
+      - name: Smoke test
+        run: |
+          docker run --detach --name gcmp-smoke --publish 8080:8080 --health-interval 5s \
+            --env Jwt__SigningKey="$(openssl rand -base64 48)" \
+            --env ConnectionStrings__Platform="Data Source=data/platform.db" \
+            --env ConnectionStrings__TenantShared="Data Source=data/tenants-shared.db" \
+            --env ConnectionStrings__DemoMunicipalityDb="Data Source=data/tenant-demo-municipality.db" \
+            gcmp:ci
+          status=starting
+          for attempt in $(seq 1 36); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' gcmp-smoke)"
+            if [ "$status" = healthy ] || [ "$(docker inspect --format '{{.State.Running}}' gcmp-smoke)" != true ]; then
+              break
+            fi
+            sleep 5
+          done
+          docker logs gcmp-smoke
+          echo "Container health: $status"
+          test "$status" = healthy
+          curl --fail --silent --show-error http://localhost:8080/api/health
+          curl --fail --silent --show-error --output index.html http://localhost:8080/
+          grep -qi '<!doctype html' index.html
+
+      - name: Remove smoke test container
+        if: ${{ always() }}
+        run: docker rm --force gcmp-smoke || true

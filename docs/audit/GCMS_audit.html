@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCMS / GCMP — Build Inspection Report</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --brand:#1f4e79; --ok:#1f7a4d; --okbg:#e6f4ec; --warn:#9a6200; --warnbg:#fff4dc; --bad:#b42318; --badbg:#fde8e7; --info:#1f4e79; --infobg:#e8f0f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", "Noto Sans Ethiopic", Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:15px; }
+  header.top { background:var(--brand); color:#fff; padding:32px 40px 28px; }
+  header.top h1 { margin:0 0 6px; font-size:26px; }
+  header.top p { margin:2px 0; opacity:.9; }
+  main { max-width:1120px; margin:0 auto; padding:24px 24px 64px; }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 22px; margin-bottom:24px; }
+  nav.toc ol { margin:6px 0 0; padding-left:20px; columns:2; }
+  nav.toc a { color:var(--brand); text-decoration:none; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px 26px; margin-bottom:22px; }
+  h2 { margin:0 0 12px; font-size:21px; color:var(--brand); border-bottom:2px solid var(--line); padding-bottom:8px; }
+  h3 { margin:20px 0 8px; font-size:16px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:14px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { background:#f1f3f7; font-weight:600; }
+  code { font-family:Consolas, "Cascadia Mono", monospace; font-size:13px; background:#f1f3f7; padding:1px 5px; border-radius:4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:12px; margin:10px 0 4px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fbfcfd; }
+  .stat b { display:block; font-size:22px; color:var(--brand); }
+  .stat span { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); } .bad { background:var(--badbg); color:var(--bad); } .info { background:var(--infobg); color:var(--info); }
+  .callout { border-left:4px solid var(--brand); background:var(--infobg); padding:10px 14px; border-radius:4px; margin:10px 0; }
+  .layers { display:grid; gap:8px; margin:12px 0; }
+  .layer { border:1px solid var(--line); border-radius:6px; padding:10px 14px; background:#fbfcfd; }
+  .layer b { color:var(--brand); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  ul.tight { margin:6px 0; padding-left:20px; } ul.tight li { margin:3px 0; }
+  .muted { color:var(--muted); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:20px; }
+  @media (max-width: 760px) { .two { grid-template-columns:1fr; } nav.toc ol { columns:1; } header.top { padding:24px; } }
+  @media print { body { background:#fff; } section, nav.toc { break-inside:avoid-page; border-color:#bbb; } header.top { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Grievance and Complaint Management Platform (GCMS / GCMP): Build Inspection Report</h1>
+  <p>Static inspection of the code base: how the system is built and what it contains</p>
+  <p>Date: 15 December 2026 &nbsp;·&nbsp; Code base: branch <code style="background:rgba(255,255,255,.15);color:#fff">main</code>, commit <code style="background:rgba(255,255,255,.15);color:#fff">dd04bc5</code></p>
+</header>
+
+<main>
+<div class="callout"><strong>Scope and method.</strong> This report comes from reading the source code, the configuration packages and the
+project documentation. No tests were run, and features were not exercised for this report. Implementation status means
+the code for a capability exists and is wired in. It does not mean the capability was verified working during the
+inspection. Line counts exclude generated migration code unless stated.</div>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#summary">Executive summary</a></li>
+    <li><a href="#glance">The system at a glance</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#api">API design</a></li>
+    <li><a href="#modules">Modules and functionality</a></li>
+    <li><a href="#access">Access and control</a></li>
+    <li><a href="#ui">UI and usability</a></li>
+    <li><a href="#l10n">Localization</a></li>
+    <li><a href="#db">Database</a></li>
+    <li><a href="#engineering">Engineering and delivery</a></li>
+    <li><a href="#findings">Findings and recommendations</a></li>
+    <li><a href="#appendix">Appendix: API and data inventory</a></li>
+    <li><a href="#followup">Follow-up of the findings</a></li>
+  </ol>
+</nav>
+
+<section id="summary">
+  <h2>1. Executive summary</h2>
+  <p>GCMP is a multi-tenant platform for handling complaints, grievances, appeals and disciplinary cases. It consists of
+  a .NET 10 modular-monolith API and a React 19 single-page application that also works as a progressive web app. The
+  central design choice is that <strong>each institution's behaviour is configuration, not code</strong>: its workflows,
+  categories, forms, roles, SLAs, notifications, reports, branding and texts come from a versioned configuration package
+  per tenant. Two tenants ship with the product:</p>
+  <ul class="tight">
+    <li>the Harari Regional Attorney General's office, with three workflows;</li>
+    <li>a fictional municipality, used as a demo.</li>
+  </ul>
+  <p>The build is broad and coherent. Thirteen of the fifteen platform modules are implemented end to end:</p>
+  <ul class="tight">
+    <li>the public portal;</li>
+    <li>the configurable workflow engine, with SLA deadlines;</li>
+    <li>evidence handling with integrity checks;</li>
+    <li>review panels, decisions and appeals;</li>
+    <li>email, SMS and in-app notifications;</li>
+    <li>reporting with PDF and XLSX export;</li>
+    <li>governed configuration with four-eyes approval;</li>
+    <li>an audit trail.</li>
+  </ul>
+  <p>Tenant isolation, need-to-know access to cases, input safety and secret handling are designed in throughout, not
+  added afterwards. The schema is managed with EF Core migrations for SQLite, SQL Server and PostgreSQL.</p>
+  <div class="two">
+    <div>
+      <h3>Main strengths</h3>
+      <ul class="tight">
+        <li>The configuration-driven engine is validated, versioned and approved by a second person, and each case stays on the configuration version it started under.</li>
+        <li>Clean layering, with domain rules separated from infrastructure.</li>
+        <li>Security is built in by default: tenant isolation in the data layer, permission plus case-level checks, short-lived tokens held in memory, hardened headers and rate limits.</li>
+        <li>Three interface languages with key parity enforced by tests, Ethiopian calendar support and Ethiopic fonts.</li>
+        <li>A consistent API contract: problem-details errors, idempotency keys, optimistic concurrency and uniform paging and export.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Main gaps before production</h3>
+      <ul class="tight">
+        <li>No multi-factor authentication (MFA), and no citizen sign-up with one-time codes (OTP).</li>
+        <li>Letter and receipt generation and QR verification (the <em>documents</em> module) are configured but not built.</li>
+        <li>Data-retention and legal-hold rules are configured but nothing enforces them.</li>
+        <li>The audit trail is not tamper-evident.</li>
+        <li>Background workers assume a single API instance.</li>
+        <li>No CI pipeline, container build or remote repository: the code exists on one machine only.</li>
+      </ul>
+    </div>
+  </div>
+  <p><strong>Overall:</strong> functionally rich and well structured. It is suitable for a supervised pilot. The gaps
+  listed in <a href="#findings">section 11</a> should be closed before production use with real complainants.</p>
+</section>
+
+<section id="glance">
+  <h2>2. The system at a glance</h2>
+  <div class="grid">
+    <div class="stat"><b>~11,200</b><span>lines of backend C# (excluding migrations)</span></div>
+    <div class="stat"><b>~11,800</b><span>lines of frontend TypeScript in 118 files</span></div>
+    <div class="stat"><b>92</b><span>HTTP endpoints in 20 controllers</span></div>
+    <div class="stat"><b>30</b><span>application services and engines</span></div>
+    <div class="stat"><b>29</b><span>persisted entities (6 platform, 23 tenant)</span></div>
+    <div class="stat"><b>15</b><span>platform modules (13 implemented)</span></div>
+    <div class="stat"><b>31</b><span>catalogued permissions</span></div>
+    <div class="stat"><b>19</b><span>notification events, 33 placeholders</span></div>
+    <div class="stat"><b>3 × 1,003</b><span>interface strings (en, am, om)</span></div>
+    <div class="stat"><b>3</b><span>database providers with migrations</span></div>
+    <div class="stat"><b>95 + 40</b><span>automated tests (backend + frontend)</span></div>
+    <div class="stat"><b>28</b><span>client routes / screens</span></div>
+  </div>
+  <table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Backend</td><td>.NET 10, ASP.NET Core controllers, EF Core 10 (SQLite / SQL Server / Npgsql), MailKit, QuestPDF, ClosedXML, ASP.NET Data Protection, JWT bearer</td></tr>
+    <tr><td>Frontend</td><td>React 19, TypeScript, Vite 8, React Router 7, TanStack Query 5, i18next, lucide icons, vite-plugin-pwa (Workbox), Inter and Noto Sans Ethiopic fonts</td></tr>
+    <tr><td>Tests</td><td>xUnit with in-process API tests (WebApplicationFactory, an in-process SMTP server, recorded HTTP); Vitest with Testing Library and jsdom</td></tr>
+  </table>
+</section>
+
+<section id="architecture">
+  <h2>3. Architecture</h2>
+  <h3>3.1 Structure</h3>
+  <p>The backend is a single deployable API: a modular monolith built from layered projects, where each layer depends
+  only on the layers below it.</p>
+  <div class="layers">
+    <div class="layer"><b>Gcmp.Api</b> (843 lines): controllers, tenant-resolution middleware, error handling (problem details), security headers, rate-limit policies, authentication set-up, the <code>--migrate</code> command and static hosting of the SPA.</div>
+    <div class="layer"><b>Gcmp.Application</b> (5,604): use cases, including complaint intake, the workflow engine, tasks and SLAs, panels, evidence, notifications, reports, administration, platform onboarding and integrations. It depends only on abstractions.</div>
+    <div class="layer"><b>Gcmp.Configuration</b> (2,229): the configuration model, file loader, validator (sections, references, rules, templates) and the platform catalogs (permissions, modules, notification events, integration providers).</div>
+    <div class="layer"><b>Gcmp.Infrastructure</b> (1,900): EF Core contexts and tenancy, the migrator, file storage, exports, security (password hashing, tokens), email and SMS transports, background workers and the bootstrapper.</div>
+    <div class="layer"><b>Gcmp.Domain</b> (479) and <b>Gcmp.SharedKernel</b> (167): entities, enums, error types and the clock.</div>
+    <div class="layer"><b>Gcmp.Migrations.{Sqlite, SqlServer, PostgreSQL}</b>: provider-specific EF Core migrations and design-time factories.</div>
+  </div>
+  <h3>3.2 Key design decisions</h3>
+  <table>
+    <tr><th style="width:24%">Concern</th><th>How it is built</th></tr>
+    <tr><td>Customer independence</td><td>No tenant names, categories, workflows or message texts appear in code. A tenant is a configuration package of about 20 JSON sections, imported at start-up or created by platform administrators from a template.</td></tr>
+    <tr><td>Configuration lifecycle</td><td>Draft → Validated → Pending approval → Approved → Active → Archived. Every change is validated, compared with the active version and approved by a different person. Each complaint stores the configuration version it started under, so changes apply only to new cases.</td></tr>
+    <tr><td>Workflow engine</td><td>A generic interpreter of <code>workflows.json</code>. It covers stages, transitions, roles and permissions, declarative conditions, required fields and checklists, and effects (assignment, decision, appeal, panel). It also handles the <code>$previous</code> return, SLA tasks and notification events. Users can change a case's status only through permitted transitions.</td></tr>
+    <tr><td>Rules</td><td>A closed declarative rule language (<code>all / any / not / field-op-value</code>). Configuration cannot contain scripts, expressions or SQL.</td></tr>
+    <tr><td>Multi-tenancy</td><td>Each tenant chooses between a shared database and a dedicated database. Global query filters, automatic tenant stamping and blocked cross-tenant writes enforce isolation in the data context itself.</td></tr>
+    <tr><td>Background processing</td><td>Hosted services run inside the API: notification delivery every 15 s, and an SLA monitor every 5 min that issues warnings, overdue alerts and escalations.</td></tr>
+    <tr><td>Integrations</td><td>Email and SMS sit behind <code>IMessageTransport</code>. The provider is chosen in this order: the tenant's own setting, the platform default, the tenant package, then the development log.</td></tr>
+  </table>
+  <h3>3.3 Assessment</h3>
+  <p><span class="pill ok">Strong</span> Clear layering, dependency direction and separation of concerns. The configuration-driven core is the main asset, and the validator protects it well.</p>
+  <p><span class="pill warn">Watch</span> The background workers and the 30-second integration-settings cache assume one API instance (see findings F-06 and F-12). Some application service files are large (for example <code>AdminServices.cs</code> and <code>CaseServices.cs</code>) and would benefit from splitting as the code grows.</p>
+</section>
+
+<section id="api">
+  <h2>4. API design</h2>
+  <h3>4.1 Conventions</h3>
+  <ul class="tight">
+    <li><strong>Resource-oriented REST</strong> under <code>/api/v1</code>, in clear zones: <code>/public</code> (anonymous portal), tenant staff endpoints, <code>/admin</code> (tenant administration) and <code>/platform</code> (platform administration, no tenant header).</li>
+    <li><strong>Uniform errors</strong> as RFC 7807 problem details, with a stable <code>code</code>, field-level <code>errors</code> and a <code>traceId</code>. Internal exception text is shown only in development.</li>
+    <li><strong>Safe retries</strong>: submissions and workflow actions accept <code>X-Idempotency-Key</code>.</li>
+    <li><strong>Optimistic concurrency</strong>: workflow actions carry the expected stage, and entities carry concurrency stamps.</li>
+    <li><strong>Listings</strong> share one convention for search, filter, sort, paging and export (PDF/XLSX, current page or all results), with server-side checks against the caller's permissions.</li>
+    <li><strong>Lookups</strong>: categorical values always come from lookup endpoints and are re-validated on the server, so free text cannot slip into coded fields.</li>
+    <li><strong>Localization</strong>: <code>Accept-Language</code> selects the language of labels and validation messages.</li>
+    <li><strong>Documentation</strong>: a hand-written contract (<code>docs/api-contract.md</code>) shared with the frontend, plus an OpenAPI document generated in development.</li>
+  </ul>
+  <h3>4.2 Endpoint groups</h3>
+  <table>
+    <tr><th>Prefix</th><th>Purpose</th><th>Access</th></tr>
+    <tr><td><code>/public</code></td><td>Tenant profile and manifest, complaint form definition, lookups, submission, attachment upload (time-limited token), tracking, answering information requests</td><td>Anonymous, rate-limited</td></tr>
+    <tr><td><code>/auth</code>, <code>/platform/auth</code>, <code>/me</code></td><td>Sign-in, refresh (rotating cookie), sign-out, current user and preferences</td><td>Rate-limited sign-in</td></tr>
+    <tr><td><code>/config</code>, <code>/lookups</code>, <code>/dashboard</code></td><td>Client configuration (navigation, statuses, terminology), staff lookups, dashboard widgets</td><td>Staff</td></tr>
+    <tr><td><code>/complaints</code>, <code>/tasks</code>, <code>/evidence</code>, <code>/panels</code></td><td>Case list and detail, assisted registration, workflow actions, history, notes, evidence, task inbox, panel votes and conflict-of-interest declarations</td><td>Permission plus case-level access</td></tr>
+    <tr><td><code>/notifications</code>, <code>/reports</code></td><td>In-app inbox, report catalogue and results with export</td><td>Staff</td></tr>
+    <tr><td><code>/admin/*</code></td><td>Users, roles, configuration versions (sections, diff, validate, submit, approve, activate), notification templates (preview, test, versions), audit</td><td>Tenant administration permissions</td></tr>
+    <tr><td><code>/platform/*</code></td><td>Tenants (create, activate, suspend, validate), configuration templates, email and SMS integrations (with checks and test messages)</td><td>Platform administrators only</td></tr>
+  </table>
+  <h3>4.3 Assessment</h3>
+  <p><span class="pill ok">Strong</span> A consistent contract, explicit error codes, idempotency and concurrency handling, and no business logic in controllers.</p>
+  <p><span class="pill warn">Watch</span> The OpenAPI document is generated only in development, so API documentation does not reach integrators in production (F-14). Versioning is by URL prefix only, with no published deprecation policy. Validation messages from the platform administration endpoints are English-only (F-15).</p>
+</section>
+
+<section id="modules">
+  <h2>5. Modules and functionality</h2>
+  <p>The platform catalog defines 15 modules that tenants switch on or off. Status as found in the code:</p>
+  <table>
+    <tr><th>Module</th><th>What is built</th><th>Status</th></tr>
+    <tr><td>Public portal</td><td>Branded landing page, step-by-step submission with dynamic fields, anonymous and confidential intake, attachments, tracking by reference number and code, answering information requests</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Complaint registry</td><td>Reference numbering (tenant formats), registration and classification, assisted registration by staff with intake channel, duplicate detection at submission</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Workflow</td><td>The configurable engine: actions with forms, confirmations, checklists, conditions and assignment</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Case management</td><td>Case detail, timeline, internal and public notes, available actions, confidentiality masking</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Investigation</td><td>Investigation stages, findings, closure checklist (as workflow configuration)</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Evidence</td><td>Allow-listed types checked by file signature, size limits, SHA-256 at upload, read-only originals, integrity re-check and access log on download</td><td><span class="pill warn">Partial</span>: no watermarked working copies</td></tr>
+    <tr><td>Review panels</td><td>Panel formation, conflict-of-interest declarations, independent votes, majority rule, dissent</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Decisions</td><td>Decision numbering, types, summaries, approval</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Appeals</td><td>Appeal levels, grounds, exceptional appeals, appeal decisions</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>SLA</td><td>Working-day calendars (Ethiopian and Gregorian), priority multipliers, warnings, overdue alerts, escalation to a role</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Notifications</td><td>19 events, in-app inbox, email (SMTP) and SMS (AfroMessage, Twilio, Africa's Talking, custom HTTP), plain-text template editor with versions, preview and test sends, sensitivity rules per channel, delivery retries</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Reporting</td><td>Configurable dashboards and widgets, report catalogue, PDF and XLSX export</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Audit management</td><td>Tenant audit trail and platform audit, searchable and exportable</td><td><span class="pill warn">Partial</span>: not tamper-evident</td></tr>
+    <tr><td>Administration</td><td>Users, roles built from the permission catalog, versioned configuration with section editors, diff and four-eyes approval, template management</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Documents</td><td>Letter and receipt templates are defined in configuration (<code>document-templates.json</code>)</td><td><span class="pill bad">Configured only</span>: no PDF generation or QR verification</td></tr>
+  </table>
+  <h3>Feature switches and other capabilities</h3>
+  <table>
+    <tr><th>Capability</th><th>Status</th></tr>
+    <tr><td>Anonymous submission, confidential submission, public tracking, assisted registration, duplicate detection</td><td><span class="pill ok">Implemented</span></td></tr>
+    <tr><td>Citizen self-registration and one-time-code (OTP) verification</td><td><span class="pill bad">Not implemented</span>: the switch exists but nothing behind it is built</td></tr>
+    <tr><td>Data retention, archiving and legal hold (<code>data-retention.json</code>)</td><td><span class="pill bad">Configured only</span>: nothing enforces retention or disposal</td></tr>
+    <tr><td>Execution orders (notification event <code>execution-order-issued</code>)</td><td><span class="pill warn">Catalogued</span>: nothing raises the event</td></tr>
+    <tr><td>Platform tenant onboarding (shared or dedicated database, from a template, first administrator)</td><td><span class="pill ok">Implemented</span></td></tr>
+  </table>
+</section>
+
+<section id="access">
+  <h2>6. Access and control</h2>
+  <div class="two">
+    <div>
+      <h3>Authentication</h3>
+      <ul class="tight">
+        <li>Separate sign-in for staff and platform administrators. Passwords are hashed with the ASP.NET Core password hasher (PBKDF2).</li>
+        <li>Password policy: at least 10 characters, with upper-case, lower-case and digit (catalog default). Accounts lock for 15 minutes after 5 failed attempts.</li>
+        <li>The JWT access token lasts 30 minutes and is held <strong>in memory only</strong>, never in browser storage.</li>
+        <li>The refresh token lasts 12 hours, sits in an HttpOnly, SameSite=Strict cookie scoped to the auth path, rotates on every use and allows a 30-second grace period for parallel tabs. Refresh tokens are revoked at sign-out.</li>
+        <li><span class="pill bad">Missing</span> MFA for staff and platform administrators; OTP for citizens.</li>
+      </ul>
+      <h3>Tenant isolation</h3>
+      <ul class="tight">
+        <li>The tenant is resolved from the token's claim. A different <code>X-Tenant-Id</code> header gets a 403. Anonymous requests use the header or a host-name mapping.</li>
+        <li>Global query filters cover every tenant-owned entity. The tenant id is stamped automatically, and a write to another tenant's row aborts the save.</li>
+        <li>Platform administrators are rejected on tenant endpoints and cannot read case records.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Authorization</h3>
+      <ul class="tight">
+        <li>A fallback policy requires authentication on every endpoint unless the endpoint is explicitly anonymous.</li>
+        <li>31 catalogued permissions. Roles are stored in the database and built from the catalog, and permissions are resolved on every request.</li>
+        <li>Case-level need-to-know scopes (tenant, unit, assigned, own) and confidentiality levels control who sees complainant identity.</li>
+        <li>Workflow actions are restricted by role, permission, condition and task ownership.</li>
+        <li>Configuration changes and template changes are governed; configuration needs approval by a second person.</li>
+      </ul>
+      <h3>Protection</h3>
+      <ul class="tight">
+        <li>Security headers: CSP (strict for the API), <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, <code>no-referrer</code>, Permissions-Policy, HSTS outside development. CORS uses an allow-list.</li>
+        <li>Rate limits on public submission (20/hour), sign-in (10/min) and tracking (30/min).</li>
+        <li>Input sanitising that keeps every script (Ethiopic, Latin, Arabic), and categorical values checked against lookups.</li>
+        <li>Uploads are restricted to allowed file types, checked by signature, limited to 20 MB and 10 files.</li>
+        <li>Integration secrets are write-only and encrypted with Data Protection. Other secrets come only from secure configuration.</li>
+        <li>Personal data is masked in logs.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Assessment</h3>
+  <p><span class="pill ok">Strong</span> Defence in depth: isolation in the data layer, permissions plus case-level checks, careful token handling and hardened defaults.</p>
+  <p><span class="pill bad">Gap</span> No MFA (F-01). The audit trail can be changed by anyone with database access (F-04). Data Protection keys are not protected at rest in development, and production needs a key-protection set-up (F-09).</p>
+</section>
+
+<section id="ui">
+  <h2>7. UI and usability</h2>
+  <h3>7.1 Structure</h3>
+  <ul class="tight">
+    <li><strong>Three experiences</strong>, each with its own layout and navigation:
+      <ul class="tight">
+        <li>the public portal, branded per tenant;</li>
+        <li>the staff application;</li>
+        <li>platform administration.</li>
+      </ul>
+    </li>
+    <li><strong>28 routes</strong>, each page loaded on demand. Routes are guarded by permission and module.</li>
+    <li><strong>Configuration-driven screens</strong>: navigation, dashboards, status badges, terminology, complaint forms and workflow action forms all come from the tenant's configuration.</li>
+    <li><strong>Design system</strong>:
+      <ul class="tight">
+        <li>components: buttons, badges, alerts, cards, dialogs, menus, tabs, combobox, date picker, form fields;</li>
+        <li>page patterns: page header, detail sections, empty, error and loading states;</li>
+        <li>design tokens and per-tenant colour themes.</li>
+      </ul>
+    </li>
+    <li><strong>Shared building blocks</strong>:
+      <ul class="tight">
+        <li><code>FormBuilder</code> renders every dynamic form, with conditional visibility and dependent drop-downs;</li>
+        <li><code>StandardListing</code> provides search, filters, sorting, paging and export on every list;</li>
+        <li>also a notification centre, file uploader and workflow action dialogs.</li>
+      </ul>
+    </li>
+  </ul>
+  <h3>7.2 Usability and accessibility features found</h3>
+  <table>
+    <tr><th>Area</th><th>Evidence in code</th></tr>
+    <tr><td>Keyboard and screen readers</td><td>Skip link, WAI-ARIA tabs with roving focus, <code>aria-live</code> regions (10 files), labelled tables, an error summary that moves focus to the first invalid field</td></tr>
+    <tr><td>Forms</td><td>Step-by-step portal submission, inline validation in the user's language, character counters, dependent drop-downs that clear invalid choices, plain-language help texts</td></tr>
+    <tr><td>Responsiveness</td><td>Breakpoint tokens and media-query hooks. Layouts adapt for mobile, for example a compact header and icon-only actions.</td></tr>
+    <tr><td>Resilience</td><td>Offline banner, PWA update prompt, retry on error states, previous data kept while lists reload</td></tr>
+    <tr><td>Motion</td><td>Honours <code>prefers-reduced-motion</code></td></tr>
+    <tr><td>Tenant branding</td><td>Logo, colours, header and footer texts and contact block per tenant. The PWA manifest is generated per tenant.</td></tr>
+  </table>
+  <h3>7.3 Assessment</h3>
+  <p><span class="pill ok">Strong</span> A consistent design system and an accessibility-first approach to forms. Configuration drives the screens without the code becoming hard to follow.</p>
+  <p><span class="pill warn">Watch</span> No dark mode or high-contrast (<code>forced-colors</code>) styles were found (F-16). No formal accessibility audit or usability test with complainants and officers has been recorded.</p>
+</section>
+
+<section id="l10n">
+  <h2>8. Localization</h2>
+  <table>
+    <tr><th>Aspect</th><th>What is built</th></tr>
+    <tr><td>Interface languages</td><td>English, Amharic and Afaan Oromoo, each with 1,003 strings. A test enforces identical keys and placeholders across the three.</td></tr>
+    <tr><td>Platform language catalog</td><td>en, am, om, har (Harari), ti, so and ar (right-to-left). Languages without interface strings fall back through a configured chain, and the layout supports right-to-left direction.</td></tr>
+    <tr><td>Content localization</td><td>Every configurable text (workflow labels, categories, forms, statuses, roles, branding) is a localized text, resolved through the user's language chain. Server validation messages and labels are localized.</td></tr>
+    <tr><td>Notifications</td><td>Templates per language, chosen in this order: the recipient's language, the tenant's fallback language, then the language chain. Harari AG ships English and Amharic templates for every event; the demo tenant ships English.</td></tr>
+    <tr><td>Calendar and dates</td><td>Ethiopian calendar on the server (dates in notifications, SLA working days) and in the client (<code>Intl</code> with the Ethiopic calendar), with time zones per tenant</td></tr>
+    <tr><td>Script support</td><td>Bundled Noto Sans Ethiopic for the interface and PDF exports. Input handling preserves all scripts.</td></tr>
+  </table>
+  <p><span class="pill warn">Open</span> The Amharic and Afaan Oromoo translations, and the Harari legal references, still need review by the institution. Harari has no interface strings yet: a translation workbook has been sent to translators. Some Harari notification templates are still missing. Afaan Oromoo notification templates exist only for a few events and otherwise fall back to Amharic (F-11).</p>
+</section>
+
+<section id="db">
+  <h2>9. Database</h2>
+  <div class="two">
+    <div>
+      <h3>Design</h3>
+      <ul class="tight">
+        <li><strong>Platform database</strong> (6 tables): tenants, configuration versions (stored as JSON with a checksum and validation report), platform users, refresh tokens, platform audit, integration settings.</li>
+        <li><strong>Tenant schema</strong> (23 tables):
+          <ul class="tight">
+            <li>people and access: users, roles and permissions;</li>
+            <li>cases: complainants, complaints, tasks, case events, notes;</li>
+            <li>evidence, with its access log;</li>
+            <li>checklists, decisions, appeals, panels and members;</li>
+            <li>notification templates, template versions and messages;</li>
+            <li>audit, number sequences, idempotency records.</li>
+          </ul>
+        </li>
+        <li><strong>Tenancy</strong>: a shared database, or a dedicated database per tenant selected by connection-string name. The platform and tenant schemas can share one database because they keep separate migration histories.</li>
+        <li><strong>Integrity</strong>: 31 indexes (unique where needed), concurrency tokens on complaints, roles and sequences, contention-safe number sequences, idempotency records. All timestamps use <code>DateTimeOffset</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Providers and migrations</h3>
+      <ul class="tight">
+        <li>SQLite for development; SQL Server and PostgreSQL for production. Each provider has its own migrations project.</li>
+        <li>Migrations apply at start-up (<code>Database:AutoMigrate</code>) or out of band (<code>Gcmp.Api --migrate</code>, or the idempotent SQL scripts for SQL Server and PostgreSQL).</li>
+        <li>Databases created before migrations existed are adopted after their schema is checked.</li>
+        <li>A test fails when the model changes without a migration for each of the three providers.</li>
+      </ul>
+      <h3>Assessment</h3>
+      <p><span class="pill ok">Strong</span> A clean relational model with explicit tenancy and portable migrations.</p>
+      <p><span class="pill warn">Watch</span> Retention and archiving are not enforced (F-03). The database does not stop audit rows from being changed or deleted (F-04). No backup or restore procedure is documented (F-13).</p>
+    </div>
+  </div>
+</section>
+
+<section id="engineering">
+  <h2>10. Engineering and delivery</h2>
+  <table>
+    <tr><th>Aspect</th><th>Found</th></tr>
+    <tr><td>Automated tests</td><td>95 backend tests: configuration validation of every shipped package, rule engine, calendars, panels, tenant isolation, sessions, roles, migrations, email and SMS delivery, and full API lifecycle tests. 40 frontend tests: validation, rules, forms, permission picker, integrations page, API client, i18n parity, app smoke test.</td></tr>
+    <tr><td>Documentation</td><td>README, architecture, configuration guide, API contract, database migrations, notifications and integrations, frontend README</td></tr>
+    <tr><td>Source control</td><td>Git on branch <code>main</code> with three commits and <strong>no remote</strong>. The work exists on one workstation.</td></tr>
+    <tr><td>Build and deployment</td><td>No CI pipeline, container image or infrastructure scripts in the repository. Deployment notes exist in the README.</td></tr>
+    <tr><td>Third-party licences</td><td>Fonts under OFL. QuestPDF under its Community licence, which procurement must confirm.</td></tr>
+  </table>
+</section>
+
+<section id="findings">
+  <h2>11. Findings and recommendations</h2>
+  <table>
+    <tr><th>ID</th><th>Area</th><th>Finding</th><th>Severity</th><th>Recommendation</th></tr>
+    <tr><td>F-01</td><td>Access</td><td>No MFA for staff or platform administrators</td><td><span class="pill bad">High</span></td><td>Add TOTP or email/SMS one-time codes, required at least for administrators and approvers</td></tr>
+    <tr><td>F-02</td><td>Delivery</td><td>No remote repository, CI pipeline or container build. Losing the workstation loses the work.</td><td><span class="pill bad">High</span></td><td>Push to an institutional Git host; add CI (build, tests, dependency and secret scanning) and a container image</td></tr>
+    <tr><td>F-03</td><td>Data</td><td>Retention, archiving, disposal approval and legal hold are configured but not enforced</td><td><span class="pill bad">High</span></td><td>Implement a retention worker with approval for disposal and legal-hold flags, and record each action in the audit trail</td></tr>
+    <tr><td>F-04</td><td>Audit</td><td>Audit records are ordinary rows that can be edited or deleted with database access</td><td><span class="pill warn">Medium</span></td><td>Hash-chain the audit records, or write them to append-only storage, and make the audit tables read-only for the application account</td></tr>
+    <tr><td>F-05</td><td>Modules</td><td>The documents module (letters, receipts, QR verification) is not built</td><td><span class="pill warn">Medium</span></td><td>Build PDF generation from <code>document-templates.json</code>, with QR codes and a public verification page</td></tr>
+    <tr><td>F-06</td><td>Architecture</td><td>Background workers do not coordinate across instances: running more than one API instance would send duplicate notifications and SLA alerts</td><td><span class="pill warn">Medium</span></td><td>Claim work atomically (a status update before sending) or use a database lease or lock, before scaling out</td></tr>
+    <tr><td>F-07</td><td>Portal</td><td>No citizen accounts or OTP verification</td><td><span class="pill warn">Medium</span></td><td>Implement OTP-verified contact details and optional citizen accounts behind the existing feature switch</td></tr>
+    <tr><td>F-08</td><td>Notifications</td><td>No screen shows failed email or SMS deliveries, and failed messages cannot be retried</td><td><span class="pill warn">Medium</span></td><td>Add a delivery log for tenant administrators, with filters and retry</td></tr>
+    <tr><td>F-09</td><td>Secrets</td><td>Data Protection keys are stored unencrypted on disk in development</td><td><span class="pill warn">Medium</span></td><td>In production, persist keys to shared storage, protect them with a certificate or key vault, and back them up</td></tr>
+    <tr><td>F-10</td><td>Evidence</td><td>No watermarked working copies of evidence</td><td><span class="pill info">Low</span></td><td>Generate watermarked copies for viewing and export, and keep originals sealed</td></tr>
+    <tr><td>F-11</td><td>Localization</td><td>Harari interface not translated; Amharic and Afaan Oromoo awaiting institutional review; few Afaan Oromoo notification templates</td><td><span class="pill warn">Medium</span></td><td>Complete the translator workbook, import it, and have the institution review and sign off</td></tr>
+    <tr><td>F-12</td><td>Integrations</td><td>Integration settings are cached for 30 s in each instance, so changes reach other instances after a delay</td><td><span class="pill info">Low</span></td><td>Accept the delay, or invalidate the cache across instances when scaling out</td></tr>
+    <tr><td>F-13</td><td>Operations</td><td>No documented backup and restore, monitoring or alerting</td><td><span class="pill warn">Medium</span></td><td>Write an operations runbook covering database and key backups, health checks, log shipping and alerts on failed deliveries</td></tr>
+    <tr><td>F-14</td><td>API</td><td>The OpenAPI document is available only in development</td><td><span class="pill info">Low</span></td><td>Publish a versioned API reference for integrators, or expose OpenAPI behind authentication</td></tr>
+    <tr><td>F-15</td><td>UI</td><td>Server validation messages on platform administration screens are English-only</td><td><span class="pill info">Low</span></td><td>Localize platform service messages as tenant services already do</td></tr>
+    <tr><td>F-16</td><td>UI</td><td>No dark mode or forced-colors (high-contrast) styles; no recorded accessibility audit</td><td><span class="pill info">Low</span></td><td>Add forced-colors styles and run an accessibility audit (WCAG 2.2 AA) with real users</td></tr>
+    <tr><td>F-17</td><td>Licensing</td><td>QuestPDF Community licence terms must fit the operating organisation</td><td><span class="pill info">Low</span></td><td>Confirm with procurement. The exporter is isolated, so it can be replaced if needed.</td></tr>
+  </table>
+</section>
+
+<section id="appendix">
+  <h2>12. Appendix: API and data inventory</h2>
+  <div class="two">
+    <div>
+      <h3>Controllers (20) and endpoint counts</h3>
+      <p class="muted">92 endpoints: 45 GET, 39 POST, 6 PUT, 2 DELETE.</p>
+      <ul class="tight">
+        <li>Public: <code>/public</code></li>
+        <li>Identity: <code>/auth</code>, <code>/platform/auth</code>, <code>/me</code></li>
+        <li>Staff: <code>/config</code>, <code>/lookups</code>, <code>/dashboard</code>, <code>/complaints</code>, <code>/tasks</code>, <code>/evidence</code>, <code>/panels</code>, <code>/notifications</code>, <code>/reports</code></li>
+        <li>Tenant administration: <code>/admin/users</code>, <code>/admin/roles</code>, <code>/admin/configuration</code>, <code>/admin</code> (notification templates), <code>/admin/audit</code></li>
+        <li>Platform: <code>/platform</code> (tenants), <code>/platform/integrations</code></li>
+      </ul>
+      <h3>Application services (30)</h3>
+      <p class="muted">AuthService, ComplaintFormService, ComplaintSubmissionService, ComplaintQueryService, CaseService, CaseAccessService, WorkflowEngine, TaskService, PanelService, EvidenceService, PublicTrackingService, NumberGenerator, NotificationDispatcher, InAppNotificationService, NotificationTemplateAdminService, IntegrationResolver, IntegrationAdminService, LookupService, ClientConfigurationService, DashboardService, MetricService, ReportService, UserAdminService, RoleAdminService, ConfigurationAdminService, AuditService, AuditQueryService, IdempotencyService, TenantProvisioningService, PlatformTenantService.</p>
+    </div>
+    <div>
+      <h3>Entities</h3>
+      <p><strong>Platform:</strong> Tenant, ConfigurationVersion, PlatformUser, RefreshToken, PlatformAuditRecord, IntegrationSetting.</p>
+      <p><strong>Tenant:</strong> User, UserRole, Role, RolePermission, Permission, Complainant, Complaint, CaseTask, CaseEvent, CaseNote, EvidenceItem, EvidenceAccessLog, ChecklistResponse, Decision, Appeal, Panel, PanelMember, NotificationTemplate, NotificationTemplateVersion, NotificationMessage, AuditRecord, NumberSequence, IdempotencyRecord.</p>
+      <h3>Configuration packages</h3>
+      <p class="muted">Platform catalogs: languages, modules and features, 31 permissions, security defaults, 19 notification events with placeholders and sensitivity rules, and integration providers (in code).
+      Harari AG: three workflows (administrative complaint: 10 stages and 16 transitions; legal appeal: 9 and 11; ethics and discipline: 5 and 5) and 11 roles.
+      Demo municipality: one service-request workflow (5 stages, 6 transitions) and 4 roles. One onboarding template.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="followup">
+  <h2>13. Follow-up of the findings (16 December 2026)</h2>
+  <p>The recommendations of section 11 were implemented in the release after this inspection. Status:</p>
+  <table>
+    <tr><th>ID</th><th>Status</th><th>What was done</th></tr>
+    <tr><td>F-01</td><td><span class="pill ok">Done</span></td><td>Two-step verification is set <strong>per user and is optional by default</strong>. Users enrol on <em>Account security</em> with an authenticator app, an email code or an SMS code, and receive recovery codes. A tenant administrator can require it for an individual user and can reset it. It covers platform administrators as well.</td></tr>
+    <tr><td>F-02</td><td><span class="pill ok">Done</span></td><td>The code is on the remote repository on GitHub. Added: a CI workflow (build, tests, vulnerable-package check, npm audit, gitleaks secret scan, image build and smoke test), CodeQL, Dependabot, a <code>Dockerfile</code> and a compose example.</td></tr>
+    <tr><td>F-03</td><td><span class="pill ok">Done</span></td><td>A retention worker archives closed complaints, purges evidence, and proposes complaints for disposal, which needs approval (<code>records.dispose</code>). It never touches a case under legal hold (<code>records.legal-hold</code>), and it purges old audit records. Disposal removes personal data and files and keeps statistics.</td></tr>
+    <tr><td>F-04</td><td><span class="pill ok">Done</span></td><td>Tenant and platform audit records are hash-chained, the application refuses to change or delete them, and an integrity check is available. SQL grants for database-level protection are in <code>docs/security-and-records.md</code>.</td></tr>
+    <tr><td>F-05</td><td><span class="pill ok">Done</span></td><td>Letters and receipts are generated as PDF from <code>document-templates.json</code>, with a verification code and QR code, a public verification page and revocation.</td></tr>
+    <tr><td>F-06</td><td><span class="pill ok">Done</span></td><td>Delivery uses database leases, SLA alerts are claimed with conditional updates, and the retention worker is idempotent. A test runs three workers at once.</td></tr>
+    <tr><td>F-07</td><td><span class="pill ok">Done</span></td><td>Optional citizen accounts sit behind the <code>citizenRegistration</code> switch. Sign-in uses a one-time code, which also verifies the contact. Citizens get a "My complaints" page and can answer information requests; their complaints are linked to the account. The switch is on for the demo municipality and off for Harari AG.</td></tr>
+    <tr><td>F-08</td><td><span class="pill ok">Done</span></td><td>A delivery log for tenant administrators lists messages with filters, a summary and retry, for one message or all failed messages.</td></tr>
+    <tr><td>F-09</td><td><span class="pill ok">Done</span></td><td>Keys can be protected with a certificate (file or store) or Windows DPAPI. Outside development, a warning is logged when they are not. The runbook covers backup of the keys.</td></tr>
+    <tr><td>F-10</td><td><span class="pill ok">Done</span></td><td>Watermarked PDF copies can be made of PDF, JPEG and PNG evidence; originals are untouched and each copy is logged. PDFsharp 6.5 was considered and rejected because it is now AGPL-3.0; the copies use QuestPDF instead.</td></tr>
+    <tr><td>F-11</td><td><span class="pill warn">Partly</span></td><td>Afaan Oromoo notification templates were drafted for every Harari AG event, and a translation export/import tool and guide were added. The institution's review of the translations and the Harari translation work remain human tasks.</td></tr>
+    <tr><td>F-12</td><td><span class="pill ok">Done</span></td><td>Integration settings are re-read every 5 seconds, so all instances see a change within seconds.</td></tr>
+    <tr><td>F-13</td><td><span class="pill ok">Done</span></td><td>An operations runbook (<code>docs/operations.md</code>) and a readiness probe (<code>/api/health/ready</code>) were added. Unknown <code>/api</code> paths no longer fall back to the SPA.</td></tr>
+    <tr><td>F-14</td><td><span class="pill ok">Done</span></td><td>OpenAPI is available behind sign-in outside development (<code>OpenApi:Enabled</code>), and the API contract was extended.</td></tr>
+    <tr><td>F-15</td><td><span class="pill ok">Done</span></td><td>Validation messages for platform tenants and integrations follow the request language (en, am, om).</td></tr>
+    <tr><td>F-16</td><td><span class="pill warn">Partly</span></td><td>Forced-colours (high-contrast) styles and automated axe-core checks were added. An audit with real users remains a human task.</td></tr>
+    <tr><td>F-17</td><td><span class="pill warn">Partly</span></td><td>The QuestPDF licence is now a setting (<code>Pdf:QuestPdfLicense</code>). Confirmation by procurement remains a human task.</td></tr>
+  </table>
+</section>
+
+<footer>GCMS / GCMP build inspection, 15 December 2026. Static review of commit dd04bc5; no tests were run for this report.</footer>
+</main>
+</body>
+</html>

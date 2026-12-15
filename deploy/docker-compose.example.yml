@@ -1,0 +1,88 @@
+# Example GCMP stack: the API image (which also serves the SPA) and PostgreSQL 17.
+# A starting point for a single server, not a hardened production setup. See docs/operations.md.
+#
+# 1. Create deploy/.env next to this file (never commit it; .gitignore excludes .env files):
+#
+#      JWT_SIGNING_KEY=<at least 32 random bytes, for example the output of: openssl rand -base64 48>
+#      POSTGRES_PASSWORD=<strong password of letters and digits; it is placed in connection strings>
+#      PUBLIC_BASE_URL=https://complaints.example.org
+#
+# 2. Build and start:
+#
+#      docker compose -f deploy/docker-compose.example.yml up -d --build
+#
+# Database migrations: with Database__AutoMigrate=true (the default) the first start creates and migrates the
+# platform database, the shared tenant database and every dedicated tenant database, and each later start applies the
+# migrations of a new version. In production, consider running migrations as a separate deployment step, with an
+# account that has DDL rights, before starting the new version, and set Database__AutoMigrate=false for the API:
+#
+#      docker compose -f deploy/docker-compose.example.yml run --rm api --migrate
+#
+# (exit code 0: every database is up to date; 1: at least one failed, see the log). See docs/database-migrations.md.
+#
+# Tenants: on first start the API imports every package in /app/configuration/tenants (the repository's packages,
+# copied into the image). To deploy your own, mount them read-only over that folder (see the commented volume below)
+# or set Platform__ImportTenantsOnStartup=false and onboard tenants at Platform -> Tenants.
+
+name: gcmp
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gcmp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: gcmp_platform
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gcmp -d gcmp_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: gcmp:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # Published on the host's loopback interface only: put a TLS-terminating reverse proxy in front of it.
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: PostgreSQL
+      Database__AutoMigrate: "true"
+      # One database per schema; the account above may create them. Tenants with deploymentMode SharedDatabase use
+      # TenantShared, each DedicatedDatabase tenant the connection string named in its tenant.json.
+      ConnectionStrings__Platform: "Host=db;Port=5432;Database=gcmp_platform;Username=gcmp;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__TenantShared: "Host=db;Port=5432;Database=gcmp_tenants;Username=gcmp;Password=${POSTGRES_PASSWORD}"
+      # Needed only while the bundled demo-municipality package (dedicated database) is in configuration/tenants.
+      ConnectionStrings__DemoMunicipalityDb: "Host=db;Port=5432;Database=gcmp_tenant_demo_municipality;Username=gcmp;Password=${POSTGRES_PASSWORD}"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in deploy/.env}
+      App__PublicBaseUrl: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      # Data Protection keys and file storage live in the app-data volume. Back it up with the databases.
+      DataProtection__KeysPath: data/keys
+      Storage__Root: data/storage
+      Logging__Console__FormatterName: json
+      # Behind a reverse proxy that is the only way in: trust its X-Forwarded-For / X-Forwarded-Proto headers.
+      # ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      # Encrypt the Data Protection keys at rest with a certificate (mount the PFX, see the volumes below).
+      # DataProtection__Certificate__Path: /run/secrets/dataprotection.pfx
+      # DataProtection__Certificate__Password: ${DATAPROTECTION_CERTIFICATE_PASSWORD}
+      # Pdf__QuestPdfLicense: Community
+      # Only when the SPA is served from another origin than the API:
+      # Cors__Origins__0: https://complaints.example.org
+    volumes:
+      - app-data:/app/data
+      # - ./tenants:/app/configuration/tenants:ro
+      # - ./secrets/dataprotection.pfx:/run/secrets/dataprotection.pfx:ro
+
+volumes:
+  db-data:
+  app-data:

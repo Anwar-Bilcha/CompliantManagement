@@ -460,3 +460,18 @@ dialog.drawer .dialog__body { flex: 1; }
 }
 .file-item__name { font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
 .file-item__meta { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+/* Windows high-contrast / forced colours: keep boundaries, states and focus visible when the system replaces colours. */
+@media (forced-colors: active) {
+  .btn { border: 1px solid ButtonText; }
+  .btn--primary, .btn--danger, .btn--success { border-width: 2px; }
+  .btn:disabled, .btn[aria-disabled='true'] { border-color: GrayText; color: GrayText; }
+  .badge, .chip { border: 1px solid CanvasText; }
+  .card, .alert, .dialog, .file-item, .table, .kv { border: 1px solid CanvasText; }
+  .tab[aria-selected='true'] { border-block-end: 3px solid Highlight; }
+  .input, input, select, textarea { border: 1px solid FieldText; }
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  .skip-link:focus { outline: 2px solid Highlight; }
+  .timeline__icon { border: 1px solid CanvasText; }
+  img[src^='data:image/png'] { forced-color-adjust: none; }
+}

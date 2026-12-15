@@ -21,6 +21,8 @@ import { NotFoundPage } from '../errors/ErrorPages';
 import { EvidencePanel } from '../evidence/EvidencePanel';
 import { PanelVoting } from '../reviews/PanelVoting';
 import { NotesPanel } from './NotesPanel';
+import { DocumentsPanel } from './DocumentsPanel';
+import { RecordsPanel } from './RecordsPanel';
 
 /**
  * Case detail / workflow task page (spec §13, §21). Answers: what is this record, what is its status,
@@ -153,6 +155,7 @@ export function ComplaintDetailPage() {
               },
               { key: 'evidence', label: t('detail.evidence'), content: <EvidencePanel complaintId={c.id} canView={c.capabilities.canViewEvidence} canUpload={c.capabilities.canUploadEvidence} /> },
               { key: 'notes', label: t('detail.notes'), content: <NotesPanel complaintId={c.id} canAdd={c.capabilities.canAddNote} canAddInternal={c.capabilities.canAddInternalNote} /> },
+              { key: 'documents', label: t('documents.title'), content: <DocumentsPanel complaintId={c.id} /> },
             ]}
           />
         </div>
@@ -160,6 +163,7 @@ export function ComplaintDetailPage() {
           <WorkflowActionPanel complaintId={c.id} workflow={c.workflow} onCompleted={applyDetail} onStale={() => void detail.refetch()}>
             {c.workflow.panel && <PanelVoting panel={c.workflow.panel} onUpdated={applyDetail} />}
           </WorkflowActionPanel>
+          <RecordsPanel complaintId={c.id} />
         </aside>
       </div>
     </>

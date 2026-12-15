@@ -1,0 +1,46 @@
+# Keep the build context small and free of local state and secrets. The Dockerfile only needs src/backend,
+# src/frontend and configuration.
+
+# Version control, CI and editors
+.git
+.github
+.vs
+.vscode
+.idea
+**/.DS_Store
+**/Thumbs.db
+
+# Dependencies and build output (restored and built inside the image)
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/dev-dist
+**/coverage
+**/TestResults
+**/.vite
+**/*.tsbuildinfo
+
+# The SPA copy used for local single-host runs; the image builds the SPA itself
+src/backend/Gcmp.Api/wwwroot
+
+# Local databases, data and backups
+data/
+data-backup-*/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Secrets and machine-specific settings
+**/appsettings.*.local.json
+**/.env*
+**/*.pfx
+
+# Development-only demo accounts (Seed:Enabled is false outside Development)
+configuration/dev-seed/
+
+# Not used by the image build
+docs/
+tests/
+deploy/
+scripts/

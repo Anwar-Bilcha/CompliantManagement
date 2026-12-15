@@ -20,6 +20,7 @@ import { focusFirstError, useFormState } from '../../shared/hooks/useFormState';
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';
 import type { UiFieldDefinition } from '../../shared/validation/engine';
 import { PASSWORD_PATTERN } from '../administration/users/UsersPage';
+import { AuditIntegrity } from '../administration/audit/AuditIntegrity';
 
 function CreateTenantDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -171,6 +172,7 @@ export function TenantsPage() {
         description={t('platform.tenantsDescription')}
         actions={<Button variant="primary" icon={<Plus size={18} aria-hidden="true" />} onClick={() => setCreating(true)}>{t('platform.newTenant')}</Button>}
       />
+      <AuditIntegrity endpoint="/platform/audit/verify" platform />
       <StandardListing<TenantSummary> id="tenants" endpoint="/platform/tenants" exportEndpoint={null} columns={columns} rowKey={(r) => r.tenantId} rowLabel={(r) => r.name} rowActions={rowActions} defaultSort="name:asc" caption={t('platform.tenants')} />
       {creating && <CreateTenantDialog onClose={() => setCreating(false)} />}
       <ConfirmationDialog

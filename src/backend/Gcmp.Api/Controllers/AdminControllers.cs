@@ -29,6 +29,9 @@ public sealed class AdminUsersController(UserAdminService users) : ApiController
     [HttpPut("{id:guid}")]
     public Task<AdminUser> Update(Guid id, [FromBody] UpdateUserRequest body, CancellationToken ct) => users.UpdateAsync(id, body, ct);
 
+    [HttpPost("{id:guid}/reset-mfa")]
+    public Task<AdminUser> ResetMfa(Guid id, CancellationToken ct) => users.ResetMfaAsync(id, ct);
+
     [HttpPost("{id:guid}/reset-password")]
     public async Task<IActionResult> ResetPassword(Guid id, [FromBody] ResetPasswordRequest body, CancellationToken ct)
     {
@@ -169,6 +172,9 @@ public sealed class AdminNotificationTemplatesController(NotificationTemplateAdm
 [Route("api/v1/admin/audit")]
 public sealed class AdminAuditController(AuditQueryService audit) : ApiControllerBase
 {
+    [HttpGet("verify")]
+    public Task<AuditChain.Verification> Verify(CancellationToken ct) => audit.VerifyAsync(ct);
+
     [HttpGet]
     public Task<PagedResult<AuditEntry>> List([FromQuery] AuditListQuery query, CancellationToken ct) => audit.ListAsync(query, ct);
 
@@ -201,6 +207,9 @@ public sealed class PlatformController(PlatformTenantService tenants) : ApiContr
 
     [HttpPost("tenants/{id}/configuration/validate")]
     public Task<ValidationReport> Validate(string id, CancellationToken ct) => tenants.ValidateActiveAsync(id, ct);
+
+    [HttpGet("audit/verify")]
+    public Task<AuditChain.Verification> VerifyAudit(CancellationToken ct) => tenants.VerifyAuditAsync(ct);
 }
 
 /// <summary>Email server and SMS gateway settings (platform administrators only).</summary>
@@ -228,4 +237,43 @@ public sealed class PlatformIntegrationsController(IntegrationAdminService integ
     [HttpPost("{channel}/test")]
     public Task<IntegrationTestResult> Test(string channel, [FromBody] TestIntegrationRequest body, [FromQuery] string scope = IntegrationAdminService.PlatformScope,
         CancellationToken ct = default) => integrations.TestAsync(channel, scope, body, ct);
+}
+
+
+/// <summary>Email and SMS delivery log with retry (tenant administrators).</summary>
+[Route("api/v1/admin/notification-deliveries")]
+public sealed class AdminDeliveryLogController(Gcmp.Application.Notifications.DeliveryLogService log) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<PagedResult<Gcmp.Application.Notifications.DeliveryItem>> List([FromQuery] Gcmp.Application.Notifications.DeliveryListQuery query, CancellationToken ct) =>
+        log.ListAsync(query, ct);
+
+    [HttpGet("summary")]
+    public Task<Gcmp.Application.Notifications.DeliverySummary> Summary(CancellationToken ct) => log.SummaryAsync(ct);
+
+    [HttpPost("{id:guid}/retry")]
+    public Task<Gcmp.Application.Notifications.RetryResult> Retry(Guid id, CancellationToken ct) => log.RetryAsync(id, ct);
+
+    [HttpPost("retry-failed")]
+    public Task<Gcmp.Application.Notifications.RetryResult> RetryFailed(CancellationToken ct) => log.RetryFailedAsync(ct);
+}
+
+/// <summary>Records retention: policy, disposal proposals and decisions.</summary>
+[Route("api/v1/admin/retention")]
+public sealed class AdminRetentionController(Gcmp.Application.Records.RecordsService records) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<Gcmp.Application.Records.DisposalSummary> Summary(CancellationToken ct) => records.SummaryAsync(ct);
+
+    [HttpGet("disposals")]
+    public Task<PagedResult<Gcmp.Application.Records.DisposalItem>> Disposals([FromQuery] Gcmp.Application.Records.DisposalListQuery query, CancellationToken ct) =>
+        records.ListAsync(query, ct);
+
+    [HttpPost("disposals/{id:guid}/approve")]
+    public Task<Gcmp.Application.Records.DisposalItem> Approve(Guid id, [FromBody] Gcmp.Application.Records.DisposalDecisionRequest body, CancellationToken ct) =>
+        records.ApproveAsync(id, body, ct);
+
+    [HttpPost("disposals/{id:guid}/reject")]
+    public Task<Gcmp.Application.Records.DisposalItem> Reject(Guid id, [FromBody] Gcmp.Application.Records.DisposalDecisionRequest body, CancellationToken ct) =>
+        records.RejectAsync(id, body, ct);
 }

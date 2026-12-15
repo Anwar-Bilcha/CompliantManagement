@@ -11,7 +11,7 @@ import type { NavItem } from '../../core/api/contracts';
 import { RequireAuth, TenantGate } from '../guards/guards';
 import { AppShell } from './AppShell';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { LogIn } from 'lucide-react';
+import { LogIn, UserRound } from 'lucide-react';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery';
 import { mediaUp } from '../../design-system/tokens/breakpoints';
 
@@ -89,6 +89,12 @@ export function PublicLayout() {
           </Link>
           <div className="app-header__actions">
             <LanguageSwitcher compact={!wide} />
+            {profile?.publicPortal.citizenRegistration && (
+              <Link to="/portal/account" className={`btn btn--ghost${wide ? '' : ' btn--icon'}`} aria-label={wide ? undefined : t('citizen.myComplaints')}>
+                <UserRound size={18} aria-hidden="true" />
+                {wide && t('citizen.myComplaints')}
+              </Link>
+            )}
             <Link to="/login" className={`btn btn--ghost${wide ? '' : ' btn--icon'}`} aria-label={wide ? undefined : t('portal.staffArea')}>
               <LogIn size={18} aria-hidden="true" />
               {wide && t('portal.staffArea')}

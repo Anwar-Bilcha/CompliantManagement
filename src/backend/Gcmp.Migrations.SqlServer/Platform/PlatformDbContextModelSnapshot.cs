@@ -148,6 +148,28 @@ namespace Gcmp.Migrations.SqlServer.Platform
                     b.ToTable("IntegrationSettings");
                 });
 
+            modelBuilder.Entity("Gcmp.Domain.PlatformAuditChainHead", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LastHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlatformAuditChainHeads");
+                });
+
             modelBuilder.Entity("Gcmp.Domain.PlatformAuditRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -161,11 +183,22 @@ namespace Gcmp.Migrations.SqlServer.Platform
                     b.Property<string>("Details")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("IpAddress")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TenantId")
                         .HasColumnType("nvarchar(max)");
@@ -174,6 +207,8 @@ namespace Gcmp.Migrations.SqlServer.Platform
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Sequence");
 
                     b.ToTable("PlatformAudit");
                 });
@@ -205,6 +240,48 @@ namespace Gcmp.Migrations.SqlServer.Platform
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("MfaCodeExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MfaCodeHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset?>("MfaCodeSentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("MfaEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("MfaEnrolledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("MfaFailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("MfaLastTotpStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MfaMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("MfaPendingMethod")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("MfaPendingSecret")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MfaRecoveryCodes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("MfaRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MfaSecret")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

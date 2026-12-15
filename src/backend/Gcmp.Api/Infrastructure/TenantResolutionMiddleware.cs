@@ -47,6 +47,12 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, IMemoryCach
                 return;
             }
             tenantId = user.FindFirst(GcmpClaims.Tenant)?.Value;
+            // Citizen accounts may use only the public portal and their own citizen endpoints.
+            if (user.FindFirst(GcmpClaims.Citizen)?.Value == "true" && !path.StartsWithSegments("/api/v1/citizen") && !path.StartsWithSegments("/api/v1/public"))
+            {
+                await Problem(http, 403, "citizen.noStaffAccess", "Citizen accounts do not have access to this function.");
+                return;
+            }
             if (header.Length > 0 && header != tenantId)
             {
                 await Problem(http, 403, "tenant.mismatch", "The requested tenant does not match the authenticated account.");
