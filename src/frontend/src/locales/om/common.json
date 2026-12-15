@@ -30,6 +30,7 @@
     "adminTemplates": "Unkaalee beeksisaa",
     "adminAudit": "Galmee odiitii",
     "platformTenants": "Dhaabbilee",
+    "platformIntegrations": "Walitti hidhamiinsa",
     "home": "Fuula jalqabaa"
   },
   "actions": {
@@ -886,7 +887,146 @@
     },
     "validateConfig": "Qindaa'ina mirkaneessi",
     "configValid": "Qindaa'inni hojii irra jiru sirrii dha.",
-    "configInvalid": "Qindaa'inni hojii irra jiru dogoggorawwan {{count}} qaba."
+    "configInvalid": "Qindaa'inni hojii irra jiru dogoggorawwan {{count}} qaba.",
+    "integrations": {
+      "title": "Walitti hidhamiinsa",
+      "description": "Tajaajilaa imeelii fi karra SMS beeksisota erguuf tajaajilan. Dhaabbilee hundaaf durtii sirnaa qindeessaa, yoo barbaachise dhaabbata tokkoof dhiyeessaa adda ta'e filadhaa.",
+      "summaryTitle": "Ergaawwan amma karaa kamiin ergamu",
+      "columns": {
+        "scope": "Kan ilaallatu",
+        "email": "Imeelii",
+        "sms": "SMS"
+      },
+      "platformDefault": "Durtii sirnaa (dhaabbilee hunda)",
+      "sources": {
+        "tenant": "qindaa'ina dhaabbataa",
+        "platform": "durtii sirnaa",
+        "package": "paakeejii qindaa'ina dhaabbataa",
+        "default": "hin qindoofne"
+      },
+      "notSet": "Hin qindoofne",
+      "scopeLabel": "Qindaa'inni kan ilaallatu",
+      "scopeHelp": "Qindaa'inni dhaabbata tokkoo kan ofii durtii sirnaa dhaabbata sana qofaaf bakka bu'a.",
+      "channels": {
+        "email": "Imeelii",
+        "sms": "SMS"
+      },
+      "provider": "Dhiyeessaa",
+      "providers": {
+        "log": "Galmee misoomaa (hin ergamu)",
+        "smtp": "Tajaajilaa imeelii SMTP",
+        "afromessage": "AfroMessage",
+        "twilio": "Twilio",
+        "africastalking": "Africa's Talking",
+        "http": "Karra HTTP addaa"
+      },
+      "providerHelp": {
+        "log": "Ergaawwan galmee appilikeeshinii irratti qofa barreeffamu. Misoomaa fi yaaliif itti fayyadamaa.",
+        "smtp": "Tajaajilaa ykn tajaajila imeelii SMTP fudhatu kamiyyuu, kan akka Gmail, Microsoft 365 ykn tajaajilaa imeelii mootummaa.",
+        "afromessage": "Karra SMS Itoophiyaa (afromessage.com). Tokeenii API herrega AfroMessage keessanii barbaachisa.",
+        "twilio": "Dhiyeessaa SMS idil-addunyaa. SID herregaa, tokeenii mirkaneessaa fi lakkoofsa ergaa ykn tajaajila ergaa barbaachisa.",
+        "africastalking": "Dhiyeessaa SMS networkii bilbilaa Afrikaa. Yaaliif naannoo sandbox maqaa fayyadamaa 'sandbox' wajjin fayyadamaa.",
+        "http": "API SMS gaaffii HTTP fudhatu kamiyyuu. Gaafficha bakka buutota {to}, {toDigits}, {message} fi {sender} fayyadamuun ibsaa."
+      },
+      "enabled": "Qindaa'ina kana fayyadami",
+      "enabledHelp": "Yoo dhaamsame, bakka isaa durtiin sirnaa ykn paakeejiin qindaa'ina dhaabbataa ni fayyada.",
+      "fields": {
+        "host": "Teessoo tajaajilaa",
+        "port": "Poortii",
+        "encryption": "Iccitii",
+        "userName": "Maqaa fayyadamaa",
+        "password": "Jecha icciitii",
+        "fromAddress": "Teessoo ergaa",
+        "fromName": "Maqaa ergaa",
+        "replyTo": "Teessoo deebii",
+        "timeoutSeconds": "Yeroo eeggannaa (sekondii)",
+        "redirectTo": "Ergaa hunda gara kanaatti ergi (yaalii qofaaf)",
+        "token": "Tokeenii API",
+        "identifierId": "Eenyummaa adda baasaa",
+        "senderName": "Maqaa ergaa",
+        "baseUrl": "Teessoo API",
+        "accountSid": "SID herregaa",
+        "authToken": "Tokeenii mirkaneessaa",
+        "from": "Lakkoofsa ergaa ykn SID tajaajila ergaa",
+        "apiKey": "Furtuu API",
+        "senderId": "Eenyummaa ergaa",
+        "environment": "Naannoo",
+        "url": "Teessoo gaaffii (URL)",
+        "method": "Mala HTTP",
+        "contentType": "Bifa qabiyyee",
+        "bodyTemplate": "Qabiyyee gaaffii",
+        "authType": "Mirkaneessa",
+        "headerName": "Maqaa mataa",
+        "successContains": "Deebiin milkaa'e kan qabu",
+        "messageIdPath": "Eenyummaa ergaa deebii keessatti",
+        "defaultCountryCode": "Koodii biyyaa durtii"
+      },
+      "fieldHelp": {
+        "host": "Gmail'f: smtp.gmail.com.",
+        "port": "STARTTLS'f 587, SSL/TLS'f 465.",
+        "userName": "Yeroo baay'ee teessoo imeelii guutuu herrega ergu.",
+        "password": "Gmail'f jecha icciitii appilikeeshinii fayyadamaa (herrega Google, Nageenya, Jecha icciitii appilikeeshinii).",
+        "fromAddress": "Teessoo herregni irraa erguuf hayyamameef. Gmail yeroo hunda herrega seene irraa erga.",
+        "fromName": "Maqaa dhaabbata tokkoon tokkoo fayyadamuuf duwwaa dhiisaa.",
+        "redirectTo": "Ergaawwan hundi fudhataa dhugaa bakka gara kanaatti ergamu, fudhataan dhugaa ni ibsama. Hojii irratti duwwaa dhiisaa.",
+        "identifierId": "Filannoo. Eenyummaa herrega AfroMessage keessan keessatti qindaa'e.",
+        "senderName": "Filannoo. Maqaa ergaa herrega keessaniif mirkanaa'e.",
+        "senderId": "Filannoo. Eenyummaa ergaa herrega keessaniif mirkanaa'e.",
+        "bodyTemplate": "{to}, {toDigits}, {message} fi {sender} fayyadamaa. Gatiiwwan ofumaan sirreeffamu.",
+        "url": "Gaaffii GET'f {to} fi {message} teessoo keessa galchaa.",
+        "successContains": "Filannoo. Barreeffama deebiin ergaan akka ergameetti lakkaa'amuuf qabaachuu qabu.",
+        "messageIdPath": "Filannoo. Karaa tuqaan addaan bahe kan akka response.message_id.",
+        "defaultCountryCode": "Lakkoofsota biyya keessaatti ida'ama: 251 0911223344 gara +251911223344 jijjiira.",
+        "from": "Lakkoofsa bilbilaa kan akka +15005550006, ykn SID tajaajila ergaa MG'n jalqabu.",
+        "environment": "Ergaawwan sandbox bilbilatti hin ga'an; walqunnamtii yaaluuf fayyadamaa."
+      },
+      "options": {
+        "encryption": {
+          "starttls": "STARTTLS (poortii 587)",
+          "ssl": "SSL/TLS (poortii 465)",
+          "none": "Hin jiru"
+        },
+        "environment": {
+          "live": "Kallattii",
+          "sandbox": "Sandbox"
+        },
+        "method": {
+          "POST": "POST",
+          "GET": "GET"
+        },
+        "contentType": {
+          "json": "JSON",
+          "form": "Unka (URL-encoded)"
+        },
+        "authType": {
+          "none": "Hin jiru",
+          "bearer": "Tokeenii Bearer",
+          "header": "Mataa furtuu API",
+          "basic": "Maqaa fayyadamaa fi jecha icciitii (Basic)"
+        }
+      },
+      "secretSet": "Olkaa'ameera. Gatii jiru eeguuf duwwaa dhiisaa.",
+      "usingNow": "Ergaawwan karaa {{provider}} ergamu ({{source}}).",
+      "noOverride": "{{name}} qindaa'ina mataa isaa hin qabu. Dhiyeessaa mataa isaa kennuuf as qindaa'ina olkaa'aa.",
+      "noPlatformDefault": "Durtiin sirnaa hin qindoofne, kanaaf dhaabbanni tokkoon tokkoo paakeejii qindaa'ina isaa fayyadama (yoo kan biraa hin ibsamne galmee misoomaa).",
+      "saved": "Qindaa'inni olkaa'ameera.",
+      "removed": "Qindaa'inni haqameera.",
+      "remove": "Qindaa'ina haqi",
+      "confirmRemoveTitle": "Qindaa'inni kun haa haqamu?",
+      "confirmRemove": "Sana booda ergaawwan {{name}} durtii sirnaa ykn paakeejii qindaa'ina dhaabbataa fayyadamu.",
+      "verify": "Walqunnamtii mirkaneessi",
+      "sendTest": "Ergaa yaalii ergi",
+      "testTitle": "Ergaa yaalii ergaa",
+      "testHelp": "Ergaan yaalii gabaabaan qindaa'ina olkaa'ameen ni ergama.",
+      "recipientEmail": "Teessoo imeelii",
+      "recipientSms": "Lakkoofsa bilbilaa",
+      "send": "Ergi",
+      "testSucceeded": "Yaaliin milkaa'eera",
+      "testFailed": "Yaaliin hin milkoofne",
+      "lastTest": "Yaalii dhumaa: {{time}}",
+      "updated": "Yeroo dhumaaf kan jijjiirame {{time}} {{user}}'n",
+      "unsaved": "Osoo hin yaalin dura jijjiirama keessan olkaa'aa."
+    }
   },
   "offline": {
     "banner": "Toora ala jirtu. Fuula kana dubbisuu itti fufuu dandeessu, garuu hanga walqunnamtiin deebi'utti jijjiirama olkaa'uun hin danda'amu.",

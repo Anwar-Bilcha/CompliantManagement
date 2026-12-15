@@ -519,3 +519,52 @@ export interface TenantSummary {
 }
 
 export interface ConfigurationTemplate { code: string; name: string; description: string }
+
+// ---------- Platform: email and SMS integrations ----------
+export type IntegrationChannel = 'email' | 'sms';
+export type IntegrationFieldType = 'text' | 'password' | 'number' | 'email' | 'url' | 'phone' | 'select' | 'textarea';
+export interface IntegrationFieldDef {
+  key: string;
+  type: IntegrationFieldType;
+  required: boolean;
+  secret: boolean;
+  default?: string | null;
+  options?: string[] | null;
+  visibleWhenField?: string | null;
+  visibleWhenValues?: string[] | null;
+  min?: number | null;
+  max?: number | null;
+}
+export interface IntegrationProvider { code: string; delivers: boolean; fields: IntegrationFieldDef[] }
+export interface IntegrationChannelCatalog { channel: IntegrationChannel; providers: IntegrationProvider[] }
+export interface IntegrationScope { scope: string; name: string; status?: string | null }
+/** source: tenant (tenant override) | platform (platform default) | package (tenant configuration package) | default (nothing configured). */
+export interface IntegrationOverviewItem {
+  scope: string;
+  channel: IntegrationChannel;
+  provider: string;
+  source: string;
+  hasOverride: boolean;
+  overrideEnabled?: boolean | null;
+  lastTestedAt?: string | null;
+  lastTestSucceeded?: boolean | null;
+}
+export interface IntegrationOverview { catalog: IntegrationChannelCatalog[]; scopes: IntegrationScope[]; items: IntegrationOverviewItem[] }
+export interface IntegrationSetting {
+  scope: string;
+  channel: IntegrationChannel;
+  exists: boolean;
+  provider: string;
+  isEnabled: boolean;
+  settings: Record<string, string | null>;
+  /** Whether each secret is stored; secret values are never returned. */
+  secrets: Record<string, boolean>;
+  updatedAt?: string | null;
+  updatedBy?: string | null;
+  lastTestedAt?: string | null;
+  lastTestSucceeded?: boolean | null;
+  lastTestMessage?: string | null;
+  effectiveProvider: string;
+  effectiveSource: string;
+}
+export interface IntegrationTestResult { succeeded: boolean; message: string; testedAt: string }

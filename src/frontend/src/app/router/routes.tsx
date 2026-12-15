@@ -30,6 +30,7 @@ const TemplatesPage = page(() => import('../../features/administration/notificat
 const TemplateEditorPage = page(() => import('../../features/administration/notification-templates/TemplateEditorPage'), 'TemplateEditorPage');
 const AuditPage = page(() => import('../../features/administration/audit/AuditPage'), 'AuditPage');
 const TenantsPage = page(() => import('../../features/platform/TenantsPage'), 'TenantsPage');
+const IntegrationsPage = page(() => import('../../features/platform/IntegrationsPage'), 'IntegrationsPage');
 
 function PlatformLogin() {
   return <LoginPage kind="platform" />;
@@ -75,6 +76,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/platform', element: <Navigate to="/platform/tenants" replace /> },
       { path: '/platform/tenants', element: <TenantsPage /> },
+      { path: '/platform/integrations', element: <IntegrationsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

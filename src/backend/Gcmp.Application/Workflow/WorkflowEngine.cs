@@ -314,14 +314,16 @@ public sealed class WorkflowEngine(
         c.ConcurrencyStamp = Guid.NewGuid();
         audit.Record($"workflow.{transition.Code}", "Complaint", c.Id.ToString(), new { c.ReferenceNumber, fromStage, toStage = toCode });
 
-        if (transition.Notify is not null)
+        if (transition.Notify.Count > 0)
         {
             var referral = values.GetValueOrDefault("referralInstitution") as string;
-            await notifications.RaiseAsync(transition.Notify, c, config, new NotificationContext
+            var context = new NotificationContext
             {
                 Remarks = remarks, Decision = decision, PanelId = newPanel?.Id,
                 ReferralInstitution = referral is null ? null : labels.ListItem("referral-institution", referral)?.Label
-            }, ct);
+            };
+            foreach (var eventCode in transition.Notify.Distinct())
+                await notifications.RaiseAsync(eventCode, c, config, context, ct);
         }
     }
 

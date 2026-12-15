@@ -202,3 +202,30 @@ public sealed class PlatformController(PlatformTenantService tenants) : ApiContr
     [HttpPost("tenants/{id}/configuration/validate")]
     public Task<ValidationReport> Validate(string id, CancellationToken ct) => tenants.ValidateActiveAsync(id, ct);
 }
+
+/// <summary>Email server and SMS gateway settings (platform administrators only).</summary>
+[Route("api/v1/platform/integrations")]
+public sealed class PlatformIntegrationsController(IntegrationAdminService integrations) : ApiControllerBase
+{
+    [HttpGet]
+    public Task<IntegrationOverview> Overview(CancellationToken ct) => integrations.OverviewAsync(ct);
+
+    [HttpGet("{channel}")]
+    public Task<IntegrationSettingDto> Get(string channel, [FromQuery] string scope = IntegrationAdminService.PlatformScope, CancellationToken ct = default) =>
+        integrations.GetAsync(channel, scope, ct);
+
+    [HttpPut("{channel}")]
+    public Task<IntegrationSettingDto> Save(string channel, [FromBody] SaveIntegrationRequest body, [FromQuery] string scope = IntegrationAdminService.PlatformScope,
+        CancellationToken ct = default) => integrations.SaveAsync(channel, scope, body, ct);
+
+    [HttpDelete("{channel}")]
+    public async Task<IActionResult> Delete(string channel, [FromQuery] string scope = IntegrationAdminService.PlatformScope, CancellationToken ct = default)
+    {
+        await integrations.DeleteAsync(channel, scope, ct);
+        return NoContent();
+    }
+
+    [HttpPost("{channel}/test")]
+    public Task<IntegrationTestResult> Test(string channel, [FromBody] TestIntegrationRequest body, [FromQuery] string scope = IntegrationAdminService.PlatformScope,
+        CancellationToken ct = default) => integrations.TestAsync(channel, scope, body, ct);
+}

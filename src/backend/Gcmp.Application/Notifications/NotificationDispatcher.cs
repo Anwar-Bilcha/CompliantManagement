@@ -79,25 +79,42 @@ public sealed class NotificationDispatcher(ITenantDbContext db, IClock clock, IO
         }
     }
 
-    /// <summary>Escalation: sends the event's in-app message to every holder of a role (e.g. the SLA escalation role).</summary>
+    /// <summary>
+    /// Escalation: sends the event's messages to every holder of a role (e.g. the SLA escalation role), on the channels
+    /// configured for the event. When the event is not configured the escalation is still delivered in-app.
+    /// </summary>
     public async Task RaiseToRoleAsync(string eventCode, Complaint complaint, TenantConfiguration config, string roleCode, CancellationToken ct)
     {
-        var templates = await db.NotificationTemplates.AsNoTracking()
-            .Where(t => t.EventCode == eventCode && t.IsActive && t.Channel == "in-app").ToListAsync(ct);
+        if (!config.IsModuleEnabled("notifications")) return;
+        var ev = config.Notifications.Events.FirstOrDefault(e => e.Code == eventCode);
+        var channels = ev is { Enabled: true } ? ev.Channels : ["in-app"];
+        var templates = await db.NotificationTemplates.AsNoTracking().Where(t => t.EventCode == eventCode && t.IsActive).ToListAsync(ct);
         if (templates.Count == 0) return;
+        var holders = await UsersAsync(db.Users.Where(u => u.Roles.Any(x => x.RoleCode == roleCode)), ct);
         var now = clock.UtcNow;
-        foreach (var r in await UsersAsync(db.Users.Where(u => u.Roles.Any(x => x.RoleCode == roleCode)), ct))
+        foreach (var channel in channels)
         {
-            var template = Choose(templates, r.Language, config);
-            if (template is null) continue;
-            var values = PlaceholderValues.Build(config, new Labels(config, template.Language), complaint, new NotificationContext(), options.Value.PublicBaseUrl);
-            db.NotificationMessages.Add(new NotificationMessage
+            var candidates = templates.Where(t => t.Channel == channel).ToList();
+            if (candidates.Count == 0) continue;
+            foreach (var r in holders)
             {
-                EventCode = eventCode, Channel = "in-app", TemplateId = template.Id, TemplateVersion = template.CurrentVersion,
-                RecipientUserId = r.UserId, Language = template.Language,
-                Subject = TemplateRenderer.Render(template.Subject, values), Body = TemplateRenderer.Render(template.Body, values),
-                ComplaintId = complaint.Id, Link = $"/complaints/{complaint.Id}", Status = DeliveryStatus.Sent, SentAt = now, CreatedAt = now
-            });
+                var address = channel switch { "sms" => r.Phone, "email" => r.Email, _ => r.UserId?.ToString() };
+                if (string.IsNullOrWhiteSpace(address)) continue;
+                var template = Choose(candidates, r.Language, config);
+                if (template is null) continue;
+                var values = PlaceholderValues.Build(config, new Labels(config, template.Language), complaint, new NotificationContext(), options.Value.PublicBaseUrl);
+                db.NotificationMessages.Add(new NotificationMessage
+                {
+                    EventCode = eventCode, Channel = channel, TemplateId = template.Id, TemplateVersion = template.CurrentVersion,
+                    RecipientUserId = channel == "in-app" ? r.UserId : null, RecipientAddress = channel == "in-app" ? null : address,
+                    Language = template.Language,
+                    Subject = template.Subject is null ? null : TemplateRenderer.Render(template.Subject, values),
+                    Body = TemplateRenderer.Render(template.Body, values),
+                    ComplaintId = complaint.Id, Link = channel == "in-app" ? $"/complaints/{complaint.Id}" : null,
+                    Status = channel == "in-app" ? DeliveryStatus.Sent : DeliveryStatus.Pending,
+                    SentAt = channel == "in-app" ? now : null, NextAttemptAt = channel == "in-app" ? null : now, CreatedAt = now
+                });
+            }
         }
     }
 
@@ -131,8 +148,10 @@ public sealed class NotificationDispatcher(ITenantDbContext db, IClock clock, IO
             }
             case "responsible-role":
             {
-                var task = await db.Tasks.AsNoTracking().Where(t => t.ComplaintId == c.Id && t.State == TaskState.Open && t.Kind == "stage")
-                    .OrderByDescending(t => t.CreatedAt).FirstOrDefaultAsync(ct);
+                // Events are raised before the transition is saved: tracked (unsaved) task changes take precedence over the database.
+                var stored = await db.Tasks.Where(t => t.ComplaintId == c.Id && t.State == TaskState.Open && t.Kind == "stage").ToListAsync(ct);
+                var task = stored.Concat(db.Tasks.Local.Where(t => t.ComplaintId == c.Id && t.Kind == "stage"))
+                    .Where(t => t.State == TaskState.Open).Distinct().OrderByDescending(t => t.CreatedAt).FirstOrDefault();
                 if (task is null) return [];
                 if (task.AssignedUserId is { } tu) return await UsersAsync(db.Users.Where(u => u.Id == tu), ct);
                 var role = task.AssignedRoleCode;
@@ -150,8 +169,9 @@ public sealed class NotificationDispatcher(ITenantDbContext db, IClock clock, IO
             case "panel-chair":
             {
                 var role = type == "panel-chair" ? PanelRole.Chair : PanelRole.Member;
-                var panel = await db.Panels.AsNoTracking().Include(p => p.Members).Where(p => p.ComplaintId == c.Id)
-                    .OrderByDescending(p => p.CreatedAt).FirstOrDefaultAsync(ct);
+                var panel = db.Panels.Local.Where(p => p.ComplaintId == c.Id).OrderByDescending(p => p.CreatedAt).FirstOrDefault()
+                    ?? await db.Panels.AsNoTracking().Include(p => p.Members).Where(p => p.ComplaintId == c.Id)
+                        .OrderByDescending(p => p.CreatedAt).FirstOrDefaultAsync(ct);
                 var ids = panel?.Members.Where(m => m.Role == role).Select(m => m.UserId).ToList() ?? [];
                 return await UsersAsync(db.Users.Where(u => ids.Contains(u.Id)), ct);
             }

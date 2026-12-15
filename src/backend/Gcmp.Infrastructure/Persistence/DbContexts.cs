@@ -12,26 +12,48 @@ public sealed class DatabaseOptions
 {
     /// <summary>Sqlite | SqlServer | PostgreSQL</summary>
     public string Provider { get; set; } = "Sqlite";
-    /// <summary>Create databases automatically (development / first run).</summary>
-    public bool AutoCreate { get; set; } = true;
+
+    /// <summary>
+    /// Apply pending migrations whenever the application opens a database: at start-up and when a tenant is onboarded.
+    /// When false, migrations are applied out of band (<c>Gcmp.Api --migrate</c> or SQL scripts) and the application
+    /// refuses to use a database that is not up to date.
+    /// </summary>
+    public bool AutoMigrate { get; set; } = true;
 }
+
+/// <summary>Which of the two schemas a database holds. Each has its own migrations and its own history table.</summary>
+public enum DatabaseKind { Platform, Tenant }
 
 public static class DatabaseProvider
 {
-    public static void Configure(DbContextOptionsBuilder builder, string provider, string connectionString)
+    public static readonly string[] Supported = ["Sqlite", "SqlServer", "PostgreSQL"];
+
+    /// <summary>Migrations are provider-specific, so each provider has its own migrations assembly.</summary>
+    public static string MigrationsAssembly(string provider) => $"Gcmp.Migrations.{Normalize(provider)}";
+
+    /// <summary>Separate history tables let the platform and tenant schemas share one physical database if an operator chooses to.</summary>
+    public static string HistoryTable(DatabaseKind kind) => kind == DatabaseKind.Platform ? "__PlatformMigrationsHistory" : "__TenantMigrationsHistory";
+
+    public static void Configure(DbContextOptionsBuilder builder, string provider, string connectionString, DatabaseKind kind)
     {
-        switch (provider)
+        var assembly = MigrationsAssembly(provider);
+        var history = HistoryTable(kind);
+        switch (Normalize(provider))
         {
-            case "SqlServer": builder.UseSqlServer(connectionString); break;
-            case "PostgreSQL": builder.UseNpgsql(connectionString); break;
-            default: builder.UseSqlite(connectionString); break;
+            case "SqlServer": builder.UseSqlServer(connectionString, o => o.MigrationsAssembly(assembly).MigrationsHistoryTable(history)); break;
+            case "PostgreSQL": builder.UseNpgsql(connectionString, o => o.MigrationsAssembly(assembly).MigrationsHistoryTable(history)); break;
+            default: builder.UseSqlite(connectionString, o => o.MigrationsAssembly(assembly).MigrationsHistoryTable(history)); break;
         }
     }
+
+    public static string Normalize(string provider) =>
+        Supported.FirstOrDefault(p => string.Equals(p, provider, StringComparison.OrdinalIgnoreCase))
+        ?? throw new InvalidOperationException($"Database:Provider '{provider}' is not supported. Use one of: {string.Join(", ", Supported)}.");
 
     public static void ConfigureConventions(ModelConfigurationBuilder builder, string provider)
     {
         // SQLite has no native DateTimeOffset: store UTC ticks so that filtering and ordering stay server-side.
-        if (provider == "Sqlite")
+        if (Normalize(provider) == "Sqlite")
             builder.Properties<DateTimeOffset>().HaveConversion<DateTimeOffsetToBinaryConverter>();
     }
 }
@@ -91,7 +113,7 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
     {
         if (optionsBuilder.IsConfigured || _resolver is null) return;
         var tenantId = _tenant.TenantId ?? throw new InvalidOperationException("Tenant data accessed without a resolved tenant context.");
-        DatabaseProvider.Configure(optionsBuilder, _provider, _resolver.Resolve(tenantId));
+        DatabaseProvider.Configure(optionsBuilder, _provider, _resolver.Resolve(tenantId), DatabaseKind.Tenant);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
@@ -167,6 +189,8 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
         {
             e.HasIndex(x => new { x.TenantId, x.RecipientUserId, x.ReadAt });
             e.HasIndex(x => new { x.Status, x.NextAttemptAt });
+            e.Property(x => x.Provider).HasMaxLength(40);
+            e.Property(x => x.ProviderMessageId).HasMaxLength(200);
         });
         b.Entity<AuditRecord>(e => { e.HasIndex(x => new { x.TenantId, x.OccurredAt }); });
         b.Entity<NumberSequence>(e => { e.HasIndex(x => new { x.TenantId, x.Key }).IsUnique(); e.Property(x => x.Key).HasMaxLength(200); e.Property(x => x.ConcurrencyStamp).IsConcurrencyToken(); });
@@ -231,6 +255,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<PlatformUser> PlatformUsers => Set<PlatformUser>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PlatformAuditRecord> PlatformAudit => Set<PlatformAuditRecord>();
+    public DbSet<IntegrationSetting> IntegrationSettings => Set<IntegrationSetting>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         DatabaseProvider.ConfigureConventions(configurationBuilder, db.Provider);
@@ -245,6 +270,15 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         b.Entity<PlatformUser>(e => { e.HasIndex(x => x.UserName).IsUnique(); e.Property(x => x.UserName).HasMaxLength(100); });
         b.Entity<RefreshToken>(e => { e.HasIndex(x => x.TokenHash).IsUnique(); e.Property(x => x.TokenHash).HasMaxLength(128); });
         b.Entity<ConfigurationVersion>().Property(x => x.TenantId).HasMaxLength(64);
+        b.Entity<IntegrationSetting>(e =>
+        {
+            e.HasIndex(x => new { x.Scope, x.Channel }).IsUnique();
+            e.Property(x => x.Scope).HasMaxLength(64);
+            e.Property(x => x.Channel).HasMaxLength(16);
+            e.Property(x => x.Provider).HasMaxLength(40);
+            e.Property(x => x.UpdatedBy).HasMaxLength(100);
+            e.Property(x => x.LastTestMessage).HasMaxLength(1000);
+        });
     }
 
     Task<int> IPlatformDbContext.SaveChangesAsync(CancellationToken ct) => SaveChangesAsync(ct);

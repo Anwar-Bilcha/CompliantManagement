@@ -57,7 +57,10 @@ export function AuthenticatedLayout() {
 /** Layout for platform administrators (no tenant case data). */
 export function PlatformLayout() {
   const { t } = useTranslation();
-  const nav: NavItem[] = [{ key: 'platform-tenants', label: t('nav.platformTenants'), path: '/platform/tenants', icon: 'building-2', order: 1, group: 'platform' }];
+  const nav: NavItem[] = [
+    { key: 'platform-tenants', label: t('nav.platformTenants'), path: '/platform/tenants', icon: 'building-2', order: 1, group: 'platform' },
+    { key: 'platform-integrations', label: t('nav.platformIntegrations'), path: '/platform/integrations', icon: 'plug', order: 2, group: 'platform' },
+  ];
   return (
     <RequireAuth kind="platform">
       <AppShell navigation={nav} homePath="/platform/tenants">

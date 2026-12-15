@@ -93,7 +93,7 @@ public sealed class TenantProvisioningService(
         await using var scope = scopes.CreateScope(tenantId);
         var db = scope.Services.GetRequiredService<ITenantDbContext>();
         await RoleSeeder.SeedMissingAsync(db, config, platform, createdBy, now, ct);
-        SeedTemplates(db, config, createdBy, now);
+        await SeedMissingTemplatesAsync(db, config, createdBy, now, ct);
         if (admin is not null) AddUser(db, admin.UserName, admin.FullName, admin.Email, null, admin.UnitCode, null, admin.Roles, admin.Password, now);
         if (password is not null)
             foreach (var u in extraUsers.Where(u => u.Roles.All(r => config.Role(r) is not null)))
@@ -115,10 +115,17 @@ public sealed class TenantProvisioningService(
         db.Users.Add(user);
     }
 
-    public static void SeedTemplates(ITenantDbContext db, TenantConfiguration config, string createdBy, DateTimeOffset now)
+    /// <summary>
+    /// Imports the package's notification templates that the tenant does not have yet (matched by code). Templates the
+    /// tenant already has are never overwritten, so edits made on the templates screen are kept.
+    /// </summary>
+    public static async Task<int> SeedMissingTemplatesAsync(ITenantDbContext db, TenantConfiguration config, string createdBy, DateTimeOffset now, CancellationToken ct)
     {
-        foreach (var seed in config.Notifications.Templates)
+        var existing = (await db.NotificationTemplates.Select(t => t.Code).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
+        var added = 0;
+        foreach (var seed in config.Notifications.Templates.Where(t => !existing.Contains(t.Code)))
         {
+            added++;
             var t = new NotificationTemplate
             {
                 Code = seed.Code, Name = seed.Name, EventCode = seed.Event, Channel = seed.Channel, Language = seed.Language,
@@ -132,6 +139,7 @@ public sealed class TenantProvisioningService(
                 ChangeNote = "Imported from configuration package"
             });
         }
+        return added;
     }
 }
 

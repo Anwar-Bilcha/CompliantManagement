@@ -216,7 +216,7 @@ export interface ClientConfiguration {
   calendar: 'ethiopic' | 'gregory'; timezone: string;
 }
 ```
-Navigation keys/paths/icons: `dashboard` `/dashboard` `layout-dashboard`; `tasks` `/tasks` `inbox`; `complaints` `/complaints` `file-text`; `reports` `/reports` `bar-chart-3`; `admin-users` `/admin/users` `users`; `admin-roles` `/admin/roles` `key-round`; `admin-configuration` `/admin/configuration` `settings`; `admin-notification-templates` `/admin/notification-templates` `mail`; `admin-audit` `/admin/audit` `shield-check`; `platform-tenants` `/platform/tenants` `building-2`. Icons are lucide icon names.
+Navigation keys/paths/icons: `dashboard` `/dashboard` `layout-dashboard`; `tasks` `/tasks` `inbox`; `complaints` `/complaints` `file-text`; `reports` `/reports` `bar-chart-3`; `admin-users` `/admin/users` `users`; `admin-roles` `/admin/roles` `key-round`; `admin-configuration` `/admin/configuration` `settings`; `admin-notification-templates` `/admin/notification-templates` `mail`; `admin-audit` `/admin/audit` `shield-check`; `platform-tenants` `/platform/tenants` `building-2`; `platform-integrations` `/platform/integrations` `plug`. Icons are lucide icon names.
 
 ## Lookups
 
@@ -871,6 +871,33 @@ export interface TenantSummary { tenantId: string; name: string; status: 'Active
 | POST | `/api/v1/platform/tenants/{id}/configuration/validate` | → `ValidationReport` (active version) |
 
 Platform administrators can manage tenants but have **no** access to tenant case records.
+
+### Email and SMS integrations (platform token, no tenant header)
+
+`scope` is `platform` (the default for every tenant) or a tenant id (that tenant only). `channel` is `email` or `sms`.
+
+```ts
+export interface IntegrationFieldDef { key: string; type: 'text' | 'password' | 'number' | 'email' | 'url' | 'phone' | 'select' | 'textarea'; required: boolean; secret: boolean; default?: string | null; options?: string[] | null; visibleWhenField?: string | null; visibleWhenValues?: string[] | null; min?: number | null; max?: number | null }
+export interface IntegrationOverview {
+  catalog: { channel: 'email' | 'sms'; providers: { code: string; delivers: boolean; fields: IntegrationFieldDef[] }[] }[];
+  scopes: { scope: string; name: string; status?: string | null }[];
+  // source: tenant | platform | package | default
+  items: { scope: string; channel: 'email' | 'sms'; provider: string; source: string; hasOverride: boolean; overrideEnabled?: boolean | null; lastTestedAt?: string | null; lastTestSucceeded?: boolean | null }[];
+}
+export interface IntegrationSetting {
+  scope: string; channel: 'email' | 'sms'; exists: boolean; provider: string; isEnabled: boolean;
+  settings: Record<string, string | null>; secrets: Record<string, boolean>;   // secret values are never returned
+  updatedAt?: string | null; updatedBy?: string | null; lastTestedAt?: string | null; lastTestSucceeded?: boolean | null; lastTestMessage?: string | null;
+  effectiveProvider: string; effectiveSource: string;
+}
+```
+| Method | Path | Body → Response |
+|---|---|---|
+| GET | `/api/v1/platform/integrations` | → `IntegrationOverview` |
+| GET | `/api/v1/platform/integrations/{channel}?scope=` | → `IntegrationSetting` |
+| PUT | `/api/v1/platform/integrations/{channel}?scope=` | `{ provider, isEnabled, settings: Record<string,string>, secrets: Record<string,string> }` → `IntegrationSetting`. An omitted secret keeps the stored value, and `""` clears it. Field errors use the setting key as `field`. |
+| DELETE | `/api/v1/platform/integrations/{channel}?scope=` | → 204 (the scope falls back to the platform default or the tenant package) |
+| POST | `/api/v1/platform/integrations/{channel}/test?scope=` | `{ mode: 'verify' \| 'send', recipient? }` → `{ succeeded, message, testedAt }`. Uses the saved settings. |
 
 ## Additional conventions (agreed during integration)
 

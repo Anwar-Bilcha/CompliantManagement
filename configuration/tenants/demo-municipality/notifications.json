@@ -4,11 +4,14 @@
   "designatedEmail": null,
   "additionalRecipients": [],
   "events": [
-    { "code": "complaint-submitted", "enabled": true, "channels": ["email"], "recipients": ["complainant"] },
-    { "code": "complaint-assigned", "enabled": true, "channels": ["in-app"], "recipients": ["responsible-role"] },
-    { "code": "complaint-rejected", "enabled": true, "channels": ["email"], "recipients": ["complainant"] },
+    { "code": "complaint-submitted", "enabled": true, "channels": ["email", "sms"], "recipients": ["complainant"] },
+    { "code": "complaint-assigned", "enabled": true, "channels": ["in-app", "email", "sms"], "recipients": ["responsible-role"] },
+    { "code": "complaint-rejected", "enabled": true, "channels": ["email", "sms"], "recipients": ["complainant"] },
+    { "code": "case-forwarded", "enabled": true, "channels": ["in-app", "email", "sms"], "recipients": ["responsible-role"] },
     { "code": "complaint-closed", "enabled": true, "channels": ["email", "sms"], "recipients": ["complainant"] },
-    { "code": "deadline-exceeded", "enabled": true, "channels": ["in-app"], "recipients": ["responsible-role"] }
+    { "code": "complaint-reopened", "enabled": true, "channels": ["in-app", "email", "sms"], "recipients": ["complainant", "responsible-role"] },
+    { "code": "deadline-approaching", "enabled": true, "channels": ["in-app", "email", "sms"], "recipients": ["responsible-role"] },
+    { "code": "deadline-exceeded", "enabled": true, "channels": ["in-app", "email", "sms"], "recipients": ["responsible-role"] }
   ],
   "templates": [
     { "code": "submitted-email-en", "name": "Request received (email)", "event": "complaint-submitted", "channel": "email", "language": "en", "recipients": ["complainant"],
@@ -23,6 +26,83 @@
     { "code": "closed-sms-en", "name": "Request resolved (SMS)", "event": "complaint-closed", "channel": "sms", "language": "en", "recipients": ["complainant"],
       "body": "Riverside: request {ReferenceNumber} is resolved. Thank you." },
     { "code": "overdue-inapp-en", "name": "Request overdue", "event": "deadline-exceeded", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
-      "subject": "Overdue: {ComplaintReference}", "body": "{CurrentStage} for {ComplaintReference} was due {ResponseDeadline}." }
+      "subject": "Overdue: {ComplaintReference}", "body": "{CurrentStage} for {ComplaintReference} was due {ResponseDeadline}." },
+    {
+      "code": "submitted-sms-en", "name": "Request received (SMS, English)", "event": "complaint-submitted", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "{InstitutionName}: we received your request {ReferenceNumber}. Tracking code: {TrackingCode}."
+    },
+    {
+      "code": "assigned-email-en", "name": "New request for your department (Email, English)", "event": "complaint-assigned", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "New request {ComplaintReference}",
+      "body": "A new request {ComplaintReference} ({ComplaintCategory}) has been routed to {AssignedUnitName}.\n\nDue: {ResponseDeadline}\n\nSign in to the staff area to open the request.\n\n{InstitutionName}"
+    },
+    {
+      "code": "assigned-sms-en", "name": "New request for your department (SMS, English)", "event": "complaint-assigned", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "{InstitutionName}: new request {ComplaintReference} ({ComplaintCategory}) for {AssignedUnitName}. Due {ResponseDeadline}."
+    },
+    {
+      "code": "rejected-sms-en", "name": "Request declined (SMS, English)", "event": "complaint-rejected", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "{InstitutionName}: we are unable to take request {ReferenceNumber} forward. Contact us for details."
+    },
+    {
+      "code": "forwarded-inapp-en", "name": "Request waiting for action (In-app, English)", "event": "case-forwarded", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Request {ComplaintReference} is waiting for you",
+      "body": "{ComplaintCategory} request is now at {CurrentStage}. Due {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "forwarded-email-en", "name": "Request waiting for action (Email, English)", "event": "case-forwarded", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Request {ComplaintReference} is waiting for you",
+      "body": "Request {ComplaintReference} ({ComplaintCategory}) is now at the {CurrentStage} step and is waiting for your action.\n\nDue: {ResponseDeadline}\n\nSign in to the staff area to open the request.\n\n{InstitutionName}"
+    },
+    {
+      "code": "forwarded-sms-en", "name": "Request waiting for action (SMS, English)", "event": "case-forwarded", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "{InstitutionName}: request {ComplaintReference} is at {CurrentStage} and waiting for you. Due {ResponseDeadline}."
+    },
+    {
+      "code": "reopened-email-en", "name": "Request reopened (Email, English)", "event": "complaint-reopened", "channel": "email", "language": "en", "recipients": ["complainant"],
+      "subject": "Request {ReferenceNumber} reopened",
+      "body": "Hello {ComplainantName},\n\nYour request {ReferenceNumber} has been reopened and we are looking at it again.\n\n{InstitutionName}"
+    },
+    {
+      "code": "reopened-sms-en", "name": "Request reopened (SMS, English)", "event": "complaint-reopened", "channel": "sms", "language": "en", "recipients": ["complainant"],
+      "body": "{InstitutionName}: your request {ReferenceNumber} has been reopened."
+    },
+    {
+      "code": "reopened-inapp-en", "name": "Request reopened (staff) (In-app, English)", "event": "complaint-reopened", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Request {ReferenceNumber} reopened",
+      "body": "Request {ReferenceNumber} has been reopened and is at {CurrentStage}. Due {ResponseDeadline}. {Remarks}"
+    },
+    {
+      "code": "reopened-staff-email-en", "name": "Request reopened (staff) (Email, English)", "event": "complaint-reopened", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Request {ReferenceNumber} reopened",
+      "body": "Request {ReferenceNumber} has been reopened and is waiting for action at the {CurrentStage} step.\n\nDue: {ResponseDeadline}\n\nSign in to the staff area to open the request.\n\n{InstitutionName}"
+    },
+    {
+      "code": "reopened-staff-sms-en", "name": "Request reopened (staff) (SMS, English)", "event": "complaint-reopened", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "{InstitutionName}: request {ReferenceNumber} was reopened and is waiting at {CurrentStage}."
+    },
+    {
+      "code": "due-soon-inapp-en", "name": "Request due soon (In-app, English)", "event": "deadline-approaching", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Due soon: {ComplaintReference}",
+      "body": "{CurrentStage} for {ComplaintReference} is due {ResponseDeadline}."
+    },
+    {
+      "code": "due-soon-email-en", "name": "Request due soon (Email, English)", "event": "deadline-approaching", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Due soon: {ComplaintReference}",
+      "body": "The {CurrentStage} step of request {ComplaintReference} is due on {ResponseDeadline}.\n\nSign in to the staff area to open the request.\n\n{InstitutionName}"
+    },
+    {
+      "code": "due-soon-sms-en", "name": "Request due soon (SMS, English)", "event": "deadline-approaching", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "{InstitutionName}: {CurrentStage} for request {ComplaintReference} is due {ResponseDeadline}."
+    },
+    {
+      "code": "overdue-email-en", "name": "Request overdue (Email, English)", "event": "deadline-exceeded", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "Overdue: {ComplaintReference}",
+      "body": "The {CurrentStage} step of request {ComplaintReference} was due on {ResponseDeadline} and is now overdue.\n\nSign in to the staff area to open the request.\n\n{InstitutionName}"
+    },
+    {
+      "code": "overdue-sms-en", "name": "Request overdue (SMS, English)", "event": "deadline-exceeded", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "{InstitutionName}: request {ComplaintReference} is overdue ({CurrentStage} was due {ResponseDeadline})."
+    }
   ]
 }

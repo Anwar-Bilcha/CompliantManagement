@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Gcmp.Application.Abstractions;
+using Gcmp.Application.Platform;
 using Gcmp.Application.Common;
 using Gcmp.Application.Complaints;
 using Gcmp.Application.ConfigurationEngine;
@@ -439,6 +440,12 @@ public sealed class ConfigurationAdminService(
         if (seeded > 0)
         {
             audit.Record("roles.seeded", "ConfigurationVersion", id.ToString(), new { count = seeded });
+            await db.SaveChangesAsync(ct);
+        }
+        var templates = await TenantProvisioningService.SeedMissingTemplatesAsync(db, activated, u.UserName, now, ct);
+        if (templates > 0)
+        {
+            audit.Record("notification-templates.imported", "ConfigurationVersion", id.ToString(), new { count = templates });
             await db.SaveChangesAsync(ct);
         }
         return Detail(version);

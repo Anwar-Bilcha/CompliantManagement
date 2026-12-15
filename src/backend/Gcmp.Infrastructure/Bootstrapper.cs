@@ -21,16 +21,12 @@ namespace Gcmp.Infrastructure;
 /// </summary>
 public sealed class Bootstrapper(
     PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, ITenantScopeFactory scopes,
-    PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData,
+    PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData, DatabaseMigrator migrator,
     IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger)
 {
     public async Task RunAsync(CancellationToken ct)
     {
-        if (dbOptions.AutoCreate)
-        {
-            TenantDatabaseManager.EnsureSqliteDirectory(platformDb.Database.GetConnectionString() ?? "");
-            await platformDb.Database.EnsureCreatedAsync(ct);
-        }
+        await migrator.MigrateAsync(platformDb, "platform", dbOptions.AutoMigrate, ct);
         var seed = seedOptions.Value;
         if (seed.Enabled && seed.DefaultPassword is { Length: > 0 } && !await platformDb.PlatformUsers.AnyAsync(ct))
         {
@@ -66,7 +62,7 @@ public sealed class Bootstrapper(
         }
     }
 
-    /// <summary>Adds configuration roles that are not in the database yet (for example after an upgrade). Existing roles are never changed.</summary>
+    /// <summary>Adds configuration roles and notification templates that are not in the database yet (for example after an upgrade). Existing ones are never changed.</summary>
     private async Task SeedRolesAsync(string tenantId, CancellationToken ct)
     {
         await using var scope = scopes.CreateScope(tenantId);
@@ -74,6 +70,12 @@ public sealed class Bootstrapper(
         var config = await scope.Services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenantId, ct);
         var added = await RoleSeeder.SeedMissingAsync(db, config, platform, "system", clock.UtcNow, ct);
         if (added > 0) logger.LogInformation("Seeded {Count} roles from configuration for tenant {Tenant}.", added, tenantId);
+        var templates = await TenantProvisioningService.SeedMissingTemplatesAsync(db, config, "system", clock.UtcNow, ct);
+        if (templates > 0)
+        {
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Imported {Count} notification templates from the active configuration for tenant {Tenant}.", templates, tenantId);
+        }
     }
 
     private static List<SeedUserDef> LoadSeedUsers(string root, string tenantId)

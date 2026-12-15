@@ -14,6 +14,8 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
+// `Gcmp.Api --migrate`: apply database migrations to the platform and every tenant database, then exit.
+var migrateOnly = args.Contains("--migrate", StringComparer.OrdinalIgnoreCase);
 
 builder.Services.AddGcmp(config, builder.Environment.ContentRootPath, backgroundWorkers: config.GetValue("BackgroundWorkers", true));
 builder.Services.AddHttpContextAccessor();
@@ -30,7 +32,7 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 });
 
 var jwt = config.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
-if (Encoding.UTF8.GetByteCount(jwt.SigningKey) < 32)
+if (!migrateOnly && Encoding.UTF8.GetByteCount(jwt.SigningKey) < 32)
     throw new InvalidOperationException("Jwt:SigningKey must be configured with at least 32 bytes (use user secrets or environment variables).");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
@@ -75,6 +77,14 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).All
 builder.Services.Configure<ForwardedHeadersOptions>(o => o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
 var app = builder.Build();
+
+if (migrateOnly)
+{
+    await using var migrateScope = app.Services.CreateAsyncScope();
+    var migrated = await migrateScope.ServiceProvider.GetRequiredService<Gcmp.Infrastructure.Persistence.MigrateCommand>().RunAsync(CancellationToken.None);
+    Environment.ExitCode = migrated ? 0 : 1;
+    return;
+}
 
 await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<Bootstrapper>().RunAsync(app.Lifetime.ApplicationStopping);

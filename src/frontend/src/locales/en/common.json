@@ -30,6 +30,7 @@
     "adminTemplates": "Notification templates",
     "adminAudit": "Audit trail",
     "platformTenants": "Tenants",
+    "platformIntegrations": "Integrations",
     "home": "Home"
   },
   "actions": {
@@ -886,7 +887,146 @@
     },
     "validateConfig": "Validate configuration",
     "configValid": "The active configuration is valid.",
-    "configInvalid": "The active configuration has {{count}} errors."
+    "configInvalid": "The active configuration has {{count}} errors.",
+    "integrations": {
+      "title": "Integrations",
+      "description": "The email server and SMS gateway used to send notifications. Set a platform default for all tenants and, where needed, a different provider for one tenant.",
+      "summaryTitle": "Where messages go now",
+      "columns": {
+        "scope": "Applies to",
+        "email": "Email",
+        "sms": "SMS"
+      },
+      "platformDefault": "Platform default (all tenants)",
+      "sources": {
+        "tenant": "tenant setting",
+        "platform": "platform default",
+        "package": "tenant configuration package",
+        "default": "not configured"
+      },
+      "notSet": "Not set",
+      "scopeLabel": "Settings for",
+      "scopeHelp": "A tenant's own settings replace the platform default for that tenant only.",
+      "channels": {
+        "email": "Email",
+        "sms": "SMS"
+      },
+      "provider": "Provider",
+      "providers": {
+        "log": "Development log (no delivery)",
+        "smtp": "SMTP mail server",
+        "afromessage": "AfroMessage",
+        "twilio": "Twilio",
+        "africastalking": "Africa's Talking",
+        "http": "Custom HTTP gateway"
+      },
+      "providerHelp": {
+        "log": "Messages are only written to the application log. Use this for development and testing.",
+        "smtp": "Any mail server or service that accepts SMTP, such as Gmail, Microsoft 365 or a government mail server.",
+        "afromessage": "Ethiopian SMS gateway (afromessage.com). Needs an API token from your AfroMessage account.",
+        "twilio": "International SMS provider. Needs the account SID, the auth token and a sender number or messaging service.",
+        "africastalking": "SMS provider for African mobile networks. For testing, use the sandbox environment with the user name 'sandbox'.",
+        "http": "Any SMS API that accepts an HTTP request. Describe the request with the placeholders {to}, {toDigits}, {message} and {sender}."
+      },
+      "enabled": "Use these settings",
+      "enabledHelp": "When switched off, the platform default or the tenant's configuration package is used instead.",
+      "fields": {
+        "host": "Server host",
+        "port": "Port",
+        "encryption": "Encryption",
+        "userName": "User name",
+        "password": "Password",
+        "fromAddress": "Sender address",
+        "fromName": "Sender name",
+        "replyTo": "Reply-to address",
+        "timeoutSeconds": "Timeout (seconds)",
+        "redirectTo": "Send every message to (testing only)",
+        "token": "API token",
+        "identifierId": "Identifier ID",
+        "senderName": "Sender name",
+        "baseUrl": "API address",
+        "accountSid": "Account SID",
+        "authToken": "Auth token",
+        "from": "Sender number or messaging service SID",
+        "apiKey": "API key",
+        "senderId": "Sender ID",
+        "environment": "Environment",
+        "url": "Request address (URL)",
+        "method": "HTTP method",
+        "contentType": "Body format",
+        "bodyTemplate": "Request body",
+        "authType": "Authentication",
+        "headerName": "Header name",
+        "successContains": "A successful response contains",
+        "messageIdPath": "Message ID in the response",
+        "defaultCountryCode": "Default country code"
+      },
+      "fieldHelp": {
+        "host": "For Gmail: smtp.gmail.com.",
+        "port": "587 for STARTTLS, 465 for SSL/TLS.",
+        "userName": "Usually the full email address of the sending account.",
+        "password": "For Gmail, use an app password (Google account, Security, App passwords).",
+        "fromAddress": "An address the account is allowed to send from. Gmail always sends from the signed-in account.",
+        "fromName": "Leave empty to use each tenant's name.",
+        "redirectTo": "Every message goes here instead of to the real recipient, with the real recipient noted. Leave empty in production.",
+        "identifierId": "Optional. The identifier configured in your AfroMessage account.",
+        "senderName": "Optional. A sender name approved for your account.",
+        "senderId": "Optional. A sender ID approved for your account.",
+        "bodyTemplate": "Use {to}, {toDigits}, {message} and {sender}. Values are escaped automatically.",
+        "url": "For GET requests, put {to} and {message} in the address.",
+        "successContains": "Optional. Text the response must contain for the message to count as sent.",
+        "messageIdPath": "Optional. A dotted path such as response.message_id.",
+        "defaultCountryCode": "Added to national numbers: 251 turns 0911223344 into +251911223344.",
+        "from": "A phone number such as +15005550006, or a messaging service SID starting with MG.",
+        "environment": "Sandbox messages are not delivered to phones; use it to test the connection."
+      },
+      "options": {
+        "encryption": {
+          "starttls": "STARTTLS (port 587)",
+          "ssl": "SSL/TLS (port 465)",
+          "none": "None"
+        },
+        "environment": {
+          "live": "Live",
+          "sandbox": "Sandbox"
+        },
+        "method": {
+          "POST": "POST",
+          "GET": "GET"
+        },
+        "contentType": {
+          "json": "JSON",
+          "form": "Form (URL-encoded)"
+        },
+        "authType": {
+          "none": "None",
+          "bearer": "Bearer token",
+          "header": "API key header",
+          "basic": "User name and password (Basic)"
+        }
+      },
+      "secretSet": "Saved. Leave empty to keep the current value.",
+      "usingNow": "Messages are delivered through {{provider}} ({{source}}).",
+      "noOverride": "{{name}} has no settings of its own. Save settings here to give it its own provider.",
+      "noPlatformDefault": "No platform default is set, so each tenant uses its configuration package (the development log unless it says otherwise).",
+      "saved": "The settings have been saved.",
+      "removed": "The settings have been removed.",
+      "remove": "Remove settings",
+      "confirmRemoveTitle": "Remove these settings?",
+      "confirmRemove": "Messages for {{name}} will then use the platform default or the tenant's configuration package.",
+      "verify": "Check connection",
+      "sendTest": "Send test message",
+      "testTitle": "Send a test message",
+      "testHelp": "A short test message is sent with the saved settings.",
+      "recipientEmail": "Email address",
+      "recipientSms": "Phone number",
+      "send": "Send",
+      "testSucceeded": "Test succeeded",
+      "testFailed": "Test failed",
+      "lastTest": "Last test: {{time}}",
+      "updated": "Last changed {{time}} by {{user}}",
+      "unsaved": "Save your changes before testing them."
+    }
   },
   "offline": {
     "banner": "You are offline. You can keep reading this page, but changes cannot be saved until the connection returns.",

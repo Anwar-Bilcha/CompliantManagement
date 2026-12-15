@@ -30,6 +30,7 @@
     "adminTemplates": "የማሳወቂያ አብነቶች",
     "adminAudit": "የኦዲት መዝገብ",
     "platformTenants": "ተቋማት",
+    "platformIntegrations": "ውህደቶች",
     "home": "መነሻ"
   },
   "actions": {
@@ -886,7 +887,146 @@
     },
     "validateConfig": "ውቅረቱን አረጋግጥ",
     "configValid": "በሥራ ላይ ያለው ውቅረት ትክክለኛ ነው።",
-    "configInvalid": "በሥራ ላይ ያለው ውቅረት {{count}} ስህተቶች አሉት።"
+    "configInvalid": "በሥራ ላይ ያለው ውቅረት {{count}} ስህተቶች አሉት።",
+    "integrations": {
+      "title": "ውህደቶች",
+      "description": "ማሳወቂያዎችን ለመላክ የሚያገለግሉ የኢሜይል አገልጋይና የኤስኤምኤስ መግቢያ። ለሁሉም ተቋማት የሥርዓት ነባሪ ያዘጋጁ፤ አስፈላጊ ሲሆን ለአንድ ተቋም የተለየ አቅራቢ ይምረጡ።",
+      "summaryTitle": "መልእክቶች አሁን የሚላኩበት መንገድ",
+      "columns": {
+        "scope": "የሚመለከተው",
+        "email": "ኢሜይል",
+        "sms": "ኤስኤምኤስ"
+      },
+      "platformDefault": "የሥርዓት ነባሪ (ሁሉም ተቋማት)",
+      "sources": {
+        "tenant": "የተቋሙ ቅንብር",
+        "platform": "የሥርዓት ነባሪ",
+        "package": "የተቋሙ የውቅረት ጥቅል",
+        "default": "አልተዋቀረም"
+      },
+      "notSet": "አልተዘጋጀም",
+      "scopeLabel": "ቅንብሩ የሚመለከተው",
+      "scopeHelp": "የአንድ ተቋም የራሱ ቅንብር ለዚያ ተቋም ብቻ የሥርዓቱን ነባሪ ይተካል።",
+      "channels": {
+        "email": "ኢሜይል",
+        "sms": "ኤስኤምኤስ"
+      },
+      "provider": "አቅራቢ",
+      "providers": {
+        "log": "የልማት መዝገብ (አይላክም)",
+        "smtp": "የSMTP ኢሜይል አገልጋይ",
+        "afromessage": "AfroMessage",
+        "twilio": "Twilio",
+        "africastalking": "Africa's Talking",
+        "http": "ብጁ የHTTP መግቢያ"
+      },
+      "providerHelp": {
+        "log": "መልእክቶች በመተግበሪያው መዝገብ ላይ ብቻ ይጻፋሉ። ለልማትና ለሙከራ ይጠቀሙበት።",
+        "smtp": "SMTP የሚቀበል ማንኛውም የኢሜይል አገልጋይ ወይም አገልግሎት፤ ለምሳሌ Gmail፣ Microsoft 365 ወይም የመንግሥት ኢሜይል አገልጋይ።",
+        "afromessage": "የኢትዮጵያ የኤስኤምኤስ መግቢያ (afromessage.com)። ከAfroMessage መለያዎ የሚገኝ የAPI ቶከን ያስፈልጋል።",
+        "twilio": "ዓለም አቀፍ የኤስኤምኤስ አቅራቢ። የመለያ SID፣ የማረጋገጫ ቶከንና የላኪ ቁጥር ወይም የመልእክት አገልግሎት ያስፈልጋል።",
+        "africastalking": "ለአፍሪካ የሞባይል ኔትወርኮች የኤስኤምኤስ አቅራቢ። ለሙከራ የsandbox አካባቢን ከተጠቃሚ ስም 'sandbox' ጋር ይጠቀሙ።",
+        "http": "የHTTP ጥያቄ የሚቀበል ማንኛውም የኤስኤምኤስ API። ጥያቄውን {to}፣ {toDigits}፣ {message} እና {sender} በሚሉት ቦታ ያዢዎች ይግለጹ።"
+      },
+      "enabled": "እነዚህን ቅንብሮች ተጠቀም",
+      "enabledHelp": "ሲጠፋ በምትኩ የሥርዓቱ ነባሪ ወይም የተቋሙ የውቅረት ጥቅል ጥቅም ላይ ይውላል።",
+      "fields": {
+        "host": "የአገልጋይ አድራሻ",
+        "port": "ፖርት",
+        "encryption": "ምስጠራ",
+        "userName": "የተጠቃሚ ስም",
+        "password": "የይለፍ ቃል",
+        "fromAddress": "የላኪ አድራሻ",
+        "fromName": "የላኪ ስም",
+        "replyTo": "የምላሽ አድራሻ",
+        "timeoutSeconds": "የጥበቃ ጊዜ (ሰከንድ)",
+        "redirectTo": "ሁሉንም መልእክቶች ወደዚህ ላክ (ለሙከራ ብቻ)",
+        "token": "የAPI ቶከን",
+        "identifierId": "የመለያ መታወቂያ",
+        "senderName": "የላኪ ስም",
+        "baseUrl": "የAPI አድራሻ",
+        "accountSid": "የመለያ SID",
+        "authToken": "የማረጋገጫ ቶከን",
+        "from": "የላኪ ቁጥር ወይም የመልእክት አገልግሎት SID",
+        "apiKey": "የAPI ቁልፍ",
+        "senderId": "የላኪ መታወቂያ",
+        "environment": "አካባቢ",
+        "url": "የጥያቄ አድራሻ (URL)",
+        "method": "የHTTP ዘዴ",
+        "contentType": "የይዘት ቅርጸት",
+        "bodyTemplate": "የጥያቄው ይዘት",
+        "authType": "ማረጋገጫ",
+        "headerName": "የራስጌ ስም",
+        "successContains": "የተሳካ ምላሽ የሚይዘው ጽሑፍ",
+        "messageIdPath": "በምላሹ ውስጥ የመልእክት መለያው ቦታ",
+        "defaultCountryCode": "ነባሪ የአገር ኮድ"
+      },
+      "fieldHelp": {
+        "host": "ለGmail፦ smtp.gmail.com።",
+        "port": "ለSTARTTLS 587፣ ለSSL/TLS 465።",
+        "userName": "አብዛኛውን ጊዜ የላኪው መለያ ሙሉ የኢሜይል አድራሻ።",
+        "password": "ለGmail የመተግበሪያ የይለፍ ቃል ይጠቀሙ (የGoogle መለያ፣ ደህንነት፣ የመተግበሪያ የይለፍ ቃሎች)።",
+        "fromAddress": "መለያው እንዲልክበት የተፈቀደ አድራሻ። Gmail ሁልጊዜ ከገባው መለያ ይልካል።",
+        "fromName": "የእያንዳንዱን ተቋም ስም ለመጠቀም ባዶ ይተዉት።",
+        "redirectTo": "ሁሉም መልእክቶች ከትክክለኛው ተቀባይ ይልቅ ወደዚህ ይላካሉ፤ ትክክለኛው ተቀባይ ይጠቀሳል። በሥራ ላይ ባዶ ይተዉት።",
+        "identifierId": "አማራጭ። በAfroMessage መለያዎ የተዘጋጀው መለያ።",
+        "senderName": "አማራጭ። ለመለያዎ የጸደቀ የላኪ ስም።",
+        "senderId": "አማራጭ። ለመለያዎ የጸደቀ የላኪ መታወቂያ።",
+        "bodyTemplate": "{to}፣ {toDigits}፣ {message} እና {sender} ይጠቀሙ። እሴቶቹ በራስ-ሰር ይስተካከላሉ።",
+        "url": "ለGET ጥያቄዎች {to} እና {message} በአድራሻው ውስጥ ያስገቡ።",
+        "successContains": "አማራጭ። መልእክቱ እንደተላከ እንዲቆጠር ምላሹ መያዝ ያለበት ጽሑፍ።",
+        "messageIdPath": "አማራጭ። እንደ response.message_id ያለ በነጥብ የተለየ መንገድ።",
+        "defaultCountryCode": "ለአገር ውስጥ ቁጥሮች ይጨመራል፦ 251 ቁጥሩን 0911223344 ወደ +251911223344 ይቀይራል።",
+        "from": "እንደ +15005550006 ያለ ስልክ ቁጥር ወይም በMG የሚጀምር የመልእክት አገልግሎት SID።",
+        "environment": "የsandbox መልእክቶች ወደ ስልክ አይደርሱም፤ ግንኙነቱን ለመሞከር ይጠቀሙበት።"
+      },
+      "options": {
+        "encryption": {
+          "starttls": "STARTTLS (ፖርት 587)",
+          "ssl": "SSL/TLS (ፖርት 465)",
+          "none": "የለም"
+        },
+        "environment": {
+          "live": "የቀጥታ",
+          "sandbox": "Sandbox"
+        },
+        "method": {
+          "POST": "POST",
+          "GET": "GET"
+        },
+        "contentType": {
+          "json": "JSON",
+          "form": "ቅጽ (URL-encoded)"
+        },
+        "authType": {
+          "none": "የለም",
+          "bearer": "Bearer ቶከን",
+          "header": "የAPI ቁልፍ ራስጌ",
+          "basic": "የተጠቃሚ ስምና የይለፍ ቃል (Basic)"
+        }
+      },
+      "secretSet": "ተቀምጧል። ያለውን እሴት ለማቆየት ባዶ ይተዉት።",
+      "usingNow": "መልእክቶች በ{{provider}} ይላካሉ ({{source}})።",
+      "noOverride": "{{name}} የራሱ ቅንብር የለውም። የራሱን አቅራቢ ለመስጠት እዚህ ቅንብሮችን ያስቀምጡ።",
+      "noPlatformDefault": "የሥርዓት ነባሪ አልተዘጋጀም፤ ስለዚህ እያንዳንዱ ተቋም የውቅረት ጥቅሉን ይጠቀማል (ሌላ ካልተገለጸ የልማት መዝገብ)።",
+      "saved": "ቅንብሮቹ ተቀምጠዋል።",
+      "removed": "ቅንብሮቹ ተወግደዋል።",
+      "remove": "ቅንብሮቹን አስወግድ",
+      "confirmRemoveTitle": "እነዚህ ቅንብሮች ይወገዱ?",
+      "confirmRemove": "ከዚያ በኋላ የ{{name}} መልእክቶች የሥርዓቱን ነባሪ ወይም የተቋሙን የውቅረት ጥቅል ይጠቀማሉ።",
+      "verify": "ግንኙነቱን አረጋግጥ",
+      "sendTest": "የሙከራ መልእክት ላክ",
+      "testTitle": "የሙከራ መልእክት ይላኩ",
+      "testHelp": "በተቀመጡት ቅንብሮች አጭር የሙከራ መልእክት ይላካል።",
+      "recipientEmail": "የኢሜይል አድራሻ",
+      "recipientSms": "ስልክ ቁጥር",
+      "send": "ላክ",
+      "testSucceeded": "ሙከራው ተሳክቷል",
+      "testFailed": "ሙከራው አልተሳካም",
+      "lastTest": "የመጨረሻ ሙከራ፦ {{time}}",
+      "updated": "ለመጨረሻ ጊዜ የተቀየረው {{time}} በ{{user}}",
+      "unsaved": "ከመሞከርዎ በፊት ለውጦችዎን ያስቀምጡ።"
+    }
   },
   "offline": {
     "banner": "ከመስመር ውጭ ነዎት። ይህን ገጽ ማንበብ መቀጠል ይችላሉ፤ ግንኙነቱ እስኪመለስ ድረስ ግን ለውጦችን ማስቀመጥ አይቻልም።",

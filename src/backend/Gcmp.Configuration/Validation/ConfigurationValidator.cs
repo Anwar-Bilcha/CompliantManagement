@@ -45,6 +45,7 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
         ValidateAppealRules(config, ctx);
         ValidateCalendars(config, ctx);
         ValidateNotifications(config, ctx);
+        ValidateIntegrations(config, ctx);
         ValidateDocuments(config, ctx);
         ValidateReporting(config, ctx);
         ValidateUi(config, ctx);
@@ -458,7 +459,7 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
                 foreach (var r in t.Roles.Where(r => c.Role(r) is null)) ctx.Error(s, $"{tp}.roles", "reference.invalid", $"Role '{r}' is not defined.");
                 if (t.Permission is not null && !platform.IsKnownPermission(t.Permission)) ctx.Error(s, $"{tp}.permission", "permission.unknown", $"Permission '{t.Permission}' is not in the platform catalog.");
                 if (!TransitionDef.Tones.Contains(t.Tone)) ctx.Error(s, $"{tp}.tone", "value.invalid", $"Tone '{t.Tone}' is not supported.");
-                if (t.Notify is not null && !events.Contains(t.Notify)) ctx.Error(s, $"{tp}.notify", "reference.invalid", $"Notification event '{t.Notify}' is not supported.");
+                foreach (var ev in t.Notify.Where(ev => !events.Contains(ev))) ctx.Error(s, $"{tp}.notify", "reference.invalid", $"Notification event '{ev}' is not supported.");
                 if (t.Checklist is not null && c.Checklist(t.Checklist) is null) ctx.Error(s, $"{tp}.checklist", "reference.invalid", $"Checklist '{t.Checklist}' is not defined.");
                 if (t.Confirm is not null) ctx.RequireText(s, $"{tp}.confirm.message", t.Confirm.Message, c.Tenant.DefaultLanguage, "Confirmation message");
 
@@ -570,10 +571,34 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
             foreach (var ch in e.Channels.Where(ch => !channels.Contains(ch))) ctx.Error(s, $"{p}.channels", "channel.unknown", $"Channel '{ch}' is not supported.");
             foreach (var r in e.Recipients.Where(r => !recipients.Contains(r))) ctx.Error(s, $"{p}.recipients", "recipient.unknown", $"Recipient type '{r}' is not supported.");
         }
+        foreach (var e in c.Notifications.Events.Where(e => e.Enabled))
+            foreach (var ch in e.Channels.Where(channels.Contains))
+                foreach (var r in e.Recipients.Where(r => recipients.Contains(r) && Reachable(ch, r)))
+                    if (!c.Notifications.Templates.Any(t => t.Event == e.Code && t.Channel == ch && t.Recipients.Contains(r)))
+                        ctx.Warn(s, $"events[{e.Code}]", "template.missing", $"No {ch} template is defined for recipient '{r}', so they will not receive this notification by {ch}.");
         ctx.Unique(s, "templates", c.Notifications.Templates, t => t.Code, "template");
         foreach (var t in c.Notifications.Templates)
             foreach (var issue in ValidateTemplate(t.Event, t.Channel, t.Language, t.Subject, t.Body, t.Recipients, c))
                 ctx.Error(s, $"templates[{t.Code}]", issue.Code, issue.Message);
+    }
+
+    /// <summary>Recipient types that can be reached on a channel (external addresses have no in-app inbox or phone).</summary>
+    private static bool Reachable(string channel, string recipient) => (channel, recipient) switch
+    {
+        ("in-app", "complainant" or "designated-email" or "additional-recipient") => false,
+        ("sms", "designated-email" or "additional-recipient") => false,
+        _ => true
+    };
+
+    private static void ValidateIntegrations(TenantConfiguration c, Ctx ctx)
+    {
+        const string s = "integrations";
+        if (IntegrationCatalog.Find(IntegrationCatalog.Sms, c.Integrations.Sms.Provider) is null)
+            ctx.Error(s, "sms.provider", "value.invalid", $"SMS provider '{c.Integrations.Sms.Provider}' is not supported. Use one of: {string.Join(", ", IntegrationCatalog.ProviderCodes(IntegrationCatalog.Sms))}.");
+        if (IntegrationCatalog.Find(IntegrationCatalog.Email, c.Integrations.Email.Provider) is null)
+            ctx.Error(s, "email.provider", "value.invalid", $"Email provider '{c.Integrations.Email.Provider}' is not supported. Use one of: {string.Join(", ", IntegrationCatalog.ProviderCodes(IntegrationCatalog.Email))}.");
+        if (c.Integrations.Email.FromAddress is { Length: > 0 } from && !Regex.IsMatch(from, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            ctx.Error(s, "email.fromAddress", "value.invalid", $"'{from}' is not a valid email address.");
     }
 
     /// <summary>Shared template validation used by configuration validation and the template editor.</summary>

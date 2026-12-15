@@ -5,5 +5,8 @@
   <Project Path="Gcmp.Configuration/Gcmp.Configuration.csproj" />
   <Project Path="Gcmp.Domain/Gcmp.Domain.csproj" />
   <Project Path="Gcmp.Infrastructure/Gcmp.Infrastructure.csproj" />
+  <Project Path="Gcmp.Migrations.PostgreSQL/Gcmp.Migrations.PostgreSQL.csproj" />
+  <Project Path="Gcmp.Migrations.Sqlite/Gcmp.Migrations.Sqlite.csproj" />
+  <Project Path="Gcmp.Migrations.SqlServer/Gcmp.Migrations.SqlServer.csproj" />
   <Project Path="Gcmp.SharedKernel/Gcmp.SharedKernel.csproj" />
 </Solution>

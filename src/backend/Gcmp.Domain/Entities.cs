@@ -90,6 +90,32 @@ public sealed class PlatformAuditRecord
     public string? IpAddress { get; set; }
 }
 
+/// <summary>
+/// A delivery integration (email server or SMS gateway) managed by platform administrators. Scope
+/// <see cref="PlatformScope"/> is the default for every tenant; any other scope is a tenant id and overrides the default
+/// for that tenant. Secret values are stored encrypted in <see cref="ProtectedSecrets"/> and never returned by the API.
+/// </summary>
+public sealed class IntegrationSetting
+{
+    public const string PlatformScope = "*";
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Scope { get; set; } = PlatformScope;
+    /// <summary>email | sms</summary>
+    public string Channel { get; set; } = "";
+    public string Provider { get; set; } = "";
+    public bool IsEnabled { get; set; } = true;
+    /// <summary>Non-secret settings as a JSON object of strings.</summary>
+    public string SettingsJson { get; set; } = "{}";
+    /// <summary>Secret settings as a JSON object, encrypted with ASP.NET Core Data Protection.</summary>
+    public string? ProtectedSecrets { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public string? UpdatedBy { get; set; }
+    public DateTimeOffset? LastTestedAt { get; set; }
+    public bool? LastTestSucceeded { get; set; }
+    public string? LastTestMessage { get; set; }
+}
+
 // =====================================================================
 // Tenant data (shared or dedicated tenant database)
 // =====================================================================
@@ -417,6 +443,10 @@ public sealed class NotificationMessage : TenantEntity
     public DateTimeOffset? SentAt { get; set; }
     public DateTimeOffset? ReadAt { get; set; }
     public bool IsTest { get; set; }
+    /// <summary>Provider that accepted the message (smtp, afromessage, twilio…).</summary>
+    public string? Provider { get; set; }
+    /// <summary>Identifier the provider returned for the message, for tracing with the provider's support.</summary>
+    public string? ProviderMessageId { get; set; }
 }
 
 public sealed class AuditRecord : TenantEntity

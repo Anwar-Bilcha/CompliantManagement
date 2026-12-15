@@ -33,7 +33,7 @@
           ], "notify": "complaint-rejected" },
         { "code": "complete-work", "from": ["work"], "to": "check", "label": { "en": "Mark work complete" }, "outcome": { "en": "A supervisor confirms the result." },
           "roles": ["field-officer"], "tone": "primary",
-          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Work carried out" }, "required": true, "minLength": 5, "maxLength": 2000 } ] },
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Work carried out" }, "required": true, "minLength": 5, "maxLength": 2000 } ], "notify": "case-forwarded" },
         { "code": "close", "from": ["check"], "to": "resolved", "label": { "en": "Confirm and close" }, "outcome": { "en": "The request is resolved and the resident is informed." },
           "roles": ["supervisor"], "permission": "decisions.approve", "tone": "success", "decision": { "typeField": "resolution", "summaryField": "summary" },
           "confirm": { "message": { "en": "Close this request as resolved?" } },
@@ -43,10 +43,10 @@
           ], "notify": "complaint-closed" },
         { "code": "send-back", "from": ["check"], "to": "work", "label": { "en": "Send back to department" }, "outcome": { "en": "The department continues the work." },
           "roles": ["supervisor"], "tone": "secondary",
-          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "What is still needed" }, "required": true, "minLength": 5, "maxLength": 1000 } ] },
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "What is still needed" }, "required": true, "minLength": 5, "maxLength": 1000 } ], "notify": "case-forwarded" },
         { "code": "reopen", "from": ["resolved", "rejected"], "to": "new", "label": { "en": "Reopen" }, "outcome": { "en": "The request returns to triage." },
           "roles": ["service-desk", "supervisor"], "permission": "cases.reopen", "tone": "secondary", "confirm": { "message": { "en": "Reopen this request?" } },
-          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Reason" }, "required": true, "minLength": 5, "maxLength": 1000 } ] }
+          "fields": [ { "key": "comment", "type": "textarea", "label": { "en": "Reason" }, "required": true, "minLength": 5, "maxLength": 1000 } ], "notify": "complaint-reopened" }
       ]
     }
   ]

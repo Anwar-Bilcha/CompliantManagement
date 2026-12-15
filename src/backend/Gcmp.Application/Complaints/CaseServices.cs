@@ -207,7 +207,7 @@ public sealed class EvidenceService(
 /// <summary>Public tracking with reference number + secret tracking code, and responses to information requests.</summary>
 public sealed class PublicTrackingService(
     ITenantContext tenant, ITenantDbContext db, ITenantConfigurationProvider configs, LabelsFactory labelsFactory,
-    EvidenceService evidence, ITokenService tokens, AuditService audit, IClock clock)
+    EvidenceService evidence, ITokenService tokens, AuditService audit, NotificationDispatcher notifications, IClock clock)
 {
     public async Task<PublicTrackingResult> TrackAsync(TrackingRequest request, CancellationToken ct)
     {
@@ -253,6 +253,8 @@ public sealed class PublicTrackingService(
             ActorName = l.Message("complainantActor"), OccurredAt = now, Remarks = message, IsPublic = true
         });
         audit.Record("complaint.complainant-response", "Complaint", complaint.Id.ToString(), null, null, "public");
+        foreach (var eventCode in transition.Notify.Distinct())
+            await notifications.RaiseAsync(eventCode, complaint, config, new NotificationContext { Remarks = message }, ct);
         await db.SaveChangesAsync(ct);
         return await BuildAsync(complaint, ct);
     }
@@ -277,7 +279,7 @@ public sealed class PublicTrackingService(
         if (!config.Feature("publicTracking")) throw new NotFoundException();
         var notFound = new NotFoundException(l.Message("trackingNotFound"));
         if (string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(code)) throw notFound;
-        var q = db.Complaints.Where(c => c.ReferenceNumber == reference.Trim().ToUpperInvariant());
+        var q = db.Complaints.Include(c => c.Complainant).Where(c => c.ReferenceNumber == reference.Trim().ToUpperInvariant());
         var complaint = await (track ? q : q.AsNoTracking()).FirstOrDefaultAsync(ct);
         var expected = complaint is null ? "0000" : complaint.TrackingCodeHash;
         var actual = ComplaintSubmissionService.HashTrackingCode(tenant.TenantId!, reference.Trim().ToUpperInvariant(), code);

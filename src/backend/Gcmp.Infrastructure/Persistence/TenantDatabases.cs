@@ -38,7 +38,8 @@ public sealed class TenantConnectionResolver(IConfiguration configuration, IServ
 }
 
 public sealed class TenantDatabaseManager(
-    ITenantScopeFactory scopes, TenantConnectionResolver resolver, DatabaseOptions options, PlatformConfiguration platform, IClock clock) : ITenantDatabaseManager
+    ITenantScopeFactory scopes, TenantConnectionResolver resolver, DatabaseOptions options, DatabaseMigrator migrator,
+    PlatformConfiguration platform, IClock clock) : ITenantDatabaseManager
 {
     private static readonly ConcurrentDictionary<string, bool> Initialized = new();
 
@@ -48,11 +49,7 @@ public sealed class TenantDatabaseManager(
         if (Initialized.ContainsKey(connection)) return;
         await using var scope = scopes.CreateScope(tenantId);
         var db = scope.Services.GetRequiredService<TenantDbContext>();
-        if (options.AutoCreate)
-        {
-            EnsureSqliteDirectory(connection);
-            await db.Database.EnsureCreatedAsync(ct);
-        }
+        await migrator.MigrateAsync(db, $"tenant '{tenantId}'", options.AutoMigrate, ct);
         // Every tenant database carries the permission catalog so role permissions can reference it.
         await PermissionSeeder.SyncAsync(db, platform, clock.UtcNow, ct);
         Initialized[connection] = true;

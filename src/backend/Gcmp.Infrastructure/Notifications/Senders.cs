@@ -1,84 +1,60 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Net.Mail;
-using Gcmp.Application.Abstractions;
-using Gcmp.Application.Administration;
 using Gcmp.Application.Localization;
+using Gcmp.Application.Administration;
 using Gcmp.Application.Notifications;
 using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
 using Gcmp.Domain;
-using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace Gcmp.Infrastructure.Notifications;
 
-/// <summary>Chooses the provider configured for the tenant (integrations.json) and delivers the message.</summary>
-public sealed class ChannelDispatcher(ISecretStore secrets, IHttpClientFactory http, PlatformConfiguration platform, ILogger<ChannelDispatcher> logger)
+/// <summary>Delivers a queued notification through the provider that applies to the tenant (see <see cref="IntegrationResolver"/>).</summary>
+public sealed class ChannelDispatcher(IntegrationResolver integrations, IMessageTransport transport, PlatformConfiguration platform)
 {
-    public async Task SendAsync(NotificationMessage message, TenantConfiguration config, CancellationToken ct)
+    public async Task<DeliveryReceipt> SendAsync(NotificationMessage message, TenantConfiguration config, CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(message.RecipientAddress)) throw new DeliveryException("The message has no recipient address.", permanent: true);
+        var profile = await integrations.ResolveAsync(message.Channel, config.TenantId, config, ct);
+        var labels = new Labels(config, message.Language);
         switch (message.Channel)
         {
-            case "sms": await SendSmsAsync(message, config, ct); break;
-            case "email": await SendEmailAsync(message, config, ct); break;
-            default: throw new InvalidOperationException($"Channel '{message.Channel}' is not deliverable.");
-        }
-    }
-
-    private async Task SendSmsAsync(NotificationMessage m, TenantConfiguration c, CancellationToken ct)
-    {
-        var provider = c.Integrations.Sms;
-        switch (provider.Provider)
-        {
-            case "http":
-                var url = secrets.Get($"{provider.SecretRef}:Url") ?? throw new InvalidOperationException("SMS gateway URL is not configured.");
-                var key = secrets.Get($"{provider.SecretRef}:ApiKey");
-                using (var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(new { to = m.RecipientAddress, from = provider.SenderId, text = m.Body }) })
-                {
-                    if (key is not null) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
-                    var response = await http.CreateClient("sms").SendAsync(request, ct);
-                    response.EnsureSuccessStatusCode();
-                }
-                break;
+            case IntegrationCatalog.Email:
+                var html = EmailLayout.Render(message.Subject ?? "", message.Body, NotificationTemplateAdminService.Branding(config, labels), message.Language,
+                    platform.FindLanguage(message.Language)?.Direction ?? "ltr");
+                var fromName = config.Integrations.Email.FromName is { Length: > 0 } name ? name : labels.T(config.Tenant.Name);
+                return await transport.SendEmailAsync(profile, new OutgoingEmail(message.RecipientAddress, message.Subject ?? "", message.Body, html, fromName), ct);
+            case IntegrationCatalog.Sms:
+                return await transport.SendSmsAsync(profile, new OutgoingSms(message.RecipientAddress, message.Body, config.Integrations.Sms.SenderId), ct);
             default:
-                logger.LogInformation("SMS {MessageId} ({Event}) to {Recipient}: delivered to log provider.", m.Id, m.EventCode, Mask(m.RecipientAddress));
-                break;
+                throw new DeliveryException($"Channel '{message.Channel}' is not deliverable.", permanent: true);
         }
     }
+}
 
-    private async Task SendEmailAsync(NotificationMessage m, TenantConfiguration c, CancellationToken ct)
+/// <summary>Encrypts integration secrets with ASP.NET Core Data Protection (keys under DataProtection:KeysPath).</summary>
+public sealed class DataProtectionSecretProtector(IDataProtectionProvider provider) : ISecretProtector
+{
+    private readonly IDataProtector _protector = provider.CreateProtector("Gcmp.Integrations.Secrets.v1");
+
+    public string Protect(string plaintext) => _protector.Protect(plaintext);
+
+    public string Unprotect(string protectedText)
     {
-        var provider = c.Integrations.Email;
-        var labels = new Labels(c, m.Language);
-        var html = EmailLayout.Render(m.Subject ?? "", m.Body, NotificationTemplateAdminService.Branding(c, labels), m.Language,
-            platform.FindLanguage(m.Language)?.Direction ?? "ltr");
-        switch (provider.Provider)
+        try
         {
-            case "smtp":
-                var host = secrets.Get($"{provider.SecretRef}:Host") ?? throw new InvalidOperationException("SMTP host is not configured.");
-                using (var client = new SmtpClient(host, int.TryParse(secrets.Get($"{provider.SecretRef}:Port"), out var port) ? port : 587))
-                {
-                    client.EnableSsl = secrets.Get($"{provider.SecretRef}:EnableSsl") != "false";
-                    if (secrets.Get($"{provider.SecretRef}:UserName") is { } user)
-                        client.Credentials = new NetworkCredential(user, secrets.Get($"{provider.SecretRef}:Password"));
-                    using var mail = new MailMessage
-                    {
-                        From = new MailAddress(provider.FromAddress ?? "no-reply@localhost", provider.FromName),
-                        Subject = m.Subject, Body = m.Body, IsBodyHtml = false
-                    };
-                    mail.To.Add(m.RecipientAddress!);
-                    mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(html, null, "text/html"));
-                    await client.SendMailAsync(mail, ct);
-                }
-                break;
-            default:
-                logger.LogInformation("Email {MessageId} ({Event}) to {Recipient}: delivered to log provider ({Length} bytes HTML).",
-                    m.Id, m.EventCode, Mask(m.RecipientAddress), html.Length);
-                break;
+            return _protector.Unprotect(protectedText);
+        }
+        catch (System.Security.Cryptography.CryptographicException ex)
+        {
+            throw new DeliveryException(
+                "The stored integration secrets cannot be decrypted (the data protection keys changed). Enter the secrets again on the Integrations page.", inner: ex);
         }
     }
+}
 
-    /// <summary>Personal data is never written to logs in clear text.</summary>
+/// <summary>Personal data is never written to logs in clear text.</summary>
+public static class Masking
+{
     public static string Mask(string? address) => address switch
     {
         null => "",

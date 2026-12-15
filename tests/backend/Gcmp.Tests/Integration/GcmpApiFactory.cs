@@ -1,26 +1,47 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Gcmp.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Gcmp.Tests.Integration;
 
-/// <summary>Boots the real API (Development settings) against temporary SQLite databases.</summary>
+/// <summary>
+/// Boots the real API (Development settings) against temporary databases: SQLite files by default, or SQL Server /
+/// PostgreSQL when GCMP_TEST_PROVIDER (SqlServer | PostgreSQL) and GCMP_TEST_CONNECTION (a connection string whose
+/// database name is the placeholder {database}) are set. Temporary server databases are dropped afterwards.
+/// </summary>
 public sealed class GcmpApiFactory : WebApplicationFactory<Program>
 {
     public const string Password = "Gcmp!Dev2026";
-    private readonly string _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", Guid.NewGuid().ToString("N"));
+    private static readonly string Provider = DatabaseProvider.Normalize(Environment.GetEnvironmentVariable("GCMP_TEST_PROVIDER") is { Length: > 0 } p ? p : "Sqlite");
+    private static readonly string[] Databases = ["platform", "shared", "demo"];
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private readonly string _data;
+
+    public GcmpApiFactory() => _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", _id);
+
+    private string Connection(string database)
+    {
+        if (Provider == "Sqlite") return $"Data Source={Path.Combine(_data, database + ".db")}";
+        var template = Environment.GetEnvironmentVariable("GCMP_TEST_CONNECTION");
+        if (template is null || !template.Contains("{database}"))
+            throw new InvalidOperationException("Set GCMP_TEST_CONNECTION to a connection string containing {database}.");
+        return template.Replace("{database}", $"gcmp_test_{_id[..12]}_{database}");
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Directory.CreateDirectory(_data);
         builder.UseEnvironment("Development");
         builder.UseContentRoot(Path.Combine(TestPaths.RepositoryRoot, "src", "backend", "Gcmp.Api"));
-        builder.UseSetting("ConnectionStrings:Platform", $"Data Source={Path.Combine(_data, "platform.db")}");
-        builder.UseSetting("ConnectionStrings:TenantShared", $"Data Source={Path.Combine(_data, "shared.db")}");
-        builder.UseSetting("ConnectionStrings:DemoMunicipalityDb", $"Data Source={Path.Combine(_data, "demo.db")}");
+        builder.UseSetting("Database:Provider", Provider);
+        builder.UseSetting("ConnectionStrings:Platform", Connection("platform"));
+        builder.UseSetting("ConnectionStrings:TenantShared", Connection("shared"));
+        builder.UseSetting("ConnectionStrings:DemoMunicipalityDb", Connection("demo"));
         builder.UseSetting("Storage:Root", Path.Combine(_data, "storage"));
+        builder.UseSetting("DataProtection:KeysPath", Path.Combine(_data, "keys"));
         builder.UseSetting("BackgroundWorkers", "false");
         builder.UseSetting("Seed:SampleData", "false");
         builder.UseSetting("RateLimitOverrides:LoginAttemptsPerMinute", "1000");
@@ -48,6 +69,12 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
+        if (Provider != "Sqlite")
+            foreach (var database in Databases)
+            {
+                using var db = DatabaseContexts.Platform(Provider, Connection(database));
+                db.Database.EnsureDeleted();
+            }
         try { Directory.Delete(_data, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }

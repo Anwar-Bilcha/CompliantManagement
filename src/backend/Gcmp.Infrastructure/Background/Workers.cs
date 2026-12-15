@@ -56,7 +56,13 @@ public abstract class TenantWorker(IServiceScopeFactory scopes, ILogger logger, 
 public sealed class NotificationDeliveryWorker(IServiceScopeFactory scopes, ILogger<NotificationDeliveryWorker> logger)
     : TenantWorker(scopes, logger, TimeSpan.FromSeconds(15))
 {
-    protected override async Task RunForTenantAsync(IServiceProvider services, string tenantId, CancellationToken ct)
+    private readonly ILogger _logger = logger;
+
+    protected override Task RunForTenantAsync(IServiceProvider services, string tenantId, CancellationToken ct) =>
+        DeliverPendingAsync(services, tenantId, _logger, ct);
+
+    /// <summary>Sends up to 50 due messages of one tenant. <paramref name="services"/> must belong to that tenant's scope.</summary>
+    public static async Task DeliverPendingAsync(IServiceProvider services, string tenantId, ILogger logger, CancellationToken ct)
     {
         var db = services.GetRequiredService<ITenantDbContext>();
         var clock = services.GetRequiredService<IClock>();
@@ -71,17 +77,21 @@ public sealed class NotificationDeliveryWorker(IServiceScopeFactory scopes, ILog
             message.Attempts++;
             try
             {
-                await sender.SendAsync(message, config, ct);
+                var receipt = await sender.SendAsync(message, config, ct);
                 message.Status = DeliveryStatus.Sent;
                 message.SentAt = clock.UtcNow;
                 message.LastError = null;
+                message.Provider = receipt.Provider;
+                message.ProviderMessageId = receipt.ProviderMessageId is { Length: > 200 } id ? id[..200] : receipt.ProviderMessageId;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
+                var permanent = ex is DeliveryException { Permanent: true };
                 message.LastError = ex.Message.Length > 500 ? ex.Message[..500] : ex.Message;
-                if (message.Attempts >= config.Notifications.Delivery.MaxRetries) message.Status = DeliveryStatus.Failed;
+                if (permanent || message.Attempts >= config.Notifications.Delivery.MaxRetries) message.Status = DeliveryStatus.Failed;
                 else message.NextAttemptAt = clock.UtcNow.AddSeconds(config.Notifications.Delivery.RetryDelaySeconds * message.Attempts);
-                logger.LogWarning("Delivery of notification {Id} failed (attempt {Attempt}).", message.Id, message.Attempts);
+                logger.LogWarning("Delivery of {Channel} notification {Id} failed (attempt {Attempt}{Final}): {Error}",
+                    message.Channel, message.Id, message.Attempts, message.Status == DeliveryStatus.Failed ? ", giving up" : "", message.LastError);
             }
         }
         await db.SaveChangesAsync(ct);

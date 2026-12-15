@@ -4,6 +4,10 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gcmp.Infrastructure\Gcmp.Infrastructure.csproj" />
+    <!-- Loaded by name for the configured Database:Provider (see DatabaseProvider.MigrationsAssembly). -->
+    <ProjectReference Include="..\Gcmp.Migrations.Sqlite\Gcmp.Migrations.Sqlite.csproj" />
+    <ProjectReference Include="..\Gcmp.Migrations.SqlServer\Gcmp.Migrations.SqlServer.csproj" />
+    <ProjectReference Include="..\Gcmp.Migrations.PostgreSQL\Gcmp.Migrations.PostgreSQL.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />

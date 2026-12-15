@@ -101,7 +101,8 @@
           "tone": "primary",
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame" }, "required": true, "minLength": 5, "maxLength": 3000 }
-          ]
+          ],
+          "notify": "information-received"
         },
         {
           "code": "assign",
@@ -117,7 +118,7 @@
             { "key": "assignee", "type": "select", "label": { "en": "Investigator", "am": "መርማሪ", "om": "Qorataa" }, "required": true, "options": { "list": "users", "role": "investigator", "searchable": true } },
             { "key": "comment", "type": "textarea", "label": { "en": "Instructions", "am": "መመሪያ", "om": "Qajeelfama" }, "required": false, "maxLength": 2000 }
           ],
-          "notify": "complaint-assigned"
+          "notify": ["complaint-assigned", "investigation-started"]
         },
         {
           "code": "fast-track",
@@ -163,7 +164,8 @@
           "fields": [
             { "key": "findings", "type": "textarea", "label": { "en": "Findings", "am": "ግኝቶች", "om": "Argannoo" }, "required": true, "minLength": 50, "maxLength": 10000 },
             { "key": "recommendation", "type": "select", "label": { "en": "Recommendation", "am": "የውሳኔ ሐሳብ", "om": "Yaada furmaataa" }, "required": true, "options": { "list": "recommendation-type" } }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "return-for-correction",
@@ -175,7 +177,8 @@
           "tone": "secondary",
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Corrections required", "am": "የሚያስፈልጉ ማስተካከያዎች", "om": "Sirreeffama barbaachisu" }, "required": true, "minLength": 10, "maxLength": 3000 }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "recommend-decision",
@@ -187,7 +190,8 @@
           "tone": "primary",
           "fields": [
             { "key": "recommendationNote", "type": "textarea", "label": { "en": "Recommendation to the approving authority", "am": "ለአጽዳቂው አካል የቀረበ የውሳኔ ሐሳብ", "om": "Yaada qaama mirkaneessuuf" }, "required": true, "minLength": 20, "maxLength": 5000 }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "approve-decision",
@@ -204,7 +208,7 @@
             { "key": "decisionType", "type": "select", "label": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" }, "required": true, "options": { "list": "decision-type" } },
             { "key": "decisionSummary", "type": "textarea", "label": { "en": "Decision summary", "am": "የውሳኔ ማጠቃለያ", "om": "Cuunfaa murtii" }, "required": true, "minLength": 20, "maxLength": 5000 }
           ],
-          "notify": "decision-issued"
+          "notify": ["decision-approved", "decision-issued"]
         },
         {
           "code": "return-to-review",
@@ -216,7 +220,8 @@
           "tone": "secondary",
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Remarks", "am": "አስተያየት", "om": "Yaada" }, "required": true, "minLength": 10, "maxLength": 3000 }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "file-appeal",
@@ -342,7 +347,8 @@
           "tone": "primary",
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame" }, "required": true, "minLength": 5, "maxLength": 3000 }
-          ]
+          ],
+          "notify": "information-received"
         },
         {
           "code": "assign",
@@ -358,7 +364,7 @@
             { "key": "assignee", "type": "select", "label": { "en": "File reviewer", "am": "የመዝገብ መርማሪ", "om": "Qorataa galmee" }, "required": true, "options": { "list": "users", "role": "investigator", "searchable": true } },
             { "key": "comment", "type": "textarea", "label": { "en": "Instructions", "am": "መመሪያ", "om": "Qajeelfama" }, "required": false, "maxLength": 2000 }
           ],
-          "notify": "complaint-assigned"
+          "notify": ["complaint-assigned", "investigation-started"]
         },
         {
           "code": "submit-findings",
@@ -373,7 +379,8 @@
           "fields": [
             { "key": "findings", "type": "textarea", "label": { "en": "Findings", "am": "ግኝቶች", "om": "Argannoo" }, "required": true, "minLength": 50, "maxLength": 10000 },
             { "key": "recommendation", "type": "select", "label": { "en": "Recommendation", "am": "የውሳኔ ሐሳብ", "om": "Yaada furmaataa" }, "required": true, "options": { "list": "recommendation-type" } }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "convene-panel",
@@ -401,7 +408,8 @@
           "condition": { "field": "panel.status", "op": "eq", "value": "concluded" },
           "fields": [
             { "key": "panelReport", "type": "textarea", "label": { "en": "Panel report", "am": "የፓነል ሪፖርት", "om": "Gabaasa paanaalii" }, "required": true, "minLength": 30, "maxLength": 10000 }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "approve-decision",
@@ -419,7 +427,7 @@
             { "key": "decisionType", "type": "select", "label": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" }, "required": true, "options": { "list": "decision-type" } },
             { "key": "decisionSummary", "type": "textarea", "label": { "en": "Decision summary", "am": "የውሳኔ ማጠቃለያ", "om": "Cuunfaa murtii" }, "required": true, "minLength": 20, "maxLength": 5000 }
           ],
-          "notify": "decision-issued"
+          "notify": ["decision-approved", "decision-issued"]
         },
         {
           "code": "remand",
@@ -431,7 +439,8 @@
           "tone": "secondary",
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Instructions", "am": "መመሪያ", "om": "Qajeelfama" }, "required": true, "minLength": 10, "maxLength": 3000 }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "reopen",
@@ -476,7 +485,7 @@
             { "key": "priority", "type": "select", "label": { "en": "Priority", "am": "ቅድሚያ", "om": "Dursa" }, "required": true, "options": { "list": "priority" }, "bind": "priority" },
             { "key": "assignee", "type": "select", "label": { "en": "Investigator", "am": "መርማሪ", "om": "Qorataa" }, "required": true, "options": { "list": "users", "role": "investigator", "searchable": true } }
           ],
-          "notify": "complaint-registered"
+          "notify": ["complaint-registered", "complaint-assigned"]
         },
         {
           "code": "dismiss",
@@ -506,7 +515,8 @@
           "fields": [
             { "key": "findings", "type": "textarea", "label": { "en": "Findings", "am": "ግኝቶች", "om": "Argannoo" }, "required": true, "minLength": 50, "maxLength": 10000 },
             { "key": "recommendation", "type": "select", "label": { "en": "Recommendation", "am": "የውሳኔ ሐሳብ", "om": "Yaada furmaataa" }, "required": true, "options": { "list": "recommendation-type" } }
-          ]
+          ],
+          "notify": "case-forwarded"
         },
         {
           "code": "approve-decision",
@@ -523,7 +533,7 @@
             { "key": "decisionType", "type": "select", "label": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" }, "required": true, "options": { "list": "decision-type" } },
             { "key": "decisionSummary", "type": "textarea", "label": { "en": "Decision summary", "am": "የውሳኔ ማጠቃለያ", "om": "Cuunfaa murtii" }, "required": true, "minLength": 20, "maxLength": 5000 }
           ],
-          "notify": "decision-issued"
+          "notify": ["decision-approved", "decision-issued"]
         },
         {
           "code": "reopen",

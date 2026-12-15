@@ -67,6 +67,7 @@ public interface IPlatformDbContext
     DbSet<PlatformUser> PlatformUsers { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<PlatformAuditRecord> PlatformAudit { get; }
+    DbSet<IntegrationSetting> IntegrationSettings { get; }
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
 

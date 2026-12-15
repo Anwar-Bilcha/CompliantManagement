@@ -245,7 +245,9 @@ public sealed class TransitionDef
     public string Tone { get; set; } = "primary";
     public ConfirmDef? Confirm { get; set; }
     public List<FieldDef> Fields { get; set; } = [];
-    public string? Notify { get; set; }
+    /// <summary>Notification events raised when the transition completes: one event code or a list of codes.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(StringOrListConverter))]
+    public List<string> Notify { get; set; } = [];
     public AssignmentDef? Assignment { get; set; }
     public RuleCondition? Condition { get; set; }
     public string? Checklist { get; set; }
@@ -551,3 +553,30 @@ public sealed class ListingDef
 }
 
 public sealed class PublicPortalDef { public LocalizedText? IntroText { get; set; } }
+
+/// <summary>Reads a JSON string or array of strings into a list, so single values stay valid configuration.</summary>
+public sealed class StringOrListConverter : System.Text.Json.Serialization.JsonConverter<List<string>>
+{
+    public override List<string> Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+    {
+        switch (reader.TokenType)
+        {
+            case System.Text.Json.JsonTokenType.Null: return [];
+            case System.Text.Json.JsonTokenType.String: return reader.GetString() is { Length: > 0 } single ? [single] : [];
+            case System.Text.Json.JsonTokenType.StartArray:
+                var list = new List<string>();
+                while (reader.Read() && reader.TokenType != System.Text.Json.JsonTokenType.EndArray)
+                    if (reader.TokenType == System.Text.Json.JsonTokenType.String && reader.GetString() is { Length: > 0 } item) list.Add(item);
+                    else throw new System.Text.Json.JsonException("Expected a string.");
+                return list;
+            default: throw new System.Text.Json.JsonException("Expected a string or an array of strings.");
+        }
+    }
+
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, List<string> value, System.Text.Json.JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (var item in value) writer.WriteStringValue(item);
+        writer.WriteEndArray();
+    }
+}

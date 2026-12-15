@@ -18,6 +18,7 @@ using Gcmp.Infrastructure.Persistence;
 using Gcmp.Infrastructure.Security;
 using Gcmp.Infrastructure.Storage;
 using Gcmp.SharedKernel;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,7 +41,10 @@ public static class DependencyInjection
         services.Configure<AppOptions>(configuration.GetSection("App"));
 
         var dbOptions = configuration.GetSection("Database").Get<DatabaseOptions>() ?? new DatabaseOptions();
+        dbOptions.Provider = DatabaseProvider.Normalize(dbOptions.Provider);
         services.AddSingleton(dbOptions);
+        services.AddSingleton<DatabaseMigrator>();
+        services.AddScoped<MigrateCommand>();
 
         var configRoot = Path.GetFullPath(Path.Combine(contentRoot, configuration["Platform:ConfigurationRoot"] ?? "configuration"));
         var platform = ConfigurationFileLoader.LoadPlatform(configRoot);
@@ -53,7 +57,8 @@ public static class DependencyInjection
 
         // persistence & tenancy
         services.AddDbContext<PlatformDbContext>(o => DatabaseProvider.Configure(o, dbOptions.Provider,
-            ResolveSqlitePath(configuration.GetConnectionString("Platform") ?? throw new InvalidOperationException("ConnectionStrings:Platform is required."), contentRoot)));
+            ResolveSqlitePath(configuration.GetConnectionString("Platform") ?? throw new InvalidOperationException("ConnectionStrings:Platform is required."), contentRoot),
+            DatabaseKind.Platform));
         services.AddScoped<IPlatformDbContext>(sp => sp.GetRequiredService<PlatformDbContext>());
         services.AddScoped<ITenantContext, TenantContext>();
         services.AddSingleton(new ContentRoot(contentRoot));
@@ -69,6 +74,18 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IExportService, ExportService>();
         services.AddSingleton<ISecretStore, ConfigurationSecretStore>();
+        services.AddDataProtection().SetApplicationName("gcmp")
+            .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(Path.Combine(contentRoot, configuration["DataProtection:KeysPath"] ?? "data/keys"))));
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddHttpClient(HttpSmsGateway.ClientName, c => c.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<SmtpEmailSender>();
+        services.AddSingleton<ISmsGateway, AfroMessageGateway>();
+        services.AddSingleton<ISmsGateway, TwilioGateway>();
+        services.AddSingleton<ISmsGateway, AfricasTalkingGateway>();
+        services.AddSingleton<ISmsGateway, GenericHttpGateway>();
+        services.AddSingleton<IMessageTransport, MessageTransport>();
+        services.AddScoped<IntegrationResolver>();
+        services.AddScoped<IntegrationAdminService>();
         services.AddScoped<ChannelDispatcher>();
 
         // application services
