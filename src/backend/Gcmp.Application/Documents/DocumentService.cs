@@ -69,7 +69,19 @@ public sealed class DocumentService(
         if (template is null || !Available(template, decision is not null, complaint))
             throw new ValidationFailedException([new FieldError("templateCode", "invalidOption", labels.Message("document.templateUnknown"))]);
 
-        var language = new[] { request.Language, complaint.Complainant?.PreferredLanguage, config.Tenant.DefaultLanguage }
+        var doc = await IssueForAsync(complaint, template, config, decision, u.UserId, u.FullName, request.Language, ct);
+        await db.SaveChangesAsync(ct);
+        return Map(doc);
+    }
+
+    /// <summary>
+    /// Renders and stores a document for a case on behalf of an actor (a user, or the system at submission or as the effect
+    /// of a workflow action). The caller saves the unit of work. The complainant's preferred language is used unless given.
+    /// </summary>
+    public async Task<IssuedDocument> IssueForAsync(Complaint complaint, DocumentTemplateDef template, TenantConfiguration config, Decision? decision,
+        Guid? actorId, string actorName, string? requestedLanguage, CancellationToken ct)
+    {
+        var language = new[] { requestedLanguage, complaint.Complainant?.PreferredLanguage, config.Tenant.DefaultLanguage }
             .First(l => l is not null && config.Tenant.SupportedLanguages.Contains(l))!;
         var docLabels = labelsFactory.For(config, language);
         var values = PlaceholderValues.Build(config, docLabels, complaint, new NotificationContext { Decision = decision }, options.Value.PublicBaseUrl);
@@ -90,19 +102,45 @@ public sealed class DocumentService(
         var path = await storage.SaveAsync(tenant.TenantId!, "documents", new MemoryStream(pdf), ".pdf", ct);
         var doc = new IssuedDocument
         {
-            ComplaintId = complaintId, TemplateCode = template.Code, Title = title, Language = language, VerificationCode = code,
+            ComplaintId = complaint.Id, TemplateCode = template.Code, Title = title, Language = language, VerificationCode = code,
             Sha256 = Convert.ToHexStringLower(SHA256.HashData(pdf)), StoragePath = path, SizeBytes = pdf.LongLength,
-            IssuedByUserId = u.UserId, IssuedByName = u.FullName, IssuedAt = now
+            IssuedByUserId = actorId, IssuedByName = actorName, IssuedAt = now
         };
         db.IssuedDocuments.Add(doc);
         db.CaseEvents.Add(new CaseEvent
         {
-            ComplaintId = complaintId, Kind = CaseEventKind.System, ActionCode = "document.issued", ActorUserId = u.UserId, ActorName = u.FullName,
+            ComplaintId = complaint.Id, Kind = CaseEventKind.System, ActionCode = "document.issued", ActorUserId = actorId, ActorName = actorName,
             OccurredAt = now, Remarks = $"{title} ({code})", IsPublic = true
         });
-        audit.Record("document.issued", "IssuedDocument", doc.Id.ToString(), new { complaint.ReferenceNumber, templateCode = template.Code, verificationCode = code, doc.Sha256 });
+        audit.Record("document.issued", "IssuedDocument", doc.Id.ToString(), new { complaint.ReferenceNumber, templateCode = template.Code, verificationCode = code, doc.Sha256 },
+            actorId, actorName);
+        return doc;
+    }
+
+    /// <summary>Documents the complainant may download from the tracking page: issued, not revoked, file still kept.</summary>
+    public async Task<List<IssuedDocument>> PublicDocumentsAsync(Guid complaintId, CancellationToken ct) =>
+        await db.IssuedDocuments.AsNoTracking()
+            .Where(d => d.ComplaintId == complaintId && d.RevokedAt == null && d.StoragePath != "")
+            .OrderBy(d => d.IssuedAt).ToListAsync(ct);
+
+    /// <summary>The latest valid decision letter of a case (template type "decision"), if one was issued.</summary>
+    public async Task<IssuedDocument?> LatestDecisionLetterAsync(Guid complaintId, TenantConfiguration config, CancellationToken ct)
+    {
+        var codes = config.DocumentTemplates.Templates.Where(t => t.Type == "decision").Select(t => t.Code).ToList();
+        return await db.IssuedDocuments.AsNoTracking()
+            .Where(d => d.ComplaintId == complaintId && d.RevokedAt == null && d.StoragePath != "" && codes.Contains(d.TemplateCode))
+            .OrderByDescending(d => d.IssuedAt).FirstOrDefaultAsync(ct);
+    }
+
+    /// <summary>Opens a document for the complainant (already authenticated by reference number and tracking code).</summary>
+    public async Task<(Stream Content, string FileName)> OpenForComplainantAsync(Guid complaintId, Guid documentId, CancellationToken ct)
+    {
+        var doc = await db.IssuedDocuments.AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == documentId && d.ComplaintId == complaintId && d.RevokedAt == null && d.StoragePath != "", ct)
+            ?? throw new NotFoundException();
+        audit.Record("document.downloaded", "IssuedDocument", doc.Id.ToString(), new { doc.VerificationCode, by = "complainant" }, null, "public");
         await db.SaveChangesAsync(ct);
-        return Map(doc);
+        return (await storage.OpenReadAsync(doc.StoragePath, ct), $"{doc.TemplateCode}-{doc.VerificationCode}.pdf");
     }
 
     public async Task<(Stream Content, string FileName)> OpenAsync(Guid complaintId, Guid documentId, CancellationToken ct)

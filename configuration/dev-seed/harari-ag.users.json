@@ -13,5 +13,19 @@
   { "userName": "panel.member3", "fullName": "Hanna Wolde", "email": "panel.member3@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "en" },
   { "userName": "panel.member4", "fullName": "Mohammed Ali", "email": "panel.member4@harari-ag.example", "unit": "APPEAL-PANEL", "roles": ["panel-member"], "preferredLanguage": "en" },
   { "userName": "ethics", "fullName": "Abebe Bekele", "email": "ethics@harari-ag.example", "unit": "ETHICS-DIR", "roles": ["ethics-officer"], "preferredLanguage": "am" },
-  { "userName": "auditor", "fullName": "Rahel Mekonnen", "email": "auditor@harari-ag.example", "unit": "LEGAL-AUDIT", "roles": ["legal-auditor"], "preferredLanguage": "en" }
+  { "userName": "auditor", "fullName": "Rahel Mekonnen", "email": "auditor@harari-ag.example", "unit": "LEGAL-AUDIT", "roles": ["legal-auditor"], "preferredLanguage": "en" },
+  { "userName": "branch.amirnur", "fullName": "Abdulahi Yusuf", "email": "branch.amirnur@harari-ag.example", "phone": "+251911000101", "unit": "BR-AMIR-NUR", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.abadir", "fullName": "Mulu Gebre", "email": "branch.abadir@harari-ag.example", "phone": "+251911000102", "unit": "BR-ABADIR", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.shenkor", "fullName": "Hamdia Ahmed", "email": "branch.shenkor@harari-ag.example", "phone": "+251911000103", "unit": "BR-SHENKOR", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.jinela", "fullName": "Tesfaye Abebe", "email": "branch.jinela@harari-ag.example", "phone": "+251911000104", "unit": "BR-JINELA", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.aboker", "fullName": "Nuria Abdi", "email": "branch.aboker@harari-ag.example", "phone": "+251911000105", "unit": "BR-ABOKER", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.hakim", "fullName": "Girma Tolera", "email": "branch.hakim@harari-ag.example", "phone": "+251911000106", "unit": "BR-HAKIM", "roles": ["branch-head"], "preferredLanguage": "om" },
+  { "userName": "branch.sofi", "fullName": "Zeyneba Ibrahim", "email": "branch.sofi@harari-ag.example", "phone": "+251911000107", "unit": "BR-SOFI", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "branch.erer", "fullName": "Dereje Kassa", "email": "branch.erer@harari-ag.example", "phone": "+251911000108", "unit": "BR-ERER", "roles": ["branch-head"], "preferredLanguage": "om" },
+  { "userName": "branch.direteyara", "fullName": "Feysel Umer", "email": "branch.direteyara@harari-ag.example", "phone": "+251911000109", "unit": "BR-DIRE-TEYARA", "roles": ["branch-head"], "preferredLanguage": "am" },
+  { "userName": "head.complaints", "fullName": "Aster Bekele", "email": "head.complaints@harari-ag.example", "unit": "COMPLAINT-OFFICE", "roles": ["directorate-head"], "preferredLanguage": "am" },
+  { "userName": "head.criminal", "fullName": "Mohammed Sherif", "email": "head.criminal@harari-ag.example", "unit": "CRIMINAL-DIR", "roles": ["directorate-head"], "preferredLanguage": "en" },
+  { "userName": "head.civil", "fullName": "Selam Teshome", "email": "head.civil@harari-ag.example", "unit": "CIVIL-DIR", "roles": ["directorate-head"], "preferredLanguage": "am" },
+  { "userName": "head.ethics", "fullName": "Bilisuma Dhugaa", "email": "head.ethics@harari-ag.example", "unit": "ETHICS-DIR", "roles": ["directorate-head"], "preferredLanguage": "om" },
+  { "userName": "head.audit", "fullName": "Yared Alemayehu", "email": "head.audit@harari-ag.example", "unit": "LEGAL-AUDIT", "roles": ["directorate-head"], "preferredLanguage": "en" }
 ]

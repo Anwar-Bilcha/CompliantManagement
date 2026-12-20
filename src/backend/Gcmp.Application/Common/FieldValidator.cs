@@ -22,6 +22,9 @@ public sealed partial class FieldValidator(OptionValidator options, IClock clock
     [GeneratedRegex(@"^\+?[0-9][0-9 ()\-]{6,19}$")]
     private static partial Regex PhoneRegex();
 
+    [GeneratedRegex("^[A-Za-z0-9_-]{20,100}$")]
+    private static partial Regex UploadTokenRegex();
+
     public async Task<Dictionary<string, object?>> ValidateAsync(
         IReadOnlyList<FieldDef> fields, IReadOnlyDictionary<string, JsonElement> input, Labels labels,
         string errorPrefix, string valuePrefix, Func<string, object?> extraFacts, List<FieldError> errors, CancellationToken ct)
@@ -138,6 +141,21 @@ public sealed partial class FieldValidator(OptionValidator options, IClock clock
                 if (f.Validation?.MinItems is { } minItems && codes.Count < minItems) errors.Add(labels.Error(name, "minItems", Args("min", minItems)));
                 if (f.Validation?.MaxItems is { } maxItems && codes.Count > maxItems) errors.Add(labels.Error(name, "maxItems", Args("max", maxItems)));
                 return codes;
+            }
+            case "file":
+            {
+                // Upload tokens of files staged before submission; the caller resolves them into stored files.
+                var tokens = new List<string>();
+                var items = e.ValueKind == JsonValueKind.Array ? e.EnumerateArray().ToList() : [e];
+                foreach (var item in items)
+                {
+                    if (item.ValueKind != JsonValueKind.String || item.GetString() is not { } token || !UploadTokenRegex().IsMatch(token))
+                    { errors.Add(labels.Error(name, "invalidValue")); return null; }
+                    if (!tokens.Contains(token)) tokens.Add(token);
+                }
+                var limit = Labels.FileFieldLimit(f);
+                if (tokens.Count > limit) { errors.Add(labels.Error(name, "tooManyFiles", Args("max", limit))); return null; }
+                return tokens;
             }
             default:
                 errors.Add(labels.Error(name, "invalidValue"));

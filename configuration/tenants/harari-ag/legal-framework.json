@@ -9,7 +9,7 @@
       "reference": "Proclamation No. 1/1995",
       "effectiveDate": "1995-08-21",
       "verificationStatus": "to-be-confirmed-by-tenant",
-      "workflows": ["administrative-complaint", "legal-appeal", "ethics-discipline"]
+      "workflows": ["administrative-complaint", "legal-appeal", "ethics-discipline", "tier-1-grievance", "tier-2-grievance", "tier-3-grievance", "tier-4-grievance"]
     },
     {
       "code": "criminal-procedure-code",
@@ -27,7 +27,7 @@
       "reference": "To be confirmed by the tenant",
       "effectiveDate": null,
       "verificationStatus": "to-be-confirmed-by-tenant",
-      "workflows": ["administrative-complaint", "legal-appeal"]
+      "workflows": ["administrative-complaint", "legal-appeal", "tier-1-grievance", "tier-2-grievance", "tier-3-grievance", "tier-4-grievance"]
     },
     {
       "code": "prosecutor-code-of-ethics",

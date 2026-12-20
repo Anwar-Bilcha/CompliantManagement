@@ -14,6 +14,8 @@ public sealed class LookupQuery : ListQuery
 {
     public string? Parent { get; set; }
     public string? Role { get; set; }
+    /// <summary>For organization-units: comma-separated unit types to offer (e.g. "branch-office").</summary>
+    public string? Types { get; set; }
 }
 
 /// <summary>
@@ -49,15 +51,18 @@ public sealed class LookupService(
             return new PagedResult<OptionDto>(roleOptions.Skip((page - 1) * size).Take(size).ToList(), page, size, roleOptions.Count);
         }
 
-        var options = Options(config, labels, list, query.Parent) ?? throw new NotFoundException("Unknown list.");
+        var types = string.IsNullOrWhiteSpace(query.Types) ? null : query.Types.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var options = Options(config, labels, list, query.Parent, types) ?? throw new NotFoundException("Unknown list.");
         if (!string.IsNullOrWhiteSpace(query.Search))
             options = options.Where(o => o.Label.Contains(query.Search.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
         var total = options.Count;
         return new PagedResult<OptionDto>(options.Skip((page - 1) * size).Take(size).ToList(), page, size, total);
     }
 
-    private List<OptionDto>? Options(TenantConfiguration c, Labels l, string list, string? parent) => list switch
+    private List<OptionDto>? Options(TenantConfiguration c, Labels l, string list, string? parent, string[]? unitTypes) => list switch
     {
+        "organization-units" when unitTypes is not null => c.Organization.Units.Where(u => u.Active && unitTypes.Contains(u.Type) && (parent is null || u.Parent == parent))
+            .Select(u => new OptionDto(u.Code, l.T(u.Name), u.Parent)).ToList(),
         "complaint-types" => c.ComplaintCategories.ComplaintTypes.Where(t => t.Active)
             .Select(t => new OptionDto(t.Code, l.T(t.Label), null, l.TOrNull(t.Description))).ToList(),
         "categories" => c.ComplaintCategories.Categories.Where(x => x.Active && (parent is null || x.ComplaintType == parent))
@@ -105,7 +110,8 @@ public sealed class OptionValidator(ITenantDbContext db, IRoleDirectory roles)
                 var q = db.Users.AsNoTracking().Where(u => u.Id == id && u.IsActive);
                 if (options.Role is not null) q = q.Where(u => u.Roles.Any(r => r.RoleCode == options.Role));
                 return await q.AnyAsync(ct);
-            case "organization-units": return c.Unit(value) is { Active: true };
+            case "organization-units":
+                return c.Unit(value) is { Active: true } unit && (options.UnitTypes is not { Count: > 0 } types || types.Contains(unit.Type));
             case "complaint-types": return c.ComplaintType(value) is { Active: true };
             case "categories": return c.Category(value) is { Active: true } cat && (parent is null || cat.ComplaintType == parent);
             case "subcategories": return c.Category(parent)?.Subcategories.Any(s => s.Code == value && s.Active) == true;

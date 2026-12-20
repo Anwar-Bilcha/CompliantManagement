@@ -65,7 +65,7 @@ public static class StageTasks
 /// </summary>
 public sealed class WorkflowEngine(
     ITenantDbContext db, FieldValidator fieldValidator, NumberGenerator numbers, NotificationDispatcher notifications,
-    AuditService audit, IClock clock)
+    AuditService audit, IClock clock, Gcmp.Application.Documents.DocumentService documents)
 {
     public static Func<string, object?> Facts(Complaint c, Panel? panel, IReadOnlyDictionary<string, object?>? values = null)
     {
@@ -177,6 +177,23 @@ public sealed class WorkflowEngine(
             if (transition.Appeal.PetitionerField is { } pf && values.GetValueOrDefault(pf) is string petitioner
                 && appealLevel.EligiblePetitioners.Count > 0 && !appealLevel.EligiblePetitioners.Contains(petitioner))
                 errors.Add(labels.Error($"values.{pf}", "invalidOption"));
+            // Documents the appeal level requires must already be on the case (e.g. a copy of the decision appealed against).
+            if (appealLevel.RequiredAttachments.Count > 0)
+            {
+                var present = await db.Evidence.Where(e => e.ComplaintId == c.Id && e.PurgedAt == null).Select(e => e.EvidenceTypeCode).Distinct().ToListAsync(ct);
+                var missing = appealLevel.RequiredAttachments.Where(a => !present.Contains(a)).ToList();
+                if (missing.Count > 0)
+                    throw new BusinessRuleException("appeal.attachments", labels.Message("appeal.attachments",
+                        new Dictionary<string, object?> { ["type"] = string.Join(", ", missing.Select(m => labels.ListItem("evidence-type", m)?.Label ?? m)) }));
+            }
+        }
+        // A decision on an appeal is taken by the level's review authority, with the decision types the level allows.
+        if (transition.Decision is { } decisionEffect && c.AppealLevel > 0 && config.AppealLevel(c.AppealLevel) is { } level)
+        {
+            if (!string.IsNullOrEmpty(level.ReviewAuthorityRole) && !u.Roles.Contains(level.ReviewAuthorityRole))
+                throw new ForbiddenException(labels.Message("appeal.authority"), "appeal.authority");
+            if (level.DecisionTypes.Count > 0 && values.GetValueOrDefault(decisionEffect.TypeField) is string decisionType && !level.DecisionTypes.Contains(decisionType))
+                errors.Add(labels.Error($"values.{decisionEffect.TypeField}", "appeal.decisionType"));
         }
         if (errors.Count > 0) throw new ValidationFailedException(errors, labels.Message("validationFailed"));
 
@@ -313,6 +330,11 @@ public sealed class WorkflowEngine(
         c.LastUpdatedAt = now;
         c.ConcurrencyStamp = Guid.NewGuid();
         audit.Record($"workflow.{transition.Code}", "Complaint", c.Id.ToString(), new { c.ReferenceNumber, fromStage, toStage = toCode });
+
+        // The document this action produces (e.g. the decision letter), issued in the same unit of work.
+        if (transition.IssueDocument is { } docCode && config.IsModuleEnabled("documents")
+            && config.DocumentTemplates.Templates.FirstOrDefault(t => t.Code == docCode) is { } template)
+            await documents.IssueForAsync(c, template, config, decision, u.UserId, u.FullName, null, ct);
 
         if (transition.Notify.Count > 0)
         {

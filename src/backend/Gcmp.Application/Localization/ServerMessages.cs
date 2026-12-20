@@ -79,6 +79,9 @@ public static class ServerMessages
         ["col.avgDays"] = T("Average days to close", "አማካይ የመዝጊያ ቀናት", "Giddugaleessa guyyoota cufuu"),
         ["col.resolutionRate"] = T("Resolution rate", "የመፍትሔ መጠን", "Sadarkaa furmaataa"),
         ["col.level"] = T("Level", "ደረጃ", "Sadarkaa"),
+        ["col.ratings"] = T("Ratings", "የተሰጡ ደረጃዎች", "Sadarkaalee kennaman"),
+        ["col.avgIntakeRating"] = T("Average rating of the intake", "የአቀባበል አማካይ ደረጃ", "Giddugaleessa sadarkaa simannaa"),
+        ["col.avgDecisionRating"] = T("Average rating of the decision", "የውሳኔ አማካይ ደረጃ", "Giddugaleessa sadarkaa murtii"),
         ["col.task"] = T("Task", "ተግባር", "Hojii"),
         ["col.assignedAt"] = T("Assigned", "የተመደበበት", "Kan ramadame"),
         ["col.user"] = T("User", "ተጠቃሚ", "Fayyadamaa"),
@@ -177,7 +180,33 @@ public static class ServerMessages
         ["range"] = T("Enter a whole number between {min} and {max}.", "ከ{min} እስከ {max} ያለ ሙሉ ቁጥር ያስገቡ።", "Lakkoofsa guutuu {min} fi {max} gidduu jiru galchaa."),
         ["integration.countryCode"] = T("Enter the country calling code without '+', for example 251.", "የአገር መደወያ ኮዱን ያለ '+' ያስገቡ፤ ለምሳሌ 251።", "Koodii bilbilaa biyyaa '+' malee galchaa, fakkeenyaaf 251."),
         ["integration.templatePlaceholders"] = T("The request must contain {to} (or {toDigits}) and {message}.", "ጥያቄው {to} (ወይም {toDigits}) እና {message} መያዝ አለበት።", "Gaaffiin {to} (ykn {toDigits}) fi {message} qabaachuu qaba."),
-        ["integration.notConfigured"] = T("Save the settings before testing them.", "ቅንብሮቹን ከመሞከርዎ በፊት ያስቀምጡ።", "Osoo hin yaalin dura qindaa'ina olkaa'aa.")
+        ["integration.notConfigured"] = T("Save the settings before testing them.", "ቅንብሮቹን ከመሞከርዎ በፊት ያስቀምጡ።", "Osoo hin yaalin dura qindaa'ina olkaa'aa."),
+
+        // applications: uploads, contact rules, tiers, drafts and ratings
+        ["tooManyFiles"] = T("Attach no more than {max} files here.", "እዚህ ከ{max} ፋይሎች በላይ አያያይዙ።", "Asitti faayilii {max} ol hin qabsiisinaa."),
+        ["uploadExpired"] = T("This file is no longer available. Upload it again.", "ይህ ፋይል ከአሁን በኋላ አይገኝም። እንደገና ይጫኑት።", "Faayilli kun kana booda hin argamu. Irra deebi'aa olkaa'aa."),
+        ["uploadLimit"] = T("The maximum number of files has been reached.", "የሚፈቀደው የፋይሎች ብዛት ተሟልቷል።", "Baay'inni faayiloota hayyamame guuteera."),
+        ["uploadClosed"] = T("Documents can no longer be added to this case.", "ለዚህ ጉዳይ ከአሁን በኋላ ሰነድ ማያያዝ አይቻልም።", "Dhimma kanaaf kana booda sanada dabaluun hin danda'amu."),
+        ["phoneRequired"] = T("Enter a phone number so we can contact you.", "እንድናገኝዎ ስልክ ቁጥር ያስገቡ።", "Akka isin quunnamnuuf lakkoofsa bilbilaa galchaa."),
+        ["emailRequired"] = T("Enter an email address so we can contact you.", "እንድናገኝዎ የኢሜይል አድራሻ ያስገቡ።", "Akka isin quunnamnuuf teessoo imeelii galchaa."),
+        ["escalation.notAvailable"] = T("This case cannot be taken to the next level.", "ይህ ጉዳይ ወደ ቀጣዩ ደረጃ ሊቀርብ አይችልም።", "Dhimmi kun gara sadarkaa itti aanutti dhiyaachuu hin danda'u."),
+        ["escalation.noDecision"] = T("A written decision must be issued before the case can be taken to the next level.", "ጉዳዩ ወደ ቀጣዩ ደረጃ ከመቅረቡ በፊት የጽሑፍ ውሳኔ መሰጠት አለበት።", "Dhimmichi gara sadarkaa itti aanutti osoo hin dhiyaatin dura murtiin barreeffamaa kennamuu qaba."),
+        ["escalation.deadline"] = T("The time limit for taking this decision to the next level has passed.", "ይህን ውሳኔ ወደ ቀጣዩ ደረጃ የማቅረቢያ ጊዜ አልፏል።", "Yeroon murtii kana gara sadarkaa itti aanutti dhiyeessuu darbeera."),
+        ["escalation.done"] = T("This case has already been taken to the next level.", "ይህ ጉዳይ ቀድሞ ወደ ቀጣዩ ደረጃ ቀርቧል።", "Dhimmi kun duraan gara sadarkaa itti aanutti dhiyaateera."),
+        ["escalation.wrongService"] = T("Apply for the next-level service of this case.", "ለዚህ ጉዳይ የቀጣዩን ደረጃ አገልግሎት ይምረጡ።", "Dhimma kanaaf tajaajila sadarkaa itti aanu filadhaa."),
+        ["draft.notFound"] = T("No saved draft matches this number and code, or it has expired.", "ከዚህ ቁጥርና ኮድ ጋር የሚዛመድ የተቀመጠ ረቂቅ የለም፤ ወይም ጊዜው አልፏል።", "Wanti olkaa'ame lakkoofsa fi koodii kana wajjin walsimu hin jiru, ykn yeroon isaa darbeera."),
+        ["draft.tooLarge"] = T("The draft is too large to save.", "ረቂቁ ለማስቀመጥ በጣም ትልቅ ነው።", "Barreeffamni kun olkaa'uuf baay'ee guddaa dha."),
+        ["draft.codeSms"] = T("Your saved application at {institution}: draft {number}, resume code {code}. It is kept until {expires}.", "በ{institution} ያስቀመጡት ማመልከቻ፦ ረቂቅ {number}፣ የመቀጠያ ኮድ {code}። እስከ {expires} ይቆያል።", "Iyyannoo {institution} irratti olkaa'attan: lakkoofsa {number}, koodii itti fufiinsaa {code}. Hanga {expires} ni tura."),
+        ["draft.codeEmailSubject"] = T("Your saved application", "ያስቀመጡት ማመልከቻ", "Iyyannoo olkaa'attan"),
+        ["draft.codeEmailBody"] = T("You saved an application at {institution}.\n\nDraft number: {number}\nResume code: {code}\n\nUse both to continue where you left off. The draft is kept until {expires}.", "በ{institution} ማመልከቻ አስቀምጠዋል።\n\nየረቂቅ ቁጥር፦ {number}\nየመቀጠያ ኮድ፦ {code}\n\nካቆሙበት ለመቀጠል ሁለቱንም ይጠቀሙ። ረቂቁ እስከ {expires} ይቆያል።", "Iyyannoo {institution} irratti olkaa'attaniittu.\n\nLakkoofsa: {number}\nKoodii itti fufiinsaa: {code}\n\nBakka dhaabdan irraa itti fufuuf lamaanuu fayyadamaa. Hanga {expires} ni tura."),
+        ["rating.invalid"] = T("Choose between 1 and 5 stars.", "ከ1 እስከ 5 ኮከቦች ይምረጡ።", "Urjii 1 hanga 5 filadhaa."),
+        ["rating.notYet"] = T("You can rate the decision once it has been issued.", "ውሳኔው ከተሰጠ በኋላ ደረጃ መስጠት ይችላሉ።", "Erga murtiin kennamee booda sadarkaa kennuu dandeessu."),
+        ["appeal.decisionType"] = T("This decision type cannot be used at this appeal level.", "ይህ የውሳኔ ዓይነት በዚህ የይግባኝ ደረጃ ጥቅም ላይ ሊውል አይችልም።", "Gosti murtii kun sadarkaa oliyyannoo kana irratti hin fayyadamu."),
+        ["appeal.authority"] = T("Only the review authority of this appeal level can decide it.", "በዚህ የይግባኝ ደረጃ ውሳኔ መስጠት የሚችለው ሰሚው አካል ብቻ ነው።", "Sadarkaa oliyyannoo kanaa irratti qaama dhagahu qofatu murteessuu danda'a."),
+        ["appeal.attachments"] = T("Attach the required document before filing the appeal: {type}.", "ይግባኙን ከማቅረብዎ በፊት አስፈላጊውን ሰነድ ያያይዙ፦ {type}።", "Osoo oliyyannoo hin dhiyeessin dura sanada barbaachisu qabsiisaa: {type}."),
+        ["event.escalated"] = T("Taken to the next level", "ወደ ቀጣዩ ደረጃ ቀረበ", "Gara sadarkaa itti aanutti dhiyaate"),
+        ["event.rated"] = T("Service rated", "ለአገልግሎቱ ደረጃ ተሰጠ", "Tajaajilaaf sadarkaan kenname"),
+        ["parentDecisionFile"] = T("Decision of {reference}", "የ{reference} ውሳኔ", "Murtii {reference}")
     };
 
     /// <summary>

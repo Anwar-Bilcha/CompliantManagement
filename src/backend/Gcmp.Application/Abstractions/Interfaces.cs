@@ -57,6 +57,9 @@ public interface ITenantDbContext
     DbSet<DisposalRequest> DisposalRequests { get; }
     DbSet<IssuedDocument> IssuedDocuments { get; }
     DbSet<OtpChallenge> OtpChallenges { get; }
+    DbSet<StagedUpload> StagedUploads { get; }
+    DbSet<SubmissionDraft> SubmissionDrafts { get; }
+    DbSet<ServiceRating> ServiceRatings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default);

@@ -1,23 +1,253 @@
 {
-  "description": { "minLength": 30, "maxLength": 5000 },
-  "subject": { "minLength": 5, "maxLength": 200 },
+  "description": {
+    "minLength": 30,
+    "maxLength": 5000
+  },
+  "subject": {
+    "minLength": 5,
+    "maxLength": 200
+  },
   "complaintTypes": [
     {
+      "code": "tier-1",
+      "tier": 1,
+      "label": {
+        "en": "Tier 1 – Woreda / Branch Office Compliance & Grievance Handling Service",
+        "am": "ደረጃ 1 – የወረዳ/ቅርንጫፍ ጽ/ቤት የሥነ ምግባርና ቅሬታ ማስተናገጃ",
+        "om": "Sadarkaa 1 – Tajaajila Keessummeessa Komii Waajjira Aanaa/Damee",
+        "har": "ደረጃ 1 – ወረዳ/ቅርንጫፍ መክተብ ሸክዋ ዋ ቅሬታ መስተናገጃ"
+      },
+      "description": {
+        "en": "Grievance against an initial prosecutorial or branch-level action. Decided by the Woreda / Branch Office Head.",
+        "am": "በመጀመሪያ ደረጃ የዐቃቤ ሕግ ወይም የቅርንጫፍ ጽ/ቤት ድርጊት ላይ የሚቀርብ ቅሬታ። በወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊ ይወሰናል።",
+        "om": "Komii gocha jalqabaa abbaa alangaa ykn waajjira dameetiin raawwatame irratti dhiyaatu. Hoogganaa Waajjira Aanaa/Dameetiin murteeffama."
+      },
+      "workflow": "tier-1-grievance",
+      "instructions": {
+        "en": "- Step 1 (Read Instructions): The applicant selects their preferred language and reviews eligibility rules for filing a grievance against an initial prosecutorial or branch-level action.\n- Step 2 (Fill Form): Captures applicant identity, prosecutor/police file numbers, the specific Woreda/Branch office, and requires uploading the Detailed Petition and Initial Branch Notice/Response (max 10MB per file).\n- Step 3 (Confirmation & Routing): Upon validation, the system issues a tracking receipt and routes the dossier to the Woreda/Branch Office Head. Their written decision becomes the mandatory attachment if escalated to Tier 2.",
+        "am": "- ደረጃ 1 (መመሪያ ማንበብ)፡ አመልካቹ የሚፈልገውን ቋንቋ በመምረጥ በወረዳ ወይም በቅርንጫፍ ጽ/ቤት ደረጃ የቀረበ ቅሬታ መስፈርቶችን ያነባል።\n- ደረጃ 2 (ቅጹን መሙላት)፡ የአመልካቹን ሙሉ መረጃ፣ የዓቃቤ ሕግና የፖሊስ መዝገብ ቁጥሮችን፣ ውሳኔ የተሰጠበትን ወረዳ/ቅርንጫፍ ጽ/ቤት እንዲሁም ዝርዝር አቤቱታውንና የመጀመሪያ ደረጃ ምላሹን (እስከ 10MB) አያይዞ ያቀርባል።\n- ደረጃ 3 (ማረጋገጫና ውሳኔ)፡ ቅጹ ሲረጋገጥ የመከታተያ ቁጥር ተሰጥቶት ለወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊ ይመራል። በዚህ ደረጃ የሚሰጠው የጽሑፍ ውሳኔ ወደ ደረጃ 2 (ዳይሬክቶሬት) ይግባኝ ለማለት እንደ ግዴታ ማስረጃ ያገለግላል።",
+        "om": "- Tarkaanfii 1 (Qajeelfama Dubbisuu): Iyyataan afaan filate filachuun ulaagaalee komii sadarkaa Waajjira Aanaa ykn Dameetti dhiyaatu dubbisa.\n- Tarkaanfii 2 (Unka Guutuu): Odeeffannoo dhuunfaa iyyataa, lakkoofsa galmee Abbaa Alangaa fi Poolisii, Waajjira Aanaa/Damee murtiin itti kenname, akkasumas Iyyannoo Bal'aa fi Deebii Jalqabaa (hanga 10MB) ol-kaaya.\n- Tarkaanfii 3 (Mirkaneessaa fi Erguu): Unkichi erga mirkanaa'ee booda lakkoofsi hordoffii kennameefii gara Hoogganaa Waajjira Aanaa/Dameetti ergama. Murtiin barreeffamaa sadarkaa kanatti kennamu gara Sadarkaa 2 (Daayirektoreetii) ol-iyyachuuf ragaa dirqamaati.",
+        "har": "- ደረጃ 1 (መምሪያ መቅራእ)፡ ሸክዋ ቀራቢ ሉኃዞ መምረጥቤ ወረዳ ወይም ቅርንጫፍ መክተብ ደረጃ ሸክዋ መቅረብ ሹሩጥ መቅራእ።\n- ደረጃ 2 (ፎርም መምላእ)፡ ሸክዋ ቀራቢ ሙሉእ መዕሉማት፣ የዓቃቤ ሕግ ዋ ፖሊስ መዝገብ ቁጥሪ፣ ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ መክተብ ዋ ዝርዝር አቤቱታ ዋ አወል ጀዋብ (10MB ዴስ) መላእ።\n- ደረጃ 3 (ተስዲቅ ዋ መውሳእ)፡ ፎርም ተስዲቅ ዘኾነ ሰዓት መከታተያ ቁጥሪ ተሰጥቤ ለወረዳ/ቅርንጫፍ መክተብ ኃላፊ ይትላኸል። ዪ ደረጃቤ ዚሰጥ ውሳኔ ገራ ደረጃ 2 (ዳይሬክቶሬት) መቅረብ ሌ ሸርጥ ኢንታ።"
+      },
+      "acknowledgeInstructions": true,
+      "subjectMode": "hidden",
+      "descriptionMode": "hidden",
+      "summaryField": "grievanceSummary",
+      "contactRule": "phone",
+      "identityModes": [
+        "public",
+        "confidential"
+      ],
+      "additionalEvidence": false,
+      "nameLabel": {
+        "en": "Applicant Full Name",
+        "am": "የቅሬታ/አቤቱታ አቅራቢ ሙሉ ስም",
+        "om": "Maqaa Guutuu Iyyataa",
+        "har": "ሸክዋ ቀራቢ ሙሉእ ስም"
+      },
+      "receiptTemplate": "registration-receipt",
+      "routingField": "branchOffice"
+    },
+    {
+      "code": "tier-2",
+      "tier": 2,
+      "label": {
+        "en": "Tier 2 – Directorate / Work Process Compliance & Grievance Handling Service",
+        "am": "ደረጃ 2 – የዳይሬክቶሬት/የስራ ሂደት የሥነ ምግባርና ቅሬታ ማስተናገጃ",
+        "om": "Sadarkaa 2 – Tajaajila Komii Daayirektoreetii/Adeemsa Hojii",
+        "har": "ደረጃ 2 – ዳይሬክቶሬት/አሽጋል ሂደት ሸክዋ ዋ ቅሬታ መስተናገጃ"
+      },
+      "description": {
+        "en": "Appeal of a Tier 1 written decision to a Directorate or Work Process. Attach the Tier 1 decision.",
+        "am": "በደረጃ 1 የተሰጠ የጽሑፍ ውሳኔን ወደ ዳይሬክቶሬት ወይም የስራ ሂደት ማቅረቢያ። የደረጃ 1 ውሳኔውን ያያይዙ።",
+        "om": "Murtii barreeffamaa Sadarkaa 1 gara Daayirektoreetii ykn Adeemsa Hojiitti dhiyeessuu. Murtii Sadarkaa 1 qabsiisaa."
+      },
+      "workflow": "tier-2-grievance",
+      "instructions": {
+        "en": "- Step 1 (Read Instructions): The applicant selects their language and verifies that a formal written decision has already been issued at Tier 1 (Woreda / Branch Office).\n- Step 2 (Fill Form): Captures applicant profile, prosecutor/police file numbers, the Tier 1 Woreda/Branch Office and decision date, the target Directorate/Work Process, and requires uploading both the Detailed Petition and the Tier 1 Woreda/Branch Head's written decision (max 10MB per file).\n- Step 3 (Confirmation & Routing): Upon validation, the system issues a tracking receipt and routes the appeal to the Directorate / Work Process Head. Their written decision serves as the mandatory attachment for escalating to Tier 3 (Deputy Bureau Head).",
+        "am": "- ደረጃ 1 (መመሪያ ማንበብ)፡ አመልካቹ የሚፈልገውን ቋንቋ በመምረጥ በደረጃ 1 (ወረዳ/ቅርንጫፍ ጽ/ቤት) የጽሑፍ ውሳኔ መሰጠቱን ያረጋግጣል።\n- ደረጃ 2 (ቅጹን መሙላት)፡ የአመልካቹን መረጃ፣ የዓቃቤ ሕግና የፖሊስ መዝገብ ቁጥሮችን፣ የደረጃ 1 ውሳኔ የተሰጠበትን ወረዳ/ቅርንጫፍና ቀን፣ ጉዳዩ የሚታይበትን ዳይሬክቶሬት/የስራ ሂደት እንዲሁም ዝርዝር አቤቱታውንና የወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊውን ውሳኔ (እስከ 10MB) በግዴታ አያይዞ ያቀርባል።\n- ደረጃ 3 (ማረጋገጫና ውሳኔ)፡ ቅጹ ሲረጋገጥ የመከታተያ ቁጥር ተሰጥቶት ለዳይሬክቶሬት/የስራ ሂደት ኃላፊ ይመራል። በዚህ ደረጃ የሚሰጠው የጽሑፍ ውሳኔ ወደ ደረጃ 3 (ምክትል ቢሮ ኃላፊ) ይግባኝ ለማለት እንደ ግዴታ ማስረጃ ያገለግላል።",
+        "om": "- Tarkaanfii 1 (Qajeelfama Dubbisuu): Iyyataan afaan filate filachuun murtiin barreeffamaa Sadarkaa 1 (Waajjira Aanaa/Damee) irratti kennamuu isaa mirkaneeffata.\n- Tarkaanfii 2 (Unka Guutuu): Odeeffannoo iyyataa, lakkoofsa galmee Abbaa Alangaa fi Poolisii, Waajjira Aanaa/Damee fi guyyaa murtiin Sadarkaa 1 itti kenname, Daayirektoreetii/Adeemsa Hojii ilaallatu, akkasumas Iyyannoo Bal'aa fi Murtii Hoogganaa Waajjira Aanaa/Damee (hanga 10MB) dirqamaan ol-kaaya.\n- Tarkaanfii 3 (Mirkaneessaa fi Erguu): Unkichi erga mirkanaa'ee booda lakkoofsi hordoffii kennameefii gara Hoogganaa Daayirektoreetii/Adeemsa Hojiitti ergama. Murtiin sadarkaa kanatti kennamu gara Sadarkaa 3 (Itti Aanaa Hoogganaa Biiroo) ol-iyyachuuf ragaa dirqamaati.",
+        "har": "- ደረጃ 1 (መምሪያ መቅራእ)፡ ሸክዋ ቀራቢ ሉኃዞ መምረጥቤ ደረጃ 1 (ወረዳ/ቅርንጫፍ መክተብ) ዚሰጥ ጽሑፍ ውሳኔ መሀልዞ መረጋገጥ።\n- ደረጃ 2 (ፎርም መምላእ)፡ ሸክዋ ቀራቢ መዕሉማት፣ የዓቃቤ ሕግ ዋ ፖሊስ መዝገብ ቁጥሪ፣ ደረጃ 1 ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ ዋ አያም፣ ጉዳይ ዚታይቦ ዳይሬክቶሬት/አሽጋል ሂደት ዋ ዝርዝር አቤቱታ ዋ ወረዳ/ቅርንጫፍ ኃላፊ ውሳኔ (10MB ዴስ) ሸርጥቤ መላእ።\n- ደረጃ 3 (ተስዲቅ ዋ መውሳእ)፡ ፎርም ተስዲቅ ዘኾነ ሰዓት መከታተያ ቁጥሪ ተሰጥቤ ለዳይሬክቶሬት/አሽጋል ሂደት ኃላፊ ይትላኸል። ዪ ደረጃቤ ዚሰጥ ውሳኔ ገራ ደረጃ 3 (ምክትል ቢሮ ኃላፊ) መቅረብ ሌ ሸርጥ ኢንታ።"
+      },
+      "acknowledgeInstructions": true,
+      "subjectMode": "hidden",
+      "descriptionMode": "hidden",
+      "summaryField": "grievanceSummary",
+      "contactRule": "phone",
+      "identityModes": [
+        "public",
+        "confidential"
+      ],
+      "additionalEvidence": false,
+      "nameLabel": {
+        "en": "Applicant Full Name",
+        "am": "የቅሬታ/አቤቱታ አቅራቢ ሙሉ ስም",
+        "om": "Maqaa Guutuu Iyyataa",
+        "har": "ሸክዋ ቀራቢ ሙሉእ ስም"
+      },
+      "receiptTemplate": "registration-receipt",
+      "routingField": "targetUnit",
+      "escalation": {
+        "from": [
+          "tier-1"
+        ],
+        "requireDecision": true,
+        "parentDecisionField": "tier1Decision",
+        "prefill": {
+          "tier1Office": "fields.branchOffice",
+          "tier1DecisionDate": "decision.date"
+        }
+      }
+    },
+    {
+      "code": "tier-3",
+      "tier": 3,
+      "label": {
+        "en": "Tier 3 – Deputy Bureau Head Compliance & Grievance Handling Service",
+        "am": "ደረጃ 3 – ለምክትል ቢሮ ኃላፊ የሥነ ምግባርና ቅሬታ ማመልከቻ",
+        "om": "Sadarkaa 3 – Iyyannoo Komii Itti Aanaa Hoogganaa Biiroo",
+        "har": "ደረጃ 3 – ምክትል ቢሮ ኃላፊ ሸክዋ ዋ ቅሬታ መስተናገጃ"
+      },
+      "description": {
+        "en": "Appeal of a Tier 2 written decision to the Deputy Bureau Head. Attach the Tier 2 decision.",
+        "am": "በደረጃ 2 የተሰጠ የጽሑፍ ውሳኔን ለምክትል ቢሮ ኃላፊ ማቅረቢያ። የደረጃ 2 ውሳኔውን ያያይዙ።",
+        "om": "Murtii barreeffamaa Sadarkaa 2 gara Itti Aanaa Hoogganaa Biirootti dhiyeessuu. Murtii Sadarkaa 2 qabsiisaa."
+      },
+      "workflow": "tier-3-grievance",
+      "instructions": {
+        "en": "- Step 1 (Read Instructions): The applicant selects their language and verifies that a formal written decision has already been issued at Tier 2 (Directorate / Work Process).\n- Step 2 (Fill Form): Captures applicant identity, prosecutor/police file numbers, prior Tier 1 and Tier 2 decision history, and requires uploading the Detailed Petition and the Tier 2 Directorate Head's written response/decision (max 10MB per file).\n- Step 3 (Confirmation & Routing): Upon validation, the system issues a tracking receipt and routes the dossier to the Deputy Bureau Head. Their written decision becomes the mandatory attachment for final escalation to Tier 4 (Attorney General / Bureau Head).",
+        "am": "- ደረጃ 1 (መመሪያ ማንበብ)፡ አመልካቹ የሚፈልገውን ቋንቋ በመምረጥ በደረጃ 2 (ዳይሬክቶሬት / የስራ ሂደት) የጽሑፍ ውሳኔ መሰጠቱን ያረጋግጣል።\n- ደረጃ 2 (ቅጹን መሙላት)፡ የአመልካቹን መረጃ፣ የዓቃቤ ሕግና የፖሊስ መዝገብ ቁጥሮችን፣ የደረጃ 1 እና የደረጃ 2 ውሳኔ የተሰጠባቸውን የስራ ክፍሎችና ቀናት እንዲሁም ዝርዝር አቤቱታውንና የዳይሬክቶሬት ኃላፊውን ውሳኔ (እስከ 10MB) በግዴታ አያይዞ ያቀርባል።\n- ደረጃ 3 (ማረጋገጫና ውሳኔ)፡ ቅጹ ሲረጋገጥ የመከታተያ ቁጥር ተሰጥቶት ለምክትል ቢሮ ኃላፊ ይመራል። በዚህ ደረጃ የሚሰጠው የጽሑፍ ውሳኔ ወደ መጨረሻው ደረጃ 4 (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ) ይግባኝ ለማለት እንደ ግዴታ ማስረጃ ያገለግላል።",
+        "om": "- Tarkaanfii 1 (Qajeelfama Dubbisuu): Iyyataan afaan filate filachuun murtiin barreeffamaa Sadarkaa 2 (Daayirektoreetii / Adeemsa Hojii) irratti kennamuu isaa mirkaneeffata.\n- Tarkaanfii 2 (Unka Guutuu): Odeeffannoo iyyataa, lakkoofsa galmee Abbaa Alangaa fi Poolisii, seenaa murtii Sadarkaa 1 fi 2, akkasumas Iyyannoo Bal'aa fi Deebii/Murtii Hoogganaa Daayirektoreetii (hanga 10MB) dirqamaan ol-kaaya.\n- Tarkaanfii 3 (Mirkaneessaa fi Erguu): Unkichi erga mirkanaa'ee booda lakkoofsi hordoffii kennameefii gara Itti Aanaa Hoogganaa Biirootti ergama. Murtiin sadarkaa kanatti kennamu gara Sadarkaa 4 (Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo) ol-iyyachuuf ragaa dirqamaati.",
+        "har": "- ደረጃ 1 (መምሪያ መቅራእ)፡ ሸክዋ ቀራቢ ሉኃዞ መምረጥቤ ደረጃ 2 (ዳይሬክቶሬት / አሽጋል ሂደት) ዚሰጥ ጽሑፍ ውሳኔ መሀልዞ መረጋገጥ።\n- ደረጃ 2 (ፎርም መምላእ)፡ ሸክዋ ቀራቢ መዕሉማት፣ የዓቃቤ ሕግ ዋ ፖሊስ መዝገብ ቁጥሪ፣ ደረጃ 1 ዋ ደረጃ 2 ውሳኔ ታሪኽ ዋ ዝርዝር አቤቱታ ዋ ዳይሬክቶሬት ኃላፊ ውሳኔ (10MB ዴስ) ሸርጥቤ መላእ።\n- ደረጃ 3 (ተስዲቅ ዋ መውሳእ)፡ ፎርም ተስዲቅ ዘኾነ ሰዓት መከታተያ ቁጥሪ ተሰጥቤ ለምክትል ቢሮ ኃላፊ ይትላኸል። ዪ ደረጃቤ ዚሰጥ ውሳኔ ገራ አኺር ደረጃ 4 (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ) መቅረብ ሌ ሸርጥ ኢንታ።"
+      },
+      "acknowledgeInstructions": true,
+      "subjectMode": "hidden",
+      "descriptionMode": "hidden",
+      "summaryField": "grievanceSummary",
+      "contactRule": "phone",
+      "identityModes": [
+        "public",
+        "confidential"
+      ],
+      "additionalEvidence": false,
+      "nameLabel": {
+        "en": "Applicant Full Name",
+        "am": "የቅሬታ/አቤቱታ አቅራቢ ሙሉ ስም",
+        "om": "Maqaa Guutuu Iyyataa",
+        "har": "ሸክዋ ቀራቢ ሙሉእ ስም"
+      },
+      "receiptTemplate": "registration-receipt",
+      "escalation": {
+        "from": [
+          "tier-2"
+        ],
+        "requireDecision": true,
+        "parentDecisionField": "tier2Decision",
+        "prefill": {
+          "tier1Office": "fields.tier1Office",
+          "tier1DecisionDate": "fields.tier1DecisionDate",
+          "tier2Unit": "fields.targetUnit",
+          "tier2DecisionDate": "decision.date",
+          "tier1Decision": "files.tier1Decision"
+        }
+      }
+    },
+    {
+      "code": "tier-4",
+      "tier": 4,
+      "label": {
+        "en": "Tier 4 – Attorney General / Bureau Head Compliance & Grievance Service",
+        "am": "ደረጃ 4 – ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ የሥነ ምግባርና ቅሬታ ማመልከቻ",
+        "om": "Sadarkaa 4 – Iyyannoo Komii Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo",
+        "har": "ደረጃ 4 – ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ሸክዋ መስተናገጃ"
+      },
+      "description": {
+        "en": "Final appeal of a Tier 3 written decision to the Attorney General / Bureau Head. Its ruling exhausts the regional administrative remedies.",
+        "am": "በደረጃ 3 የተሰጠ የጽሑፍ ውሳኔን ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ የመጨረሻ ማቅረቢያ። ውሳኔው የክልሉን አስተዳደራዊ የቅሬታ ሂደት ያጠናቅቃል።",
+        "om": "Murtii barreeffamaa Sadarkaa 3 gara Abbaa Alangaa Waliigalaa / Hoogganaa Biirootti dhiyeessuu xumuraa. Murtiin isaa adeemsa komii bulchiinsaa naannichaa ni xumura."
+      },
+      "workflow": "tier-4-grievance",
+      "instructions": {
+        "en": "- Step 1 (Read Instructions): The applicant selects their preferred language and verifies that a formal written decision has already been issued at Tier 3 (Deputy Bureau Head).\n- Step 2 (Fill Form): Captures full applicant/prisoner identification (including grandfather's name), prosecutor/police file numbers, three-tier prior decision dates (Tier 1, Tier 2, Tier 3), and requires uploading the Detailed Petition and the Tier 3 Deputy Bureau Head's written decision (max 10MB per file).\n- Step 3 (Confirmation & Final Ruling): Upon validation, the system issues a tracking receipt and routes the dossier directly to the Attorney General / Bureau Head for final regional administrative determination.",
+        "am": "- ደረጃ 1 (መመሪያ ማንበብ)፡ አመልካቹ የሚፈልገውን ቋንቋ በመምረጥ በደረጃ 3 (ምክትል ቢሮ ኃላፊ) የጽሑፍ ውሳኔ መሰጠቱን ያረጋግጣል።\n- ደረጃ 2 (ቅጹን መሙላት)፡ የአመልካቹን ወይም የታራሚውን ሙሉ ስም ከነአያት፣ የዓቃቤ ሕግና የፖሊስ መዝገብ ቁጥሮችን፣ የሶስቱንም ደረጃዎች ውሳኔ ቀናት እንዲሁም ዝርዝር አቤቱታውንና የምክትል ቢሮ ኃላፊውን ውሳኔ (እስከ 10MB) በግዴታ አያይዞ ያቀርባል።\n- ደረጃ 3 (ማረጋገጫና የመጨረሻ ውሳኔ)፡ ቅጹ ሲረጋገጥ የመከታተያ ቁጥር ተሰጥቶት ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ይመራል። በዚህ ደረጃ የሚሰጠው ውሳኔ የክልሉን አስተዳደራዊ የቅሬታ ሂደት ያጠናቅቃል።",
+        "om": "- Tarkaanfii 1 (Qajeelfama Dubbisuu): Iyyataan afaan filate filachuun murtiin barreeffamaa Sadarkaa 3 (Itti Aanaa Hoogganaa Biiroo) irratti kennamuu isaa mirkaneeffata.\n- Tarkaanfii 2 (Unka Guutuu): Maqaa guutuu iyyataa/hidhamaa hanga akaakayyuutti, lakkoofsa galmee Abbaa Alangaa fi Poolisii, seenaa murtii Sadarkaa 1, 2 fi 3, akkasumas Iyyannoo Bal'aa fi Murtii Itti Aanaa Hoogganaa Biiroo (hanga 10MB) dirqamaan ol-kaaya.\n- Tarkaanfii 3 (Mirkaneessaa fi Murtii Xumuraa): Unkichi erga mirkanaa'ee booda lakkoofsi hordoffii kennameefii gara Abbaa Alangaa Waliigalaa / Hoogganaa Biirootti ergama. Murtiin sadarkaa kanatti kennamu adeemsa komii bulchiinsaa naannichaa ni xumura.",
+        "har": "- ደረጃ 1 (መምሪያ መቅራእ)፡ ሸክዋ ቀራቢ ሉኃዞ መምረጥቤ ደረጃ 3 (ምክትል ቢሮ ኃላፊ) ዚሰጥ ጽሑፍ ውሳኔ መሀልዞ መረጋገጥ።\n- ደረጃ 2 (ፎርም መምላእ)፡ ሸክዋ ቀራቢ ወይም ታራሚ ሙሉእ ስም ከነአያት፣ የዓቃቤ ሕግ ዋ ፖሊስ መዝገብ ቁጥሪ፣ ሺእሽቲ ደረጃች ውሳኔ አያም ዋ ዝርዝር አቤቱታ ዋ ምክትል ቢሮ ኃላፊ ውሳኔ (10MB ዴስ) ሸርጥቤ መላእ።\n- ደረጃ 3 (ተስዲቅ ዋ አኺር ውሳኔ)፡ ፎርም ተስዲቅ ዘኾነ ሰዓት መከታተያ ቁጥሪ ተሰጥቤ ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ይትላኸል። ዪ ደረጃቤ ዚሰጥ ውሳኔ የክልል አስተዳደር ሸክዋ ሂደት ያኺራል።"
+      },
+      "acknowledgeInstructions": true,
+      "subjectMode": "hidden",
+      "descriptionMode": "hidden",
+      "summaryField": "grievanceSummary",
+      "contactRule": "phone",
+      "identityModes": [
+        "public",
+        "confidential"
+      ],
+      "additionalEvidence": false,
+      "nameLabel": {
+        "en": "Applicant / Prisoner Full Name (with Grandfather)",
+        "am": "የቅሬታ አቅራቢ / ታራሚ ስም ከነአያት",
+        "om": "Maqaa Guutuu Iyyataa / Hidhamaa (Hanga Akaakayyuutti)",
+        "har": "ሸክዋ ቀራቢ / ታራሚ ስም ከነአያት"
+      },
+      "receiptTemplate": "registration-receipt",
+      "escalation": {
+        "from": [
+          "tier-3"
+        ],
+        "requireDecision": true,
+        "parentDecisionField": "tier3Decision",
+        "prefill": {
+          "tier1Office": "fields.tier1Office",
+          "tier1DecisionDate": "fields.tier1DecisionDate",
+          "tier2Unit": "fields.tier2Unit",
+          "tier2DecisionDate": "fields.tier2DecisionDate",
+          "tier3DecisionDate": "decision.date",
+          "tier1Decision": "files.tier1Decision",
+          "tier2Decision": "files.tier2Decision"
+        }
+      }
+    },
+    {
       "code": "administrative",
-      "label": { "en": "Administrative complaint", "am": "አስተዳደራዊ ቅሬታ", "om": "Komii bulchiinsaa" },
-      "description": { "en": "Complaints about services, delays or conduct of staff of the institution.", "am": "በተቋሙ አገልግሎት፣ መዘግየት ወይም በሠራተኞች ሥነ ምግባር ላይ የሚቀርቡ ቅሬታዎች።", "om": "Komii tajaajila, turuu ykn naamusa hojjettoota dhaabbatichaa irratti dhiyaatu." },
+      "label": {
+        "en": "Administrative complaint",
+        "am": "አስተዳደራዊ ቅሬታ",
+        "om": "Komii bulchiinsaa"
+      },
+      "description": {
+        "en": "Complaints about services, delays or conduct of staff of the institution.",
+        "am": "በተቋሙ አገልግሎት፣ መዘግየት ወይም በሠራተኞች ሥነ ምግባር ላይ የሚቀርቡ ቅሬታዎች።",
+        "om": "Komii tajaajila, turuu ykn naamusa hojjettoota dhaabbatichaa irratti dhiyaatu."
+      },
       "workflow": "administrative-complaint"
     },
     {
       "code": "legal-appeal",
-      "label": { "en": "Appeal on a criminal justice decision", "am": "በወንጀል ፍትሕ ውሳኔ ላይ የሚቀርብ ይግባኝ", "om": "Oliyyannoo murtii haqa yakkaa irratti" },
-      "description": { "en": "Appeals against prosecution decisions, such as a decision not to prosecute or undue delay.", "am": "ክስ ላለመመሥረት በተሰጠ ውሳኔ ወይም ተገቢ ያልሆነ መጓተትን የመሳሰሉ የዐቃቤ ሕግ ውሳኔዎችን በመቃወም የሚቀርቡ ይግባኞች።", "om": "Oliyyannoo murtii abbaa alangaa kan akka himannaa dhiisuu ykn turtii malee irratti dhiyaatu." },
-      "workflow": "legal-appeal"
+      "label": {
+        "en": "Appeal on a criminal justice decision",
+        "am": "በወንጀል ፍትሕ ውሳኔ ላይ የሚቀርብ ይግባኝ",
+        "om": "Oliyyannoo murtii haqa yakkaa irratti"
+      },
+      "description": {
+        "en": "Appeals against prosecution decisions, such as a decision not to prosecute or undue delay.",
+        "am": "ክስ ላለመመሥረት በተሰጠ ውሳኔ ወይም ተገቢ ያልሆነ መጓተትን የመሳሰሉ የዐቃቤ ሕግ ውሳኔዎችን በመቃወም የሚቀርቡ ይግባኞች።",
+        "om": "Oliyyannoo murtii abbaa alangaa kan akka himannaa dhiisuu ykn turtii malee irratti dhiyaatu."
+      },
+      "workflow": "legal-appeal",
+      "active": false
     },
     {
       "code": "ethics",
-      "label": { "en": "Ethics and discipline", "am": "ሥነ ምግባርና ዲሲፕሊን", "om": "Naamusaa fi danaa" },
-      "description": { "en": "Reports of ethical violations by prosecutors or staff.", "am": "በዐቃቤያነ ሕግ ወይም በሠራተኞች የሚፈጸሙ የሥነ ምግባር ጥሰቶች ጥቆማ።", "om": "Gabaasa cabsaa naamusaa abbootii alangaa ykn hojjettootaa." },
+      "label": {
+        "en": "Ethics and discipline",
+        "am": "ሥነ ምግባርና ዲሲፕሊን",
+        "om": "Naamusaa fi danaa"
+      },
+      "description": {
+        "en": "Reports of ethical violations by prosecutors or staff.",
+        "am": "በዐቃቤያነ ሕግ ወይም በሠራተኞች የሚፈጸሙ የሥነ ምግባር ጥሰቶች ጥቆማ።",
+        "om": "Gabaasa cabsaa naamusaa abbootii alangaa ykn hojjettootaa."
+      },
       "workflow": "ethics-discipline"
     }
   ],
@@ -25,50 +255,1000 @@
     {
       "key": "region",
       "type": "select",
-      "label": { "en": "Region where the matter occurred", "am": "ጉዳዩ የተፈጸመበት ክልል", "om": "Naannoo dhimmichi itti raawwatame" },
+      "label": {
+        "en": "Region where the matter occurred",
+        "am": "ጉዳዩ የተፈጸመበት ክልል",
+        "om": "Naannoo dhimmichi itti raawwatame"
+      },
       "required": true,
-      "options": { "list": "region" },
-      "audience": "all"
+      "options": {
+        "list": "region"
+      },
+      "audience": "all",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "notIn",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      }
     },
     {
       "key": "woreda",
       "type": "select",
-      "label": { "en": "Woreda", "am": "ወረዳ", "om": "Aanaa" },
+      "label": {
+        "en": "Woreda",
+        "am": "ወረዳ",
+        "om": "Aanaa"
+      },
       "required": true,
-      "options": { "list": "woreda", "dependsOn": "region" },
-      "visibleWhen": { "field": "fields.region", "op": "eq", "value": "HR" },
+      "options": {
+        "list": "woreda",
+        "dependsOn": "region"
+      },
+      "visibleWhen": {
+        "all": [
+          {
+            "field": "fields.region",
+            "op": "eq",
+            "value": "HR"
+          },
+          {
+            "field": "complaintType",
+            "op": "notIn",
+            "value": [
+              "tier-1",
+              "tier-2",
+              "tier-3",
+              "tier-4"
+            ]
+          }
+        ]
+      },
       "audience": "all"
     },
     {
       "key": "incidentDate",
       "type": "date",
-      "label": { "en": "Date of the incident", "am": "ጉዳዩ የተፈጸመበት ቀን", "om": "Guyyaa dhimmichi raawwatame" },
-      "help": { "en": "An approximate date is acceptable.", "am": "ግምታዊ ቀን መጠቀም ይቻላል።", "om": "Guyyaa tilmaamaa fayyadamuun ni danda'ama." },
+      "label": {
+        "en": "Date of the incident",
+        "am": "ጉዳዩ የተፈጸመበት ቀን",
+        "om": "Guyyaa dhimmichi raawwatame"
+      },
+      "help": {
+        "en": "An approximate date is acceptable.",
+        "am": "ግምታዊ ቀን መጠቀም ይቻላል።",
+        "om": "Guyyaa tilmaamaa fayyadamuun ni danda'ama."
+      },
       "required": false,
-      "validation": { "notAfter": "today" },
+      "validation": {
+        "notAfter": "today"
+      },
+      "audience": "all",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "notIn",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      }
+    },
+    {
+      "key": "age",
+      "type": "number",
+      "label": {
+        "en": "Age",
+        "am": "ዕድሜ",
+        "om": "Umurii",
+        "har": "ዕድሜ / ኡሙር"
+      },
+      "required": true,
+      "min": 1,
+      "max": 120,
+      "group": "applicant",
+      "retain": true,
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "sex",
+      "type": "select",
+      "label": {
+        "en": "Sex / Gender",
+        "am": "ፆታ",
+        "om": "Saala",
+        "har": "ፆታ / ጂንሲ"
+      },
+      "required": true,
+      "options": {
+        "list": "sex"
+      },
+      "group": "applicant",
+      "retain": true,
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "address",
+      "type": "text",
+      "label": {
+        "en": "Address (Woreda / Kebele)",
+        "am": "አድራሻ (ወረዳ / ቀበሌ)",
+        "om": "Teessoo (Aanaa / Ganda)",
+        "har": "አድራሻ (ወረዳ / ቀበሌ)"
+      },
+      "required": true,
+      "minLength": 2,
+      "maxLength": 200,
+      "group": "applicant",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "petitionDate",
+      "type": "date",
+      "label": {
+        "en": "Date Petition Submitted",
+        "am": "አቤቱታው የቀረበበት ቀን",
+        "om": "Guyyaa Iyyanni Dhiyaate",
+        "har": "ሸክዋ ዘቀረበቦ አያም"
+      },
+      "required": true,
+      "validation": {
+        "notAfter": "today"
+      },
+      "group": "case",
+      "retain": true,
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "prosecutorFileNumber",
+      "type": "text",
+      "label": {
+        "en": "Prosecutor File Number",
+        "am": "የዓቃቤ ሕግ መዝገብ ቁጥር",
+        "om": "Lakkoofsa Galmee Abbaa Alangaa",
+        "har": "የዓቃቤ ሕግ መዝገብ ቁጥሪ"
+      },
+      "required": true,
+      "maxLength": 50,
+      "pattern": "^[A-Za-z0-9/\\- ]+$",
+      "patternMessage": {
+        "en": "Use letters, digits, '/', '-' and spaces only.",
+        "am": "ፊደላትን፣ ቁጥሮችን፣ '/'፣ '-' እና ክፍት ቦታ ብቻ ይጠቀሙ።",
+        "om": "Qubee, lakkoofsa, '/', '-' fi iddoo duwwaa qofa fayyadamaa."
+      },
+      "group": "case",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "policeStation",
+      "type": "text",
+      "label": {
+        "en": "Investigating Police Station",
+        "am": "ጉዳዩ የተጣራበት ፖሊስ ጣቢያ",
+        "om": "Buufata Poolisii Qoratee",
+        "har": "ጉዳይ ዘተጣራቦ ፖሊስ ጣቢያ"
+      },
+      "required": false,
+      "maxLength": 150,
+      "group": "case",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "policeFileNumber",
+      "type": "text",
+      "label": {
+        "en": "Police File Number",
+        "am": "የፖሊስ መዝገብ ቁጥር",
+        "om": "Lakkoofsa Galmee Poolisii",
+        "har": "የፖሊስ መዝገብ ቁጥሪ"
+      },
+      "required": false,
+      "maxLength": 50,
+      "group": "case",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "crimeType",
+      "type": "text",
+      "label": {
+        "en": "Type of Crime",
+        "am": "የወንጀል ዓይነት",
+        "om": "Gosa Yakkaa",
+        "har": "የወንጀል ዓይነት"
+      },
+      "required": false,
+      "maxLength": 150,
+      "group": "case",
+      "retain": true,
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
+      "audience": "all"
+    },
+    {
+      "key": "additionalComments",
+      "type": "textarea",
+      "label": {
+        "en": "Additional Comments",
+        "am": "ተጨማሪ አስተያየት ካለዎት ይግለፁ",
+        "om": "Yaada Dabalataa Yoo Qabaattan",
+        "har": "ተጨማሪ አስተያየት ካለ ገለፅ"
+      },
+      "required": false,
+      "maxLength": 2000,
+      "group": "comments",
+      "visibleWhen": {
+        "field": "complaintType",
+        "op": "in",
+        "value": [
+          "tier-1",
+          "tier-2",
+          "tier-3",
+          "tier-4"
+        ]
+      },
       "audience": "all"
     }
   ],
   "categories": [
     {
+      "code": "TIER1-GRIEVANCE",
+      "complaintType": "tier-1",
+      "label": {
+        "en": "Woreda / Branch Office grievance",
+        "am": "የወረዳ/ቅርንጫፍ ጽ/ቤት ቅሬታ",
+        "om": "Komii Waajjira Aanaa/Damee",
+        "har": "ወረዳ/ቅርንጫፍ መክተብ ሸክዋ"
+      },
+      "referenceCode": "T1",
+      "defaultPriority": "normal",
+      "routingUnit": "BRANCH-OFFICES",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "branchOffice",
+          "type": "select",
+          "label": {
+            "en": "Woreda / Branch Office",
+            "am": "ውሳኔ የተሰጠበት ወረዳ / ቅርንጫፍ ጽ/ቤት",
+            "om": "Waajjira Aanaa / Damee",
+            "har": "ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "branch-office"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "actionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Action / Decision",
+            "am": "ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtiin Kenname",
+            "har": "ውሳኔ ዘተሰጠቦ አያም"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today"
+          },
+          "retain": true
+        },
+        {
+          "key": "grievanceSummary",
+          "type": "select",
+          "label": {
+            "en": "Brief Summary of Grievance",
+            "am": "የአቤቱታው ይዘት በአጭሩ",
+            "om": "Cuunfaa Qabiyyee Iyyannoo",
+            "har": "የሸክዋ ይዘት በአጭሩ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "grievance-summary"
+          },
+          "retain": true
+        },
+        {
+          "key": "detailedPetition",
+          "type": "file",
+          "label": {
+            "en": "Detailed Written Petition",
+            "am": "ዝርዝር አቤቱታው",
+            "om": "Iyyannoo Bal'aa",
+            "har": "ዝርዝር ሸክዋ / አቤቱታ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "detailed-petition"
+        },
+        {
+          "key": "branchResponse",
+          "type": "file",
+          "label": {
+            "en": "Initial Woreda/Branch Response",
+            "am": "በወረዳ/ቅርንጫፍ ጽ/ቤት የተሰጠ ምላሽ",
+            "om": "Deebii Jalqabaa Waajjira Aanaa/Damee",
+            "har": "ወረዳ/ቅርንጫፍ ዘሰጠው ጀዋብ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "branch-response"
+        },
+        {
+          "key": "otherEvidence",
+          "type": "file",
+          "label": {
+            "en": "Other Supporting Evidence",
+            "am": "ሌሎች ማስረጃዎች",
+            "om": "Ragaalee Biroo",
+            "har": "አሊ ማስረጃች"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "supporting-document",
+          "multiple": true,
+          "maxFiles": 5
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
+      "code": "TIER2-GRIEVANCE",
+      "complaintType": "tier-2",
+      "label": {
+        "en": "Directorate / Work Process grievance",
+        "am": "የዳይሬክቶሬት/የስራ ሂደት ቅሬታ",
+        "om": "Komii Daayirektoreetii/Adeemsa Hojii",
+        "har": "ዳይሬክቶሬት/አሽጋል ሂደት ሸክዋ"
+      },
+      "referenceCode": "T2",
+      "defaultPriority": "normal",
+      "routingUnit": "COMPLAINT-OFFICE",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "tier1Office",
+          "type": "select",
+          "label": {
+            "en": "Tier 1 Woreda / Branch Office",
+            "am": "ውሳኔ የተሰጠበት ወረዳ/ቅርንጫፍ ጽ/ቤት",
+            "om": "Waajjira Aanaa/Damee Murtii Kenne",
+            "har": "ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "branch-office"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "tier1DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 1 Branch Decision",
+            "am": "በወረዳ/ቅርንጫፍ ጽ/ቤት ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtiin Waajjira Aanaa Kenname",
+            "har": "ወረዳ/ቅርንጫፍ ውሳኔ ዘሰጠቦ አያም"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today"
+          },
+          "retain": true
+        },
+        {
+          "key": "targetUnit",
+          "type": "select",
+          "label": {
+            "en": "Target Directorate / Work Process",
+            "am": "ጉዳዩ የሚታይበት ዳይሬክቶሬት/የስራ ሂደት",
+            "om": "Daayirektoreetii / Adeemsa Hojii",
+            "har": "ጉዳይ ዚታይቦ ዳይሬክቶሬት/አሽጋል ሂደት"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "directorate",
+              "work-process"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "grievanceSummary",
+          "type": "select",
+          "label": {
+            "en": "Brief Summary of Grievance",
+            "am": "የአቤቱታው ይዘት በአጭሩ",
+            "om": "Cuunfaa Qabiyyee Iyyannoo",
+            "har": "የሸክዋ ይዘት በአጭሩ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "grievance-summary"
+          },
+          "retain": true
+        },
+        {
+          "key": "detailedPetition",
+          "type": "file",
+          "label": {
+            "en": "Detailed Written Petition",
+            "am": "ዝርዝር አቤቱታው",
+            "om": "Iyyannoo Bal'aa",
+            "har": "ዝርዝር ሸክዋ / አቤቱታ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "detailed-petition"
+        },
+        {
+          "key": "tier1Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 1 Woreda/Branch Head Decision",
+            "am": "በወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊ የተሰጠ ውሳኔ",
+            "om": "Murtii Hoogganaa Waajjira Aanaa/Damee",
+            "har": "ወረዳ/ቅርንጫፍ ኃላፊ ዘሰጠው ውሳኔ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier1-decision"
+        },
+        {
+          "key": "otherEvidence",
+          "type": "file",
+          "label": {
+            "en": "Other Supporting Evidence",
+            "am": "ሌሎች ማስረጃዎች",
+            "om": "Ragaalee Biroo",
+            "har": "አሊ ማስረጃች"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "supporting-document",
+          "multiple": true,
+          "maxFiles": 5
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
+      "code": "TIER3-GRIEVANCE",
+      "complaintType": "tier-3",
+      "label": {
+        "en": "Deputy Bureau Head grievance",
+        "am": "ለምክትል ቢሮ ኃላፊ የሚቀርብ ቅሬታ",
+        "om": "Komii Itti Aanaa Hoogganaa Biiroo",
+        "har": "ምክትል ቢሮ ኃላፊ ሸክዋ"
+      },
+      "referenceCode": "T3",
+      "defaultPriority": "normal",
+      "routingUnit": "AG-OFFICE",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "tier1Office",
+          "type": "select",
+          "label": {
+            "en": "Tier 1 Woreda / Branch Office",
+            "am": "ውሳኔ የተሰጠበት ወረዳ/ቅርንጫፍ ጽ/ቤት",
+            "om": "Waajjira Aanaa/Damee",
+            "har": "ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "branch-office"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "tier1DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 1 Branch Decision",
+            "am": "በወረዳ/ቅርንጫፍ ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtii Waajjira Aanaa",
+            "har": "ወረዳ/ቅርንጫፍ ውሳኔ አያም"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today"
+          },
+          "retain": true
+        },
+        {
+          "key": "tier2Unit",
+          "type": "select",
+          "label": {
+            "en": "Tier 2 Directorate / Work Process",
+            "am": "ውሳኔ የተሰጠበት ዳይሬክቶሬት/የስራ ሂደት",
+            "om": "Daayirektoreetii / Adeemsa Hojii",
+            "har": "ውሳኔ ዘተሰጠቦ ዳይሬክቶሬት"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "directorate",
+              "work-process"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "tier2DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 2 Directorate Decision",
+            "am": "በዳይሬክቶሬት ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtii Daayirektoreetii",
+            "har": "ዳይሬክቶሬት ውሳኔ ዘሰጠቦ አያም"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today",
+            "notBefore": "field:tier1DecisionDate"
+          },
+          "retain": true
+        },
+        {
+          "key": "grievanceSummary",
+          "type": "select",
+          "label": {
+            "en": "Brief Summary of Grievance",
+            "am": "የአቤቱታው ይዘት በአጭሩ",
+            "om": "Cuunfaa Qabiyyee Iyyannoo",
+            "har": "የሸክዋ ይዘት በአጭሩ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "grievance-summary"
+          },
+          "retain": true
+        },
+        {
+          "key": "detailedPetition",
+          "type": "file",
+          "label": {
+            "en": "Detailed Written Petition",
+            "am": "ዝርዝር አቤቱታው",
+            "om": "Iyyannoo Bal'aa",
+            "har": "ዝርዝር ሸክዋ / አቤቱታ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "detailed-petition"
+        },
+        {
+          "key": "tier1Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 1 Branch Head Decision",
+            "am": "በወረዳ/ቅርንጫፍ ኃላፊ የተሰጠ ውሳኔ",
+            "om": "Murtii Hoogganaa Waajjira Aanaa",
+            "har": "ወረዳ/ቅርንጫፍ ኃላፊ ውሳኔ"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier1-decision"
+        },
+        {
+          "key": "tier2Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 2 Directorate Head Decision",
+            "am": "በዳይሬክቶሬት ኃላፊ የተሰጠ ውሳኔ",
+            "om": "Murtii Hoogganaa Daayirektoreetii",
+            "har": "ዳይሬክቶሬት ኃላፊ ዘሰጠው ውሳኔ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier2-decision"
+        },
+        {
+          "key": "otherEvidence",
+          "type": "file",
+          "label": {
+            "en": "Other Supporting Evidence",
+            "am": "ሌሎች ማስረጃዎች",
+            "om": "Ragaalee Biroo",
+            "har": "አሊ ማስረጃች"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "supporting-document",
+          "multiple": true,
+          "maxFiles": 5
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
+      "code": "TIER4-GRIEVANCE",
+      "complaintType": "tier-4",
+      "label": {
+        "en": "Attorney General / Bureau Head grievance",
+        "am": "ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ የሚቀርብ ቅሬታ",
+        "om": "Komii Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo",
+        "har": "ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ሸክዋ"
+      },
+      "referenceCode": "T4",
+      "defaultPriority": "normal",
+      "routingUnit": "AG-OFFICE",
+      "active": true,
+      "subcategories": [],
+      "fields": [
+        {
+          "key": "tier1Office",
+          "type": "select",
+          "label": {
+            "en": "Tier 1 Woreda / Branch Office",
+            "am": "ውሳኔ የተሰጠበት ወረዳ/ቅርንጫፍ ጽ/ቤት",
+            "om": "Waajjira Aanaa/Damee",
+            "har": "ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "branch-office"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "tier1DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 1 Branch Decision",
+            "am": "በወረዳ/ቅርንጫፍ ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtii Waajjira Aanaa",
+            "har": "ወረዳ/ቅርንጫፍ ውሳኔ አያም"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today"
+          },
+          "retain": true
+        },
+        {
+          "key": "tier2Unit",
+          "type": "select",
+          "label": {
+            "en": "Tier 2 Directorate / Work Process",
+            "am": "ውሳኔ የተሰጠበት ዳይሬክቶሬት/የስራ ሂደት",
+            "om": "Daayirektoreetii / Adeemsa Hojii",
+            "har": "ውሳኔ ዘተሰጠቦ ዳይሬክቶሬት"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "organization-units",
+            "unitTypes": [
+              "directorate",
+              "work-process"
+            ]
+          },
+          "retain": true
+        },
+        {
+          "key": "tier2DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 2 Directorate Decision",
+            "am": "በዳይሬክቶሬት ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtii Daayirektoreetii",
+            "har": "ዳይሬክቶሬት ውሳኔ አያም"
+          },
+          "required": false,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today",
+            "notBefore": "field:tier1DecisionDate"
+          },
+          "retain": true
+        },
+        {
+          "key": "tier3DecisionDate",
+          "type": "date",
+          "label": {
+            "en": "Date of Tier 3 Deputy Bureau Head Decision",
+            "am": "በምክትል ቢሮ ኃላፊ ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa Murtii Itti Aanaa Hoogganaa Biiroo",
+            "har": "ምክትል ቢሮ ኃላፊ ውሳኔ ዘሰጠቦ አያም"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "validation": {
+            "notAfter": "today",
+            "notBefore": "field:tier2DecisionDate"
+          },
+          "retain": true
+        },
+        {
+          "key": "grievanceSummary",
+          "type": "select",
+          "label": {
+            "en": "Brief Summary of Grievance",
+            "am": "የአቤቱታው ይዘት በአጭሩ",
+            "om": "Cuunfaa Qabiyyee Iyyannoo",
+            "har": "የሸክዋ ይዘት በአጭሩ"
+          },
+          "required": true,
+          "group": "history",
+          "audience": "all",
+          "options": {
+            "list": "grievance-summary"
+          },
+          "retain": true
+        },
+        {
+          "key": "detailedPetition",
+          "type": "file",
+          "label": {
+            "en": "Detailed Written Petition",
+            "am": "ዝርዝር አቤቱታው",
+            "om": "Iyyannoo Bal'aa",
+            "har": "ዝርዝር ሸክዋ / አቤቱታ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "detailed-petition"
+        },
+        {
+          "key": "tier1Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 1 Branch Head Decision",
+            "am": "በወረዳ/ቅርንጫፍ ኃላፊ የተሰጠ ውሳኔ",
+            "om": "Murtii Hoogganaa Waajjira Aanaa",
+            "har": "ወረዳ/ቅርንጫፍ ኃላፊ ውሳኔ"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier1-decision"
+        },
+        {
+          "key": "tier2Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 2 Directorate Head Decision",
+            "am": "በዳይሬክቶሬት ኃላፊ የተሰጠ ውሳኔ",
+            "om": "Murtii Hoogganaa Daayirektoreetii",
+            "har": "ዳይሬክቶሬት ኃላፊ ውሳኔ"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier2-decision"
+        },
+        {
+          "key": "tier3Decision",
+          "type": "file",
+          "label": {
+            "en": "Tier 3 Deputy Bureau Head Decision",
+            "am": "በምክትል ቢሮ ኃላፊ የተሰጠ ምላሽ ወይም ውሳኔ",
+            "om": "Murtii Itti Aanaa Hoogganaa Biiroo",
+            "har": "ምክትል ቢሮ ኃላፊ ዘሰጠው ውሳኔ"
+          },
+          "required": true,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "tier3-decision"
+        },
+        {
+          "key": "otherEvidence",
+          "type": "file",
+          "label": {
+            "en": "Other Supporting Evidence",
+            "am": "ሌሎች ማስረጃዎች",
+            "om": "Ragaalee Biroo",
+            "har": "አሊ ማስረጃች"
+          },
+          "required": false,
+          "group": "documents",
+          "audience": "all",
+          "evidenceType": "supporting-document",
+          "multiple": true,
+          "maxFiles": 5
+        }
+      ],
+      "requiredAttachments": []
+    },
+    {
       "code": "ADM-SERVICE",
       "complaintType": "administrative",
-      "label": { "en": "Service delay or denial", "am": "የአገልግሎት መዘግየት ወይም መከልከል", "om": "Tajaajila turuu ykn dhorkamuu" },
-      "description": { "en": "A service of the institution was delayed or refused.", "am": "የተቋሙ አገልግሎት ዘግይቷል ወይም ተከልክሏል።", "om": "Tajaajilli dhaabbatichaa turee ykn dhorkame." },
+      "label": {
+        "en": "Service delay or denial",
+        "am": "የአገልግሎት መዘግየት ወይም መከልከል",
+        "om": "Tajaajila turuu ykn dhorkamuu"
+      },
+      "description": {
+        "en": "A service of the institution was delayed or refused.",
+        "am": "የተቋሙ አገልግሎት ዘግይቷል ወይም ተከልክሏል።",
+        "om": "Tajaajilli dhaabbatichaa turee ykn dhorkame."
+      },
       "referenceCode": "AD",
       "defaultPriority": "normal",
       "routingUnit": "COMPLAINT-OFFICE",
       "active": true,
       "subcategories": [
-        { "code": "DELAY", "label": { "en": "Unreasonable delay", "am": "ምክንያታዊ ያልሆነ መዘግየት", "om": "Turtii sababa hin qabne" } },
-        { "code": "DENIAL", "label": { "en": "Service refused", "am": "አገልግሎት መከልከል", "om": "Tajaajila dhorkamuu" } },
-        { "code": "OTHER", "label": { "en": "Other", "am": "ሌላ", "om": "Kan biraa" }, "requiresExplanation": true }
+        {
+          "code": "DELAY",
+          "label": {
+            "en": "Unreasonable delay",
+            "am": "ምክንያታዊ ያልሆነ መዘግየት",
+            "om": "Turtii sababa hin qabne"
+          }
+        },
+        {
+          "code": "DENIAL",
+          "label": {
+            "en": "Service refused",
+            "am": "አገልግሎት መከልከል",
+            "om": "Tajaajila dhorkamuu"
+          }
+        },
+        {
+          "code": "OTHER",
+          "label": {
+            "en": "Other",
+            "am": "ሌላ",
+            "om": "Kan biraa"
+          },
+          "requiresExplanation": true
+        }
       ],
       "fields": [
         {
           "key": "serviceRequested",
           "type": "text",
-          "label": { "en": "Service requested", "am": "የተጠየቀው አገልግሎት", "om": "Tajaajila gaafatame" },
+          "label": {
+            "en": "Service requested",
+            "am": "የተጠየቀው አገልግሎት",
+            "om": "Tajaajila gaafatame"
+          },
           "required": true,
           "minLength": 3,
           "maxLength": 200,
@@ -77,11 +1257,19 @@
         {
           "key": "otherExplanation",
           "type": "textarea",
-          "label": { "en": "Please explain", "am": "እባክዎ ያብራሩ", "om": "Maaloo ibsaa" },
+          "label": {
+            "en": "Please explain",
+            "am": "እባክዎ ያብራሩ",
+            "om": "Maaloo ibsaa"
+          },
           "required": true,
           "minLength": 10,
           "maxLength": 1000,
-          "visibleWhen": { "field": "subcategory", "op": "eq", "value": "OTHER" },
+          "visibleWhen": {
+            "field": "subcategory",
+            "op": "eq",
+            "value": "OTHER"
+          },
           "audience": "all"
         }
       ],
@@ -90,15 +1278,37 @@
     {
       "code": "ADM-CONDUCT",
       "complaintType": "administrative",
-      "label": { "en": "Staff conduct", "am": "የሠራተኛ ሥነ ምግባር", "om": "Naamusa hojjetaa" },
-      "description": { "en": "Improper behaviour of a staff member while delivering a service.", "am": "አገልግሎት በሚሰጥበት ወቅት የሠራተኛ ተገቢ ያልሆነ ባሕሪ።", "om": "Amala sirrii hin taane hojjetaa tajaajila kennu." },
+      "label": {
+        "en": "Staff conduct",
+        "am": "የሠራተኛ ሥነ ምግባር",
+        "om": "Naamusa hojjetaa"
+      },
+      "description": {
+        "en": "Improper behaviour of a staff member while delivering a service.",
+        "am": "አገልግሎት በሚሰጥበት ወቅት የሠራተኛ ተገቢ ያልሆነ ባሕሪ።",
+        "om": "Amala sirrii hin taane hojjetaa tajaajila kennu."
+      },
       "referenceCode": "AD",
       "defaultPriority": "normal",
       "routingUnit": "COMPLAINT-OFFICE",
       "active": true,
       "subcategories": [
-        { "code": "DISRESPECT", "label": { "en": "Disrespectful treatment", "am": "ክብር የጎደለው አያያዝ", "om": "Kabaja dhabuu" } },
-        { "code": "ABUSE-OF-POWER", "label": { "en": "Abuse of authority", "am": "ሥልጣንን አላግባብ መጠቀም", "om": "Aangoo seeraan ala fayyadamuu" } }
+        {
+          "code": "DISRESPECT",
+          "label": {
+            "en": "Disrespectful treatment",
+            "am": "ክብር የጎደለው አያያዝ",
+            "om": "Kabaja dhabuu"
+          }
+        },
+        {
+          "code": "ABUSE-OF-POWER",
+          "label": {
+            "en": "Abuse of authority",
+            "am": "ሥልጣንን አላግባብ መጠቀም",
+            "om": "Aangoo seeraan ala fayyadamuu"
+          }
+        }
       ],
       "fields": [],
       "requiredAttachments": []
@@ -106,77 +1316,135 @@
     {
       "code": "LGL-NON-PROSECUTION",
       "complaintType": "legal-appeal",
-      "label": { "en": "Decision not to prosecute", "am": "ክስ ላለመመሥረት የተሰጠ ውሳኔ", "om": "Murtii himannaa dhiisuu" },
-      "description": { "en": "Appeal against a prosecutor's decision to close a file without charges.", "am": "ዐቃቤ ሕግ ያለ ክስ መዝገብ ለመዝጋት የሰጠውን ውሳኔ በመቃወም የሚቀርብ ይግባኝ።", "om": "Murtii abbaan alangaa himannaa malee galmee cufuuf kenne mormuun oliyyannoo dhiyaatu." },
+      "label": {
+        "en": "Decision not to prosecute",
+        "am": "ክስ ላለመመሥረት የተሰጠ ውሳኔ",
+        "om": "Murtii himannaa dhiisuu"
+      },
+      "description": {
+        "en": "Appeal against a prosecutor's decision to close a file without charges.",
+        "am": "ዐቃቤ ሕግ ያለ ክስ መዝገብ ለመዝጋት የሰጠውን ውሳኔ በመቃወም የሚቀርብ ይግባኝ።",
+        "om": "Murtii abbaan alangaa himannaa malee galmee cufuuf kenne mormuun oliyyannoo dhiyaatu."
+      },
       "referenceCode": "CR",
       "defaultPriority": "high",
       "routingUnit": "COMPLAINT-OFFICE",
-      "active": true,
+      "active": false,
       "subcategories": [],
       "fields": [
         {
           "key": "caseFileNumber",
           "type": "text",
-          "label": { "en": "Prosecution file number", "am": "የዐቃቤ ሕግ መዝገብ ቁጥር", "om": "Lakkoofsa galmee abbaa alangaa" },
+          "label": {
+            "en": "Prosecution file number",
+            "am": "የዐቃቤ ሕግ መዝገብ ቁጥር",
+            "om": "Lakkoofsa galmee abbaa alangaa"
+          },
           "required": true,
           "maxLength": 50,
           "pattern": "^[A-Za-z0-9/\\-]+$",
-          "patternMessage": { "en": "Use letters, digits, '/' and '-' only.", "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።", "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa." },
+          "patternMessage": {
+            "en": "Use letters, digits, '/' and '-' only.",
+            "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።",
+            "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa."
+          },
           "audience": "all"
         },
         {
           "key": "decisionDate",
           "type": "date",
-          "label": { "en": "Date of the contested decision", "am": "የተቃወሙት ውሳኔ የተሰጠበት ቀን", "om": "Guyyaa murtiin mormame kenname" },
+          "label": {
+            "en": "Date of the contested decision",
+            "am": "የተቃወሙት ውሳኔ የተሰጠበት ቀን",
+            "om": "Guyyaa murtiin mormame kenname"
+          },
           "required": true,
-          "validation": { "notAfter": "today" },
+          "validation": {
+            "notAfter": "today"
+          },
           "audience": "all"
         },
         {
           "key": "isDetained",
           "type": "checkbox",
-          "label": { "en": "A person concerned is currently in detention", "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው", "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira" },
+          "label": {
+            "en": "A person concerned is currently in detention",
+            "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው",
+            "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira"
+          },
           "required": false,
           "audience": "all"
         }
       ],
-      "requiredAttachments": ["decision-copy"]
+      "requiredAttachments": [
+        "decision-copy"
+      ]
     },
     {
       "code": "LGL-DELAY",
       "complaintType": "legal-appeal",
-      "label": { "en": "Undue delay in a criminal file", "am": "በወንጀል መዝገብ ላይ ያለአግባብ መጓተት", "om": "Galmee yakkaa irratti turtii malee" },
-      "description": { "en": "A criminal file has not progressed within a reasonable time.", "am": "የወንጀል መዝገብ በተገቢው ጊዜ ውስጥ አልተንቀሳቀሰም።", "om": "Galmeen yakkaa yeroo gahaa keessatti hin socho'in." },
+      "label": {
+        "en": "Undue delay in a criminal file",
+        "am": "በወንጀል መዝገብ ላይ ያለአግባብ መጓተት",
+        "om": "Galmee yakkaa irratti turtii malee"
+      },
+      "description": {
+        "en": "A criminal file has not progressed within a reasonable time.",
+        "am": "የወንጀል መዝገብ በተገቢው ጊዜ ውስጥ አልተንቀሳቀሰም።",
+        "om": "Galmeen yakkaa yeroo gahaa keessatti hin socho'in."
+      },
       "referenceCode": "CR",
       "defaultPriority": "normal",
       "routingUnit": "COMPLAINT-OFFICE",
-      "active": true,
+      "active": false,
       "subcategories": [],
       "fields": [
         {
           "key": "caseFileNumber",
           "type": "text",
-          "label": { "en": "Prosecution file number", "am": "የዐቃቤ ሕግ መዝገብ ቁጥር", "om": "Lakkoofsa galmee abbaa alangaa" },
+          "label": {
+            "en": "Prosecution file number",
+            "am": "የዐቃቤ ሕግ መዝገብ ቁጥር",
+            "om": "Lakkoofsa galmee abbaa alangaa"
+          },
           "required": true,
           "maxLength": 50,
           "pattern": "^[A-Za-z0-9/\\-]+$",
-          "patternMessage": { "en": "Use letters, digits, '/' and '-' only.", "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።", "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa." },
+          "patternMessage": {
+            "en": "Use letters, digits, '/' and '-' only.",
+            "am": "ፊደላትን፣ ቁጥሮችን፣ '/' እና '-' ብቻ ይጠቀሙ።",
+            "om": "Qubee, lakkoofsa, '/' fi '-' qofa fayyadamaa."
+          },
           "audience": "all"
         },
         {
           "key": "isDetained",
           "type": "checkbox",
-          "label": { "en": "A person concerned is currently in detention", "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው", "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira" },
+          "label": {
+            "en": "A person concerned is currently in detention",
+            "am": "ጉዳዩ የሚመለከተው ሰው በአሁኑ ጊዜ በእስር ላይ ነው",
+            "om": "Namni dhimmichi ilaallatu yeroo ammaa hidhaa keessa jira"
+          },
           "required": false,
           "audience": "all"
         },
         {
           "key": "detentionStartDate",
           "type": "date",
-          "label": { "en": "Detention start date", "am": "እስሩ የተጀመረበት ቀን", "om": "Guyyaa hidhaan jalqabe" },
+          "label": {
+            "en": "Detention start date",
+            "am": "እስሩ የተጀመረበት ቀን",
+            "om": "Guyyaa hidhaan jalqabe"
+          },
           "required": true,
-          "visibleWhen": { "field": "fields.isDetained", "op": "eq", "value": true },
-          "validation": { "notAfter": "today" },
+          "visibleWhen": {
+            "field": "fields.isDetained",
+            "op": "eq",
+            "value": true
+          },
+          "validation": {
+            "notAfter": "today"
+          },
           "audience": "all"
         }
       ],
@@ -185,24 +1453,59 @@
     {
       "code": "ETH-PROSECUTOR",
       "complaintType": "ethics",
-      "label": { "en": "Prosecutor ethics violation", "am": "የዐቃቤ ሕግ ሥነ ምግባር ጥሰት", "om": "Cabsaa naamusa abbaa alangaa" },
-      "description": { "en": "Conduct of a prosecutor that breaches the professional code of ethics.", "am": "የሙያ ሥነ ምግባር ደንብን የሚጥስ የዐቃቤ ሕግ ድርጊት።", "om": "Gocha abbaa alangaa seera naamusa ogummaa cabsu." },
+      "label": {
+        "en": "Prosecutor ethics violation",
+        "am": "የዐቃቤ ሕግ ሥነ ምግባር ጥሰት",
+        "om": "Cabsaa naamusa abbaa alangaa"
+      },
+      "description": {
+        "en": "Conduct of a prosecutor that breaches the professional code of ethics.",
+        "am": "የሙያ ሥነ ምግባር ደንብን የሚጥስ የዐቃቤ ሕግ ድርጊት።",
+        "om": "Gocha abbaa alangaa seera naamusa ogummaa cabsu."
+      },
       "referenceCode": "ET",
       "defaultPriority": "normal",
       "routingUnit": "ETHICS-DIR",
       "active": true,
       "subcategories": [
-        { "code": "CORRUPTION", "label": { "en": "Suspected corruption", "am": "የሙስና ጥርጣሬ", "om": "Shakkii malaammaltummaa" } },
-        { "code": "CONFLICT-OF-INTEREST", "label": { "en": "Conflict of interest", "am": "የጥቅም ግጭት", "om": "Walitti bu'iinsa fedhii" } },
-        { "code": "MISCONDUCT", "label": { "en": "Professional misconduct", "am": "የሙያ ሥነ ምግባር ጉድለት", "om": "Naamusa ogummaa dhabuu" } }
+        {
+          "code": "CORRUPTION",
+          "label": {
+            "en": "Suspected corruption",
+            "am": "የሙስና ጥርጣሬ",
+            "om": "Shakkii malaammaltummaa"
+          }
+        },
+        {
+          "code": "CONFLICT-OF-INTEREST",
+          "label": {
+            "en": "Conflict of interest",
+            "am": "የጥቅም ግጭት",
+            "om": "Walitti bu'iinsa fedhii"
+          }
+        },
+        {
+          "code": "MISCONDUCT",
+          "label": {
+            "en": "Professional misconduct",
+            "am": "የሙያ ሥነ ምግባር ጉድለት",
+            "om": "Naamusa ogummaa dhabuu"
+          }
+        }
       ],
       "fields": [
         {
           "key": "officeConcerned",
           "type": "select",
-          "label": { "en": "Directorate concerned", "am": "የሚመለከተው ዳይሬክቶሬት", "om": "Daarektoreetii ilaallatu" },
+          "label": {
+            "en": "Directorate concerned",
+            "am": "የሚመለከተው ዳይሬክቶሬት",
+            "om": "Daayirektoreetii ilaallatu"
+          },
           "required": false,
-          "options": { "list": "organization-units" },
+          "options": {
+            "list": "organization-units"
+          },
           "audience": "all"
         }
       ],
@@ -212,10 +1515,74 @@
   "priorityRules": [
     {
       "code": "detainee-priority",
-      "when": { "field": "fields.isDetained", "op": "eq", "value": true },
+      "when": {
+        "field": "fields.isDetained",
+        "op": "eq",
+        "value": true
+      },
       "priority": "urgent",
-      "reason": { "en": "A person concerned is in detention.", "am": "ጉዳዩ የሚመለከተው ሰው በእስር ላይ ነው።", "om": "Namni dhimmichi ilaallatu hidhaa keessa jira." }
+      "reason": {
+        "en": "A person concerned is in detention.",
+        "am": "ጉዳዩ የሚመለከተው ሰው በእስር ላይ ነው።",
+        "om": "Namni dhimmichi ilaallatu hidhaa keessa jira."
+      }
     }
   ],
-  "duplicateDetection": { "enabled": true, "windowDays": 30, "matchOn": ["category", "complainantPhone", "fields.caseFileNumber"] }
+  "duplicateDetection": {
+    "enabled": true,
+    "windowDays": 30,
+    "matchOn": [
+      "category",
+      "complainantPhone",
+      "fields.caseFileNumber",
+      "fields.prosecutorFileNumber"
+    ]
+  },
+  "fieldGroups": [
+    {
+      "code": "applicant",
+      "label": {
+        "en": "Applicant profile",
+        "am": "የአመልካች መረጃ",
+        "om": "Odeeffannoo Iyyataa"
+      },
+      "step": "about"
+    },
+    {
+      "code": "case",
+      "label": {
+        "en": "Case and file references",
+        "am": "የጉዳይና የመዝገብ ቁጥሮች",
+        "om": "Wabii Dhimmaa fi Galmee"
+      },
+      "step": "details"
+    },
+    {
+      "code": "history",
+      "label": {
+        "en": "Prior decision details",
+        "am": "የቀደሙ ውሳኔዎች ዝርዝር",
+        "om": "Seenaa Murtii Duraanii"
+      },
+      "step": "details"
+    },
+    {
+      "code": "documents",
+      "label": {
+        "en": "Supporting file uploads (max 10 MB per file)",
+        "am": "የሚያያዙ ሰነዶች (በአንድ ፋይል እስከ 10 MB)",
+        "om": "Sanadoota olkaa'aman (faayilii tokkoof hanga 10 MB)"
+      },
+      "step": "attachments"
+    },
+    {
+      "code": "comments",
+      "label": {
+        "en": "Additional comments",
+        "am": "ተጨማሪ አስተያየት",
+        "om": "Yaada Dabalataa"
+      },
+      "step": "attachments"
+    }
+  ]
 }

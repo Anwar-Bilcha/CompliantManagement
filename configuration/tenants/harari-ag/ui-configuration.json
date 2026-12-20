@@ -14,9 +14,9 @@
   "listing": { "pageSizeOptions": [10, 25, 50, 100], "defaultPageSize": 25, "maxPageSize": 100, "maxExportRows": 50000 },
   "publicPortal": {
     "introText": {
-      "en": "Submit a complaint or appeal to the Office of the Attorney General, or follow one you have already submitted.",
-      "am": "ለጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት ቅሬታ ወይም ይግባኝ ያቅርቡ፣ ወይም ያቀረቡትን ይከታተሉ።",
-      "om": "Waajjira Abbaa Alangaa Olaanaatiif komii ykn oliyyannoo dhiyeessaa, ykn kan dhiyeessitan hordofaa."
+      "en": "Submit a grievance to the Attorney General Bureau, or follow one you have already submitted. Grievances are heard in four tiers: the Woreda / Branch Office, a Directorate or Work Process, the Deputy Bureau Head, and finally the Attorney General / Bureau Head. Each tier's written decision is required to apply to the next.",
+      "am": "ለጠቅላይ ዐቃቤ ሕግ ቢሮ ቅሬታ ያቅርቡ፣ ወይም ያቀረቡትን ይከታተሉ። ቅሬታዎች በአራት ደረጃዎች ይታያሉ፦ በወረዳ / ቅርንጫፍ ጽ/ቤት፣ በዳይሬክቶሬት ወይም በስራ ሂደት፣ በምክትል ቢሮ ኃላፊ እና በመጨረሻም በጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ። ወደ ቀጣዩ ደረጃ ለማቅረብ የእያንዳንዱ ደረጃ የጽሑፍ ውሳኔ ያስፈልጋል።",
+      "om": "Biiroo Abbaa Alangaa Waliigalaatiif komii dhiyeessaa, ykn kan dhiyeessitan hordofaa. Komiin sadarkaa afuriin ilaalama: Waajjira Aanaa / Damee, Daayirektoreetii ykn Adeemsa Hojii, Itti Aanaa Hoogganaa Biiroo, fi dhumarratti Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo. Gara sadarkaa itti aanutti dhiyeessuuf murtiin barreeffamaa sadarkaa tokkoon tokkoo barbaachisa."
     }
   }
 }

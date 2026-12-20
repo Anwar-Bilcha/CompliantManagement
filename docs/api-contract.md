@@ -944,3 +944,99 @@ Types are in `src/frontend/src/core/api/contracts.ts` (`MfaChallenge`, `MfaStatu
 
 Citizen tokens are accepted only on `/api/v1/citizen/*` and `/api/v1/public/*` (403 `citizen.noStaffAccess` elsewhere). A citizen token sent with `POST /api/v1/public/complaints` links the complaint to the citizen account.
 
+
+---
+
+## Tier services: staged uploads, drafts, escalation, ratings and applicant documents (added 2026-12-20)
+
+These additions implement the Harari Attorney General Bureau's four-tier grievance service (see `docs/harari-tiers.md`).
+Every new field is optional for existing clients; new endpoints are additive.
+
+### Form definition and submission (additions)
+```ts
+export interface FieldDefinition {            // existing fields plus:
+  group?: string | null;                      // field group (heading + wizard step), see fieldGroups
+  evidenceType?: string | null;               // file fields: evidence type of the files in this slot
+  multiple?: boolean; maxFiles?: number | null; // file fields: how many files the slot takes
+  options?: { list: string; dependsOn?: string | null; role?: string | null; searchable?: boolean; unitTypes?: string[] | null } | null;
+}
+export interface ComplaintTypeDefinition extends Option {   // ComplaintFormDefinition.complaintTypes items
+  tier: number | null; instructions: string | null; acknowledgeInstructions: boolean;
+  subjectMode: 'required' | 'optional' | 'hidden'; descriptionMode: 'required' | 'optional' | 'hidden';
+  contactRule: 'phone-or-email' | 'phone' | 'email' | 'phone-and-email';
+  identityModes: ('public' | 'confidential' | 'anonymous')[]; additionalEvidence: boolean;
+  nameLabel: string | null; escalatesFrom: CodeLabel[];
+}
+export interface ComplaintFormDefinition {     // existing fields plus:
+  fieldGroups: { code: string; label: string; step: 'about' | 'details' | 'attachments' }[];
+  drafts: boolean;                            // "Save as draft" offered (public portal)
+  // upload: the tenant's effective policy (it may be stricter than the platform's)
+}
+export interface ComplaintSubmission {         // existing fields plus:
+  // fields[<file field key>]: string[] of upload tokens (see POST /public/uploads)
+  attachments?: { upload: string; evidenceType: string; description?: string | null }[]; // general documents (tokens)
+  escalation?: { referenceNumber: string; trackingCode: string } | null;               // decided earlier-tier case
+  draft?: { draftNumber: string; resumeCode: string } | null;                          // removed after submission
+}
+export interface ComplaintSubmissionResult {   // existing fields plus:
+  hasReceipt: boolean; escalatedFrom: string | null; attachedFiles: number;
+}
+```
+The server enforces each service's rules: required document slots and the category's `requiredAttachments`, the
+contact rule, the identity modes, `subjectMode`/`descriptionMode`, and the escalation (the earlier case must be decided,
+not already escalated and within the deadline, if one is configured). Uploaded files are claimed in the same unit of work
+as the case. The routing unit comes from the service's `routingField` when configured. Errors use the usual field paths:
+`fields.<key>`, `attachments`, `attachments[i]`, `complainant.phone`, `escalation`.
+
+### `POST /api/v1/public/uploads` (multipart `file`) → `StagedUpload` — rate limit `tracking`
+### `POST /api/v1/complaints/uploads` (multipart `file`; permission `complaints.create`) → `StagedUpload`
+```ts
+export interface StagedUpload { token: string; fileName: string; contentType: string; sizeBytes: number; expiresAt: string }
+```
+Type, size and content are checked against the tenant's effective upload policy. Unused uploads expire after 24 hours
+(or with the draft they belong to).
+
+### `GET /api/v1/public/lookups/organization-units?types=branch-office` (also on `/api/v1/lookups`)
+`types` (comma-separated) limits organisational units to those types; values are checked the same way on submission.
+
+### Drafts (feature `submissionDrafts`) — rate limit `tracking`
+| Method | Path | Body | Result |
+|---|---|---|---|
+| POST | `/api/v1/public/drafts` | `{ draftNumber?, resumeCode?, complaintType?, data, uploads?: string[], sendToEmail?, sendToPhone? }` | `{ draftNumber, resumeCode /* only when created */, expiresAt, codeSent }` |
+| POST | `/api/v1/public/drafts/open` | `{ draftNumber, resumeCode }` | `{ draftNumber, complaintType, data, expiresAt }` (404 `draft.notFound`) |
+| POST | `/api/v1/public/drafts/delete` | `{ draftNumber, resumeCode }` | 204 |
+
+`data` is opaque JSON of at most 256 KB, kept for 30 days after the last save. Only the hash of the resume code is stored.
+
+### Applicant actions on a tracked case (body includes `referenceNumber` and `trackingCode`) — rate limit `tracking`
+| Method | Path | Body | Result |
+|---|---|---|---|
+| POST | `/api/v1/public/complaints/documents/{documentId}` | `{ referenceNumber, trackingCode }` | the PDF (receipt or decision letter) |
+| POST | `/api/v1/public/complaints/escalation` | `{ referenceNumber, trackingCode }` | `EscalationPrefill` (400 with the reason code, e.g. `escalation.noDecision`, when not available) |
+| POST | `/api/v1/public/complaints/rating` | `{ referenceNumber, trackingCode, stage: 'intake' \| 'decision', stars: 1..5, comment? }` | `PublicTrackingResult` |
+| POST | `/api/v1/public/complaints/attachments` (multipart) | `file, referenceNumber, trackingCode, evidenceType, description?` | `EvidenceItem` (only while the case is open; rate limit `public-submit`) |
+
+```ts
+export interface EscalationPrefill {
+  parentReference: string; target: CodeLabel; decisionNumber: string | null; decisionDate: string | null;
+  fields: Record<string, unknown>;            // carried-over values for the next-tier form
+  complainant: { fullName; phone; email; preferredLanguage } | null; confidentiality: string;
+  autoAttachedFields: string[];               // file slots filled from the earlier case (decision letter, documents)
+}
+export interface PublicTrackingResult {        // existing fields plus:
+  service: string | null; tier: number | null;
+  documents: { id: string; title: string; issuedAt: string; verificationCode: string }[];
+  escalation: { available: boolean; reason: string | null; target: CodeLabel; deadline: string | null } | null;
+  escalatedFrom: string | null; escalatedTo: string | null;
+  ratingStages: ('intake' | 'decision')[] | null; ratings: { stage; stars; comment; ratedAt }[] | null;
+  canUpload: boolean; upload: UploadPolicy | null; evidenceTypes: Option[] | null;
+}
+```
+
+### Staff case detail (additions)
+`ComplaintDetail` gains `tier`, `escalatedFrom` and `escalatedTo` (`{ id, referenceNumber, complaintType, status, accessible }`) and
+`ratings`. File fields in `fields` show the attached file names. `PublicTenantProfile.publicPortal` gains `drafts` and `rating`.
+
+### Reports
+New metrics: `complaints.byType` (applications per service and tier) and `ratings.byService` (number of ratings and average
+stars for the intake and for the decision, per service).

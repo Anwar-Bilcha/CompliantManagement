@@ -402,7 +402,7 @@
           "from": ["panel-deliberation"],
           "to": "decision",
           "label": { "en": "Submit panel conclusion", "am": "የፓነሉን መደምደሚያ አቅርብ", "om": "Xumura paanaalii dhiyeessi" },
-          "outcome": { "en": "The panel outcome and any dissenting opinions go to the Attorney General for decision.", "am": "የፓነሉ ውጤትና የልዩነት አስተያየቶች ለውሳኔ ወደ ጠቅላይ ዐቃቤ ሕጉ ይሄዳሉ።", "om": "Bu'aan paanaalii fi yaadni garaagarummaa murtiif Abbaa Alangaa Olaanaatti deemu." },
+          "outcome": { "en": "The panel outcome and any dissenting opinions go to the Attorney General for decision.", "am": "የፓነሉ ውጤትና የልዩነት አስተያየቶች ለውሳኔ ወደ ጠቅላይ ዐቃቤ ሕጉ ይሄዳሉ።", "om": "Bu'aan paanaalii fi yaadni garaagarummaa murtiif Abbaa Alangaa Waliigalaatti deemu." },
           "roles": ["panel-chair"],
           "tone": "primary",
           "condition": { "field": "panel.status", "op": "eq", "value": "concluded" },
@@ -547,6 +547,422 @@
           "confirm": { "message": { "en": "Reopen this closed case?", "am": "ይህን የተዘጋ ጉዳይ እንደገና ይከፍታሉ?", "om": "Dhimma cufame kana irra deebi'anii banuu?" } },
           "fields": [
             { "key": "comment", "type": "textarea", "label": { "en": "Reason for reopening", "am": "እንደገና የመክፈቻ ምክንያት", "om": "Sababa irra deebi'anii banuu" }, "required": true, "minLength": 10, "maxLength": 2000 }
+          ],
+          "notify": "complaint-reopened"
+        }
+      ]
+    },
+    {
+      "code": "tier-1-grievance",
+      "name": {"en": "Tier 1 grievance (Woreda / Branch Office)", "am": "የደረጃ 1 ቅሬታ (ወረዳ / ቅርንጫፍ ጽ/ቤት)", "om": "Komii Sadarkaa 1 (Waajjira Aanaa / Damee)", "har": "ደረጃ 1 ሸክዋ (ወረዳ / ቅርንጫፍ መክተብ)"},
+      "initialStage": "submitted",
+      "stages": [
+        {"code": "submitted", "name": {"en": "Admissibility review", "am": "የተቀባይነት ማጣራት", "om": "Qulqullina fudhatamaa"}, "status": "submitted", "responsibleRole": "branch-head", "responsibleUnit": "routing", "sla": "tier-intake", "taskLabel": {"en": "Check that the grievance is admissible and accept it", "am": "ቅሬታው ተቀባይነት እንዳለው አረጋግጠው ይቀበሉ", "om": "Komiin fudhatama akka qabu mirkaneessaatii fudhadhaa"}},
+        {"code": "examination", "name": {"en": "Examination and decision", "am": "ምርመራና ውሳኔ", "om": "Qorannoo fi murtii"}, "status": "in-progress", "responsibleRole": "branch-head", "responsibleUnit": "routing", "sla": "tier-decision", "taskLabel": {"en": "Examine the grievance and issue the written decision", "am": "ቅሬታውን መርምረው የጽሑፍ ውሳኔ ይስጡ", "om": "Komii qoradhaatii murtii barreeffamaa kennaa"}},
+        {"code": "awaiting-information", "name": {"en": "Awaiting applicant", "am": "አመልካቹን በመጠባበቅ ላይ", "om": "Iyyataa eeggachaa"}, "status": "awaiting-action", "responsibleRole": "branch-head", "responsibleUnit": "routing", "sla": "information-response", "waitingOn": "complainant", "taskLabel": {"en": "Follow up on the requested information", "am": "የተጠየቀውን መረጃ ይከታተሉ", "om": "Odeeffannoo gaafatame hordofaa"}},
+        {"code": "closed", "name": {"en": "Decision issued", "am": "ውሳኔ ተሰጥቷል", "om": "Murtiin kenname"}, "status": "closed", "final": true},
+        {"code": "rejected", "name": {"en": "Not admissible", "am": "ተቀባይነት የሌለው", "om": "Fudhatama hin qabu"}, "status": "rejected", "final": true}
+      ],
+      "transitions": [
+        {
+          "code": "accept",
+          "from": ["submitted"],
+          "to": "examination",
+          "label": {"en": "Accept the grievance", "am": "ቅሬታውን ተቀበል", "om": "Komii fudhadhu"},
+          "outcome": {"en": "The grievance is registered for examination and the applicant is notified.", "am": "ቅሬታው ለምርመራ ተመዝግቦ አመልካቹ ይነገረዋል።", "om": "Komiin qorannoof galmaa'ee iyyataan ni beeksifama."},
+          "roles": ["branch-head"],
+          "tone": "primary",
+          "fields": [
+            {"key": "priority", "type": "select", "label": {"en": "Priority", "am": "ቅድሚያ", "om": "Dursa"}, "required": true, "options": {"list": "priority"}, "bind": "priority"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Remarks", "am": "አስተያየት", "om": "Yaada"}, "required": false, "maxLength": 2000}
+          ],
+          "notify": "complaint-registered"
+        },
+        {
+          "code": "declare-inadmissible",
+          "from": ["submitted"],
+          "to": "rejected",
+          "label": {"en": "Declare not admissible", "am": "ተቀባይነት የለውም በል", "om": "Fudhatama hin qabu jedhi"},
+          "outcome": {"en": "The grievance is closed as not admissible and the applicant is told why.", "am": "ቅሬታው ተቀባይነት የሌለው ሆኖ ይዘጋል፤ ምክንያቱም ለአመልካቹ ይነገረዋል።", "om": "Komiin fudhatama dhabee cufama; sababni isaa iyyataaf ni himama."},
+          "roles": ["branch-head"],
+          "permission": "cases.close",
+          "tone": "danger",
+          "confirm": {"message": {"en": "Declaring the grievance not admissible closes it. Continue?", "am": "ቅሬታውን ተቀባይነት የለውም ማለት ይዘጋዋል። ይቀጥሉ?", "om": "Komii fudhatama hin qabu jechuun ni cufa. Itti fufuu?"}},
+          "fields": [
+            {"key": "closureReason", "type": "select", "label": {"en": "Reason", "am": "ምክንያት", "om": "Sababa"}, "required": true, "options": {"list": "closure-reason"}, "bind": "closureReason"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Explanation to the applicant", "am": "ለአመልካቹ የሚሰጥ ማብራሪያ", "om": "Ibsa iyyataaf"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-rejected"
+        },
+        {
+          "code": "request-information",
+          "from": ["submitted", "examination"],
+          "to": "awaiting-information",
+          "label": {"en": "Request information", "am": "ተጨማሪ መረጃ ጠይቅ", "om": "Odeeffannoo gaafadhu"},
+          "outcome": {"en": "The applicant is asked for the information. The case waits until it is received.", "am": "አመልካቹ መረጃውን እንዲያቀርብ ይጠየቃል። መረጃው እስኪደርስ ጉዳዩ ይጠብቃል።", "om": "Iyyataan odeeffannoo akka dhiyeessu gaafatama. Hanga argamutti dhimmichi ni eeggata."},
+          "roles": ["branch-head"],
+          "tone": "secondary",
+          "fields": [
+            {"key": "requiredAction", "type": "textarea", "label": {"en": "Information required from the applicant", "am": "ከአመልካቹ የሚፈለገው መረጃ", "om": "Odeeffannoo iyyataa irraa barbaachisu"}, "required": true, "minLength": 10, "maxLength": 1000}
+          ],
+          "notify": "information-requested"
+        },
+        {
+          "code": "information-received",
+          "from": ["awaiting-information"],
+          "to": "$previous",
+          "label": {"en": "Record information received", "am": "የደረሰውን መረጃ መዝግብ", "om": "Odeeffannoo argame galmeessi"},
+          "outcome": {"en": "The case returns to the stage it was in before the request.", "am": "ጉዳዩ ከጥያቄው በፊት ወደነበረበት ደረጃ ይመለሳል።", "om": "Dhimmichi sadarkaa gaaffii dura irra ture deebi'a."},
+          "roles": ["branch-head"],
+          "complainantResponse": true,
+          "tone": "primary",
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame"}, "required": true, "maxLength": 3000, "minLength": 5}
+          ],
+          "notify": "information-received"
+        },
+        {
+          "code": "issue-decision",
+          "from": ["examination"],
+          "to": "closed",
+          "label": {"en": "Issue the written decision", "am": "የጽሑፍ ውሳኔ ስጥ", "om": "Murtii barreeffamaa kenni"},
+          "outcome": {"en": "A numbered decision letter is issued, the case is closed and the applicant is notified. The applicant may take it to Tier 2 (Directorate / Work Process).", "am": "ቁጥር ያለው የውሳኔ ደብዳቤ ይሰጣል፣ ጉዳዩ ይዘጋል፣ አመልካቹ ይነገረዋል። አመልካቹ ውሳኔውን ወደ ደረጃ 2 (ዳይሬክቶሬት / የስራ ሂደት) ማቅረብ ይችላል።", "om": "Xalayaan murtii lakkoofsa qabu ni kennama, dhimmichi ni cufama, iyyataan ni beeksifama. Iyyataan murtii kana gara Sadarkaa 2 (Daayirektoreetii / Adeemsa Hojii) dhiyeessuu danda'a."},
+          "roles": ["branch-head"],
+          "permission": "decisions.approve",
+          "tone": "success",
+          "decision": {"typeField": "decisionType", "summaryField": "decisionSummary"},
+          "issueDocument": "decision-letter",
+          "confirm": {"message": {"en": "Issuing the decision closes the case, produces the decision letter and notifies the applicant. Continue?", "am": "ውሳኔውን መስጠት ጉዳዩን ይዘጋል፣ የውሳኔ ደብዳቤ ያዘጋጃል፣ አመልካቹንም ያሳውቃል። ይቀጥሉ?", "om": "Murtii kennuun dhimmicha cufa, xalayaa murtii qopheessa, iyyataas ni beeksisa. Itti fufuu?"}},
+          "fields": [
+            {"key": "decisionType", "type": "select", "label": {"en": "Decision", "am": "ውሳኔ", "om": "Murtii"}, "required": true, "options": {"list": "decision-type"}},
+            {"key": "decisionSummary", "type": "textarea", "label": {"en": "Reasons for the decision", "am": "የውሳኔው ምክንያቶች", "om": "Sababoota murtii"}, "required": true, "minLength": 20, "maxLength": 5000}
+          ],
+          "notify": "decision-issued"
+        },
+        {
+          "code": "reopen",
+          "from": ["closed", "rejected"],
+          "to": "examination",
+          "label": {"en": "Reopen case", "am": "ጉዳዩን እንደገና ክፈት", "om": "Dhimmicha irra deebi'ii bani"},
+          "outcome": {"en": "The case returns to examination and the applicant is notified.", "am": "ጉዳዩ ወደ ምርመራ ይመለሳል፤ አመልካቹ ይነገረዋል።", "om": "Dhimmichi qorannootti deebi'a; iyyataan ni beeksifama."},
+          "roles": ["branch-head"],
+          "permission": "cases.reopen",
+          "tone": "secondary",
+          "confirm": {"message": {"en": "Reopen this case?", "am": "ይህን ጉዳይ እንደገና ይከፍታሉ?", "om": "Dhimma kana irra deebi'anii banuu?"}},
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Reason for reopening", "am": "እንደገና የመክፈቻ ምክንያት", "om": "Sababa irra deebi'anii banuu"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-reopened"
+        }
+      ]
+    },
+    {
+      "code": "tier-2-grievance",
+      "name": {"en": "Tier 2 grievance (Directorate / Work Process)", "am": "የደረጃ 2 ቅሬታ (ዳይሬክቶሬት / የስራ ሂደት)", "om": "Komii Sadarkaa 2 (Daayirektoreetii / Adeemsa Hojii)", "har": "ደረጃ 2 ሸክዋ (ዳይሬክቶሬት / አሽጋል ሂደት)"},
+      "initialStage": "submitted",
+      "stages": [
+        {"code": "submitted", "name": {"en": "Admissibility review", "am": "የተቀባይነት ማጣራት", "om": "Qulqullina fudhatamaa"}, "status": "submitted", "responsibleRole": "directorate-head", "responsibleUnit": "routing", "sla": "tier-intake", "taskLabel": {"en": "Check that the grievance is admissible and accept it", "am": "ቅሬታው ተቀባይነት እንዳለው አረጋግጠው ይቀበሉ", "om": "Komiin fudhatama akka qabu mirkaneessaatii fudhadhaa"}},
+        {"code": "examination", "name": {"en": "Examination and decision", "am": "ምርመራና ውሳኔ", "om": "Qorannoo fi murtii"}, "status": "in-progress", "responsibleRole": "directorate-head", "responsibleUnit": "routing", "sla": "tier-decision", "taskLabel": {"en": "Examine the grievance and issue the written decision", "am": "ቅሬታውን መርምረው የጽሑፍ ውሳኔ ይስጡ", "om": "Komii qoradhaatii murtii barreeffamaa kennaa"}},
+        {"code": "awaiting-information", "name": {"en": "Awaiting applicant", "am": "አመልካቹን በመጠባበቅ ላይ", "om": "Iyyataa eeggachaa"}, "status": "awaiting-action", "responsibleRole": "directorate-head", "responsibleUnit": "routing", "sla": "information-response", "waitingOn": "complainant", "taskLabel": {"en": "Follow up on the requested information", "am": "የተጠየቀውን መረጃ ይከታተሉ", "om": "Odeeffannoo gaafatame hordofaa"}},
+        {"code": "closed", "name": {"en": "Decision issued", "am": "ውሳኔ ተሰጥቷል", "om": "Murtiin kenname"}, "status": "closed", "final": true},
+        {"code": "rejected", "name": {"en": "Not admissible", "am": "ተቀባይነት የሌለው", "om": "Fudhatama hin qabu"}, "status": "rejected", "final": true}
+      ],
+      "transitions": [
+        {
+          "code": "accept",
+          "from": ["submitted"],
+          "to": "examination",
+          "label": {"en": "Accept the grievance", "am": "ቅሬታውን ተቀበል", "om": "Komii fudhadhu"},
+          "outcome": {"en": "The grievance is registered for examination and the applicant is notified.", "am": "ቅሬታው ለምርመራ ተመዝግቦ አመልካቹ ይነገረዋል።", "om": "Komiin qorannoof galmaa'ee iyyataan ni beeksifama."},
+          "roles": ["directorate-head"],
+          "tone": "primary",
+          "fields": [
+            {"key": "priority", "type": "select", "label": {"en": "Priority", "am": "ቅድሚያ", "om": "Dursa"}, "required": true, "options": {"list": "priority"}, "bind": "priority"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Remarks", "am": "አስተያየት", "om": "Yaada"}, "required": false, "maxLength": 2000}
+          ],
+          "notify": "complaint-registered"
+        },
+        {
+          "code": "declare-inadmissible",
+          "from": ["submitted"],
+          "to": "rejected",
+          "label": {"en": "Declare not admissible", "am": "ተቀባይነት የለውም በል", "om": "Fudhatama hin qabu jedhi"},
+          "outcome": {"en": "The grievance is closed as not admissible and the applicant is told why.", "am": "ቅሬታው ተቀባይነት የሌለው ሆኖ ይዘጋል፤ ምክንያቱም ለአመልካቹ ይነገረዋል።", "om": "Komiin fudhatama dhabee cufama; sababni isaa iyyataaf ni himama."},
+          "roles": ["directorate-head"],
+          "permission": "cases.close",
+          "tone": "danger",
+          "confirm": {"message": {"en": "Declaring the grievance not admissible closes it. Continue?", "am": "ቅሬታውን ተቀባይነት የለውም ማለት ይዘጋዋል። ይቀጥሉ?", "om": "Komii fudhatama hin qabu jechuun ni cufa. Itti fufuu?"}},
+          "fields": [
+            {"key": "closureReason", "type": "select", "label": {"en": "Reason", "am": "ምክንያት", "om": "Sababa"}, "required": true, "options": {"list": "closure-reason"}, "bind": "closureReason"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Explanation to the applicant", "am": "ለአመልካቹ የሚሰጥ ማብራሪያ", "om": "Ibsa iyyataaf"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-rejected"
+        },
+        {
+          "code": "request-information",
+          "from": ["submitted", "examination"],
+          "to": "awaiting-information",
+          "label": {"en": "Request information", "am": "ተጨማሪ መረጃ ጠይቅ", "om": "Odeeffannoo gaafadhu"},
+          "outcome": {"en": "The applicant is asked for the information. The case waits until it is received.", "am": "አመልካቹ መረጃውን እንዲያቀርብ ይጠየቃል። መረጃው እስኪደርስ ጉዳዩ ይጠብቃል።", "om": "Iyyataan odeeffannoo akka dhiyeessu gaafatama. Hanga argamutti dhimmichi ni eeggata."},
+          "roles": ["directorate-head"],
+          "tone": "secondary",
+          "fields": [
+            {"key": "requiredAction", "type": "textarea", "label": {"en": "Information required from the applicant", "am": "ከአመልካቹ የሚፈለገው መረጃ", "om": "Odeeffannoo iyyataa irraa barbaachisu"}, "required": true, "minLength": 10, "maxLength": 1000}
+          ],
+          "notify": "information-requested"
+        },
+        {
+          "code": "information-received",
+          "from": ["awaiting-information"],
+          "to": "$previous",
+          "label": {"en": "Record information received", "am": "የደረሰውን መረጃ መዝግብ", "om": "Odeeffannoo argame galmeessi"},
+          "outcome": {"en": "The case returns to the stage it was in before the request.", "am": "ጉዳዩ ከጥያቄው በፊት ወደነበረበት ደረጃ ይመለሳል።", "om": "Dhimmichi sadarkaa gaaffii dura irra ture deebi'a."},
+          "roles": ["directorate-head"],
+          "complainantResponse": true,
+          "tone": "primary",
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame"}, "required": true, "maxLength": 3000, "minLength": 5}
+          ],
+          "notify": "information-received"
+        },
+        {
+          "code": "issue-decision",
+          "from": ["examination"],
+          "to": "closed",
+          "label": {"en": "Issue the written decision", "am": "የጽሑፍ ውሳኔ ስጥ", "om": "Murtii barreeffamaa kenni"},
+          "outcome": {"en": "A numbered decision letter is issued, the case is closed and the applicant is notified. The applicant may take it to Tier 3 (Deputy Bureau Head).", "am": "ቁጥር ያለው የውሳኔ ደብዳቤ ይሰጣል፣ ጉዳዩ ይዘጋል፣ አመልካቹ ይነገረዋል። አመልካቹ ውሳኔውን ወደ ደረጃ 3 (ምክትል ቢሮ ኃላፊ) ማቅረብ ይችላል።", "om": "Xalayaan murtii lakkoofsa qabu ni kennama, dhimmichi ni cufama, iyyataan ni beeksifama. Iyyataan murtii kana gara Sadarkaa 3 (Itti Aanaa Hoogganaa Biiroo) dhiyeessuu danda'a."},
+          "roles": ["directorate-head"],
+          "permission": "decisions.approve",
+          "tone": "success",
+          "decision": {"typeField": "decisionType", "summaryField": "decisionSummary"},
+          "issueDocument": "decision-letter",
+          "confirm": {"message": {"en": "Issuing the decision closes the case, produces the decision letter and notifies the applicant. Continue?", "am": "ውሳኔውን መስጠት ጉዳዩን ይዘጋል፣ የውሳኔ ደብዳቤ ያዘጋጃል፣ አመልካቹንም ያሳውቃል። ይቀጥሉ?", "om": "Murtii kennuun dhimmicha cufa, xalayaa murtii qopheessa, iyyataas ni beeksisa. Itti fufuu?"}},
+          "fields": [
+            {"key": "decisionType", "type": "select", "label": {"en": "Decision", "am": "ውሳኔ", "om": "Murtii"}, "required": true, "options": {"list": "decision-type"}},
+            {"key": "decisionSummary", "type": "textarea", "label": {"en": "Reasons for the decision", "am": "የውሳኔው ምክንያቶች", "om": "Sababoota murtii"}, "required": true, "minLength": 20, "maxLength": 5000}
+          ],
+          "notify": "decision-issued"
+        },
+        {
+          "code": "reopen",
+          "from": ["closed", "rejected"],
+          "to": "examination",
+          "label": {"en": "Reopen case", "am": "ጉዳዩን እንደገና ክፈት", "om": "Dhimmicha irra deebi'ii bani"},
+          "outcome": {"en": "The case returns to examination and the applicant is notified.", "am": "ጉዳዩ ወደ ምርመራ ይመለሳል፤ አመልካቹ ይነገረዋል።", "om": "Dhimmichi qorannootti deebi'a; iyyataan ni beeksifama."},
+          "roles": ["directorate-head"],
+          "permission": "cases.reopen",
+          "tone": "secondary",
+          "confirm": {"message": {"en": "Reopen this case?", "am": "ይህን ጉዳይ እንደገና ይከፍታሉ?", "om": "Dhimma kana irra deebi'anii banuu?"}},
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Reason for reopening", "am": "እንደገና የመክፈቻ ምክንያት", "om": "Sababa irra deebi'anii banuu"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-reopened"
+        }
+      ]
+    },
+    {
+      "code": "tier-3-grievance",
+      "name": {"en": "Tier 3 grievance (Deputy Bureau Head)", "am": "የደረጃ 3 ቅሬታ (ምክትል ቢሮ ኃላፊ)", "om": "Komii Sadarkaa 3 (Itti Aanaa Hoogganaa Biiroo)", "har": "ደረጃ 3 ሸክዋ (ምክትል ቢሮ ኃላፊ)"},
+      "initialStage": "submitted",
+      "stages": [
+        {"code": "submitted", "name": {"en": "Admissibility review", "am": "የተቀባይነት ማጣራት", "om": "Qulqullina fudhatamaa"}, "status": "submitted", "responsibleRole": "decision-maker", "responsibleUnit": "any", "sla": "tier-intake", "taskLabel": {"en": "Check that the grievance is admissible and accept it", "am": "ቅሬታው ተቀባይነት እንዳለው አረጋግጠው ይቀበሉ", "om": "Komiin fudhatama akka qabu mirkaneessaatii fudhadhaa"}},
+        {"code": "examination", "name": {"en": "Examination and decision", "am": "ምርመራና ውሳኔ", "om": "Qorannoo fi murtii"}, "status": "in-progress", "responsibleRole": "decision-maker", "responsibleUnit": "any", "sla": "tier-decision", "taskLabel": {"en": "Examine the grievance and issue the written decision", "am": "ቅሬታውን መርምረው የጽሑፍ ውሳኔ ይስጡ", "om": "Komii qoradhaatii murtii barreeffamaa kennaa"}},
+        {"code": "awaiting-information", "name": {"en": "Awaiting applicant", "am": "አመልካቹን በመጠባበቅ ላይ", "om": "Iyyataa eeggachaa"}, "status": "awaiting-action", "responsibleRole": "decision-maker", "responsibleUnit": "any", "sla": "information-response", "waitingOn": "complainant", "taskLabel": {"en": "Follow up on the requested information", "am": "የተጠየቀውን መረጃ ይከታተሉ", "om": "Odeeffannoo gaafatame hordofaa"}},
+        {"code": "closed", "name": {"en": "Decision issued", "am": "ውሳኔ ተሰጥቷል", "om": "Murtiin kenname"}, "status": "closed", "final": true},
+        {"code": "rejected", "name": {"en": "Not admissible", "am": "ተቀባይነት የሌለው", "om": "Fudhatama hin qabu"}, "status": "rejected", "final": true}
+      ],
+      "transitions": [
+        {
+          "code": "accept",
+          "from": ["submitted"],
+          "to": "examination",
+          "label": {"en": "Accept the grievance", "am": "ቅሬታውን ተቀበል", "om": "Komii fudhadhu"},
+          "outcome": {"en": "The grievance is registered for examination and the applicant is notified.", "am": "ቅሬታው ለምርመራ ተመዝግቦ አመልካቹ ይነገረዋል።", "om": "Komiin qorannoof galmaa'ee iyyataan ni beeksifama."},
+          "roles": ["decision-maker"],
+          "tone": "primary",
+          "fields": [
+            {"key": "priority", "type": "select", "label": {"en": "Priority", "am": "ቅድሚያ", "om": "Dursa"}, "required": true, "options": {"list": "priority"}, "bind": "priority"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Remarks", "am": "አስተያየት", "om": "Yaada"}, "required": false, "maxLength": 2000}
+          ],
+          "notify": "complaint-registered"
+        },
+        {
+          "code": "declare-inadmissible",
+          "from": ["submitted"],
+          "to": "rejected",
+          "label": {"en": "Declare not admissible", "am": "ተቀባይነት የለውም በል", "om": "Fudhatama hin qabu jedhi"},
+          "outcome": {"en": "The grievance is closed as not admissible and the applicant is told why.", "am": "ቅሬታው ተቀባይነት የሌለው ሆኖ ይዘጋል፤ ምክንያቱም ለአመልካቹ ይነገረዋል።", "om": "Komiin fudhatama dhabee cufama; sababni isaa iyyataaf ni himama."},
+          "roles": ["decision-maker"],
+          "permission": "cases.close",
+          "tone": "danger",
+          "confirm": {"message": {"en": "Declaring the grievance not admissible closes it. Continue?", "am": "ቅሬታውን ተቀባይነት የለውም ማለት ይዘጋዋል። ይቀጥሉ?", "om": "Komii fudhatama hin qabu jechuun ni cufa. Itti fufuu?"}},
+          "fields": [
+            {"key": "closureReason", "type": "select", "label": {"en": "Reason", "am": "ምክንያት", "om": "Sababa"}, "required": true, "options": {"list": "closure-reason"}, "bind": "closureReason"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Explanation to the applicant", "am": "ለአመልካቹ የሚሰጥ ማብራሪያ", "om": "Ibsa iyyataaf"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-rejected"
+        },
+        {
+          "code": "request-information",
+          "from": ["submitted", "examination"],
+          "to": "awaiting-information",
+          "label": {"en": "Request information", "am": "ተጨማሪ መረጃ ጠይቅ", "om": "Odeeffannoo gaafadhu"},
+          "outcome": {"en": "The applicant is asked for the information. The case waits until it is received.", "am": "አመልካቹ መረጃውን እንዲያቀርብ ይጠየቃል። መረጃው እስኪደርስ ጉዳዩ ይጠብቃል።", "om": "Iyyataan odeeffannoo akka dhiyeessu gaafatama. Hanga argamutti dhimmichi ni eeggata."},
+          "roles": ["decision-maker"],
+          "tone": "secondary",
+          "fields": [
+            {"key": "requiredAction", "type": "textarea", "label": {"en": "Information required from the applicant", "am": "ከአመልካቹ የሚፈለገው መረጃ", "om": "Odeeffannoo iyyataa irraa barbaachisu"}, "required": true, "minLength": 10, "maxLength": 1000}
+          ],
+          "notify": "information-requested"
+        },
+        {
+          "code": "information-received",
+          "from": ["awaiting-information"],
+          "to": "$previous",
+          "label": {"en": "Record information received", "am": "የደረሰውን መረጃ መዝግብ", "om": "Odeeffannoo argame galmeessi"},
+          "outcome": {"en": "The case returns to the stage it was in before the request.", "am": "ጉዳዩ ከጥያቄው በፊት ወደነበረበት ደረጃ ይመለሳል።", "om": "Dhimmichi sadarkaa gaaffii dura irra ture deebi'a."},
+          "roles": ["decision-maker"],
+          "complainantResponse": true,
+          "tone": "primary",
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame"}, "required": true, "maxLength": 3000, "minLength": 5}
+          ],
+          "notify": "information-received"
+        },
+        {
+          "code": "issue-decision",
+          "from": ["examination"],
+          "to": "closed",
+          "label": {"en": "Issue the written decision", "am": "የጽሑፍ ውሳኔ ስጥ", "om": "Murtii barreeffamaa kenni"},
+          "outcome": {"en": "A numbered decision letter is issued, the case is closed and the applicant is notified. The applicant may take it to Tier 4 (Attorney General / Bureau Head).", "am": "ቁጥር ያለው የውሳኔ ደብዳቤ ይሰጣል፣ ጉዳዩ ይዘጋል፣ አመልካቹ ይነገረዋል። አመልካቹ ውሳኔውን ወደ ደረጃ 4 (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ) ማቅረብ ይችላል።", "om": "Xalayaan murtii lakkoofsa qabu ni kennama, dhimmichi ni cufama, iyyataan ni beeksifama. Iyyataan murtii kana gara Sadarkaa 4 (Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo) dhiyeessuu danda'a."},
+          "roles": ["decision-maker"],
+          "permission": "decisions.approve",
+          "tone": "success",
+          "decision": {"typeField": "decisionType", "summaryField": "decisionSummary"},
+          "issueDocument": "decision-letter",
+          "confirm": {"message": {"en": "Issuing the decision closes the case, produces the decision letter and notifies the applicant. Continue?", "am": "ውሳኔውን መስጠት ጉዳዩን ይዘጋል፣ የውሳኔ ደብዳቤ ያዘጋጃል፣ አመልካቹንም ያሳውቃል። ይቀጥሉ?", "om": "Murtii kennuun dhimmicha cufa, xalayaa murtii qopheessa, iyyataas ni beeksisa. Itti fufuu?"}},
+          "fields": [
+            {"key": "decisionType", "type": "select", "label": {"en": "Decision", "am": "ውሳኔ", "om": "Murtii"}, "required": true, "options": {"list": "decision-type"}},
+            {"key": "decisionSummary", "type": "textarea", "label": {"en": "Reasons for the decision", "am": "የውሳኔው ምክንያቶች", "om": "Sababoota murtii"}, "required": true, "minLength": 20, "maxLength": 5000}
+          ],
+          "notify": "decision-issued"
+        },
+        {
+          "code": "reopen",
+          "from": ["closed", "rejected"],
+          "to": "examination",
+          "label": {"en": "Reopen case", "am": "ጉዳዩን እንደገና ክፈት", "om": "Dhimmicha irra deebi'ii bani"},
+          "outcome": {"en": "The case returns to examination and the applicant is notified.", "am": "ጉዳዩ ወደ ምርመራ ይመለሳል፤ አመልካቹ ይነገረዋል።", "om": "Dhimmichi qorannootti deebi'a; iyyataan ni beeksifama."},
+          "roles": ["decision-maker"],
+          "permission": "cases.reopen",
+          "tone": "secondary",
+          "confirm": {"message": {"en": "Reopen this case?", "am": "ይህን ጉዳይ እንደገና ይከፍታሉ?", "om": "Dhimma kana irra deebi'anii banuu?"}},
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Reason for reopening", "am": "እንደገና የመክፈቻ ምክንያት", "om": "Sababa irra deebi'anii banuu"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-reopened"
+        }
+      ]
+    },
+    {
+      "code": "tier-4-grievance",
+      "name": {"en": "Tier 4 grievance (Attorney General / Bureau Head)", "am": "የደረጃ 4 ቅሬታ (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ)", "om": "Komii Sadarkaa 4 (Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo)", "har": "ደረጃ 4 ሸክዋ (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ)"},
+      "initialStage": "submitted",
+      "stages": [
+        {"code": "submitted", "name": {"en": "Admissibility review", "am": "የተቀባይነት ማጣራት", "om": "Qulqullina fudhatamaa"}, "status": "submitted", "responsibleRole": "attorney-general", "responsibleUnit": "any", "sla": "tier-intake", "taskLabel": {"en": "Check that the grievance is admissible and accept it", "am": "ቅሬታው ተቀባይነት እንዳለው አረጋግጠው ይቀበሉ", "om": "Komiin fudhatama akka qabu mirkaneessaatii fudhadhaa"}},
+        {"code": "examination", "name": {"en": "Examination and decision", "am": "ምርመራና ውሳኔ", "om": "Qorannoo fi murtii"}, "status": "in-progress", "responsibleRole": "attorney-general", "responsibleUnit": "any", "sla": "tier-decision", "taskLabel": {"en": "Examine the grievance and issue the written decision", "am": "ቅሬታውን መርምረው የጽሑፍ ውሳኔ ይስጡ", "om": "Komii qoradhaatii murtii barreeffamaa kennaa"}},
+        {"code": "awaiting-information", "name": {"en": "Awaiting applicant", "am": "አመልካቹን በመጠባበቅ ላይ", "om": "Iyyataa eeggachaa"}, "status": "awaiting-action", "responsibleRole": "attorney-general", "responsibleUnit": "any", "sla": "information-response", "waitingOn": "complainant", "taskLabel": {"en": "Follow up on the requested information", "am": "የተጠየቀውን መረጃ ይከታተሉ", "om": "Odeeffannoo gaafatame hordofaa"}},
+        {"code": "closed", "name": {"en": "Decision issued", "am": "ውሳኔ ተሰጥቷል", "om": "Murtiin kenname"}, "status": "closed", "final": true},
+        {"code": "rejected", "name": {"en": "Not admissible", "am": "ተቀባይነት የሌለው", "om": "Fudhatama hin qabu"}, "status": "rejected", "final": true}
+      ],
+      "transitions": [
+        {
+          "code": "accept",
+          "from": ["submitted"],
+          "to": "examination",
+          "label": {"en": "Accept the grievance", "am": "ቅሬታውን ተቀበል", "om": "Komii fudhadhu"},
+          "outcome": {"en": "The grievance is registered for examination and the applicant is notified.", "am": "ቅሬታው ለምርመራ ተመዝግቦ አመልካቹ ይነገረዋል።", "om": "Komiin qorannoof galmaa'ee iyyataan ni beeksifama."},
+          "roles": ["attorney-general"],
+          "tone": "primary",
+          "fields": [
+            {"key": "priority", "type": "select", "label": {"en": "Priority", "am": "ቅድሚያ", "om": "Dursa"}, "required": true, "options": {"list": "priority"}, "bind": "priority"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Remarks", "am": "አስተያየት", "om": "Yaada"}, "required": false, "maxLength": 2000}
+          ],
+          "notify": "complaint-registered"
+        },
+        {
+          "code": "declare-inadmissible",
+          "from": ["submitted"],
+          "to": "rejected",
+          "label": {"en": "Declare not admissible", "am": "ተቀባይነት የለውም በል", "om": "Fudhatama hin qabu jedhi"},
+          "outcome": {"en": "The grievance is closed as not admissible and the applicant is told why.", "am": "ቅሬታው ተቀባይነት የሌለው ሆኖ ይዘጋል፤ ምክንያቱም ለአመልካቹ ይነገረዋል።", "om": "Komiin fudhatama dhabee cufama; sababni isaa iyyataaf ni himama."},
+          "roles": ["attorney-general"],
+          "permission": "cases.close",
+          "tone": "danger",
+          "confirm": {"message": {"en": "Declaring the grievance not admissible closes it. Continue?", "am": "ቅሬታውን ተቀባይነት የለውም ማለት ይዘጋዋል። ይቀጥሉ?", "om": "Komii fudhatama hin qabu jechuun ni cufa. Itti fufuu?"}},
+          "fields": [
+            {"key": "closureReason", "type": "select", "label": {"en": "Reason", "am": "ምክንያት", "om": "Sababa"}, "required": true, "options": {"list": "closure-reason"}, "bind": "closureReason"},
+            {"key": "comment", "type": "textarea", "label": {"en": "Explanation to the applicant", "am": "ለአመልካቹ የሚሰጥ ማብራሪያ", "om": "Ibsa iyyataaf"}, "required": true, "maxLength": 2000, "minLength": 10}
+          ],
+          "notify": "complaint-rejected"
+        },
+        {
+          "code": "request-information",
+          "from": ["submitted", "examination"],
+          "to": "awaiting-information",
+          "label": {"en": "Request information", "am": "ተጨማሪ መረጃ ጠይቅ", "om": "Odeeffannoo gaafadhu"},
+          "outcome": {"en": "The applicant is asked for the information. The case waits until it is received.", "am": "አመልካቹ መረጃውን እንዲያቀርብ ይጠየቃል። መረጃው እስኪደርስ ጉዳዩ ይጠብቃል።", "om": "Iyyataan odeeffannoo akka dhiyeessu gaafatama. Hanga argamutti dhimmichi ni eeggata."},
+          "roles": ["attorney-general"],
+          "tone": "secondary",
+          "fields": [
+            {"key": "requiredAction", "type": "textarea", "label": {"en": "Information required from the applicant", "am": "ከአመልካቹ የሚፈለገው መረጃ", "om": "Odeeffannoo iyyataa irraa barbaachisu"}, "required": true, "minLength": 10, "maxLength": 1000}
+          ],
+          "notify": "information-requested"
+        },
+        {
+          "code": "information-received",
+          "from": ["awaiting-information"],
+          "to": "$previous",
+          "label": {"en": "Record information received", "am": "የደረሰውን መረጃ መዝግብ", "om": "Odeeffannoo argame galmeessi"},
+          "outcome": {"en": "The case returns to the stage it was in before the request.", "am": "ጉዳዩ ከጥያቄው በፊት ወደነበረበት ደረጃ ይመለሳል።", "om": "Dhimmichi sadarkaa gaaffii dura irra ture deebi'a."},
+          "roles": ["attorney-general"],
+          "complainantResponse": true,
+          "tone": "primary",
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Summary of information received", "am": "የደረሰው መረጃ ማጠቃለያ", "om": "Cuunfaa odeeffannoo argame"}, "required": true, "maxLength": 3000, "minLength": 5}
+          ],
+          "notify": "information-received"
+        },
+        {
+          "code": "issue-decision",
+          "from": ["examination"],
+          "to": "closed",
+          "label": {"en": "Issue the written decision", "am": "የጽሑፍ ውሳኔ ስጥ", "om": "Murtii barreeffamaa kenni"},
+          "outcome": {"en": "A numbered decision letter is issued, the case is closed and the applicant is notified. This decision exhausts the regional administrative grievance remedies.", "am": "ቁጥር ያለው የውሳኔ ደብዳቤ ይሰጣል፣ ጉዳዩ ይዘጋል፣ አመልካቹ ይነገረዋል። ይህ ውሳኔ የክልሉን አስተዳደራዊ የቅሬታ ሂደት ያጠናቅቃል።", "om": "Xalayaan murtii lakkoofsa qabu ni kennama, dhimmichi ni cufama, iyyataan ni beeksifama. Murtiin kun adeemsa komii bulchiinsaa naannichaa ni xumura."},
+          "roles": ["attorney-general"],
+          "permission": "decisions.approve",
+          "tone": "success",
+          "decision": {"typeField": "decisionType", "summaryField": "decisionSummary"},
+          "issueDocument": "decision-letter",
+          "confirm": {"message": {"en": "Issuing the decision closes the case, produces the decision letter and notifies the applicant. Continue?", "am": "ውሳኔውን መስጠት ጉዳዩን ይዘጋል፣ የውሳኔ ደብዳቤ ያዘጋጃል፣ አመልካቹንም ያሳውቃል። ይቀጥሉ?", "om": "Murtii kennuun dhimmicha cufa, xalayaa murtii qopheessa, iyyataas ni beeksisa. Itti fufuu?"}},
+          "fields": [
+            {"key": "decisionType", "type": "select", "label": {"en": "Decision", "am": "ውሳኔ", "om": "Murtii"}, "required": true, "options": {"list": "decision-type"}},
+            {"key": "decisionSummary", "type": "textarea", "label": {"en": "Reasons for the decision", "am": "የውሳኔው ምክንያቶች", "om": "Sababoota murtii"}, "required": true, "minLength": 20, "maxLength": 5000}
+          ],
+          "notify": "decision-issued"
+        },
+        {
+          "code": "reopen",
+          "from": ["closed", "rejected"],
+          "to": "examination",
+          "label": {"en": "Reopen case", "am": "ጉዳዩን እንደገና ክፈት", "om": "Dhimmicha irra deebi'ii bani"},
+          "outcome": {"en": "The case returns to examination and the applicant is notified.", "am": "ጉዳዩ ወደ ምርመራ ይመለሳል፤ አመልካቹ ይነገረዋል።", "om": "Dhimmichi qorannootti deebi'a; iyyataan ni beeksifama."},
+          "roles": ["attorney-general"],
+          "permission": "cases.reopen",
+          "tone": "secondary",
+          "confirm": {"message": {"en": "Reopen this case?", "am": "ይህን ጉዳይ እንደገና ይከፍታሉ?", "om": "Dhimma kana irra deebi'anii banuu?"}},
+          "fields": [
+            {"key": "comment", "type": "textarea", "label": {"en": "Reason for reopening", "am": "እንደገና የመክፈቻ ምክንያት", "om": "Sababa irra deebi'anii banuu"}, "required": true, "maxLength": 2000, "minLength": 10}
           ],
           "notify": "complaint-reopened"
         }

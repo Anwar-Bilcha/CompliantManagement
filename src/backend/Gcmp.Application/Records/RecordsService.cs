@@ -34,7 +34,8 @@ public sealed class DisposalListQuery : ListQuery
 /// dates, outcome) are kept after disposal.
 /// </summary>
 public sealed class RecordsService(
-    ITenantDbContext db, IUserContextAccessor users, CaseAccessService access, IFileStorage storage, AuditService audit, LabelsFactory labelsFactory, IClock clock)
+    ITenantDbContext db, IUserContextAccessor users, CaseAccessService access, IFileStorage storage, AuditService audit, LabelsFactory labelsFactory, IClock clock,
+    Gcmp.Application.ConfigurationEngine.ITenantConfigurationProvider configs)
 {
     private const string Removed = "[removed]";
     private const string System = "System";
@@ -110,6 +111,17 @@ public sealed class RecordsService(
         return new RetentionRunResult(archived, requested, disposed, evidence.Count, auditPurged);
     }
 
+    /// <summary>The field values configured as statistical ("retain": true, never file slots); everything else is removed at disposal.</summary>
+    private async Task<string> RetainedFieldsAsync(Complaint c, CancellationToken ct)
+    {
+        var config = await configs.GetVersionAsync(c.ConfigurationVersionId, ct);
+        var keep = config.ComplaintCategories.CommonFields.Concat(config.Category(c.CategoryCode)?.Fields ?? [])
+            .Where(f => f.Retain && f.Type != "file").Select(f => f.Key).ToHashSet();
+        if (keep.Count == 0) return "{}";
+        var values = global::System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, global::System.Text.Json.JsonElement>>(c.FieldsJson) ?? [];
+        return global::System.Text.Json.JsonSerializer.Serialize(values.Where(kv => keep.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
+    }
+
     /// <summary>Removes personal data and files of a closed complaint; the reference, category, dates and outcome remain.</summary>
     public async Task DisposeAsync(Guid complaintId, string actor, CancellationToken ct)
     {
@@ -119,7 +131,7 @@ public sealed class RecordsService(
         var now = clock.UtcNow;
         c.Subject = Removed;
         c.Description = Removed;
-        c.FieldsJson = "{}";
+        c.FieldsJson = await RetainedFieldsAsync(c, ct);
         c.RequestedInformation = null;
         c.AssignedUserName = null;
         if (c.Complainant is { } person) (person.FullName, person.Phone, person.Email) = (null, null, null);
@@ -134,6 +146,7 @@ public sealed class RecordsService(
             d.StoragePath = "";
         }
         await db.CaseNotes.Where(n => n.ComplaintId == complaintId).ExecuteUpdateAsync(s => s.SetProperty(n => n.Body, Removed), ct);
+        await db.ServiceRatings.Where(r => r.ComplaintId == complaintId).ExecuteUpdateAsync(s => s.SetProperty(r => r.Comment, (string?)null), ct);
         await db.CaseEvents.Where(e => e.ComplaintId == complaintId).ExecuteUpdateAsync(s => s.SetProperty(e => e.Remarks, (string?)null).SetProperty(e => e.DataJson, (string?)null), ct);
         await db.Decisions.Where(d => d.ComplaintId == complaintId).ExecuteUpdateAsync(s => s.SetProperty(d => d.Summary, Removed), ct);
         await db.Appeals.Where(a => a.ComplaintId == complaintId).ExecuteUpdateAsync(s => s.SetProperty(a => a.Grounds, Removed), ct);

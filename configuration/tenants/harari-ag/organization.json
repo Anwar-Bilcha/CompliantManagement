@@ -1,14 +1,16 @@
 {
   "unitTypes": [
     { "code": "office", "label": { "en": "Office", "am": "ጽሕፈት ቤት", "om": "Waajjira" } },
-    { "code": "directorate", "label": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daarektoreetii" } },
+    { "code": "directorate", "label": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daayirektoreetii", "har": "ዳይሬክቶሬት" } },
+    { "code": "work-process", "label": { "en": "Work Process", "am": "የስራ ሂደት", "om": "Adeemsa Hojii", "har": "አሽጋል ሂደት" } },
+    { "code": "branch-office", "label": { "en": "Woreda / Branch Office", "am": "ወረዳ / ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Aanaa / Damee", "har": "ወረዳ / ቅርንጫፍ መክተብ" } },
     { "code": "team", "label": { "en": "Team", "am": "ቡድን", "om": "Garee" } },
     { "code": "secretariat", "label": { "en": "Secretariat", "am": "ጽሕፈት ቤት", "om": "Sekretariyaatii" } }
   ],
   "units": [
     {
       "code": "AG-OFFICE",
-      "name": { "en": "Office of the Attorney General", "am": "የጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት", "om": "Waajjira Abbaa Alangaa Olaanaa" },
+      "name": { "en": "Office of the Attorney General / Bureau Head", "am": "የጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ጽሕፈት ቤት", "om": "Waajjira Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo", "har": "ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ መክተብ" },
       "type": "office",
       "parent": null,
       "assignmentEligible": false,
@@ -16,7 +18,7 @@
     },
     {
       "code": "COMPLAINT-OFFICE",
-      "name": { "en": "Complaint Handling Directorate", "am": "የቅሬታ ሰሚ ዳይሬክቶሬት", "om": "Daarektoreetii Komii Dhaggeeffannaa" },
+      "name": { "en": "Complaint Handling Directorate", "am": "የቅሬታ ሰሚ ዳይሬክቶሬት", "om": "Daayirektoreetii Komii Dhaggeeffannaa" },
       "type": "directorate",
       "parent": "AG-OFFICE",
       "responsibilities": { "en": "Receives, registers and routes complaints and appeals.", "am": "ቅሬታዎችንና ይግባኞችን ይቀበላል፣ ይመዘግባል፣ ያስተላልፋል።" },
@@ -33,23 +35,23 @@
     },
     {
       "code": "CRIMINAL-DIR",
-      "name": { "en": "Criminal Justice Directorate", "am": "የወንጀል ፍትሕ ዳይሬክቶሬት", "om": "Daarektoreetii Haqa Yakkaa" },
+      "name": { "en": "Criminal Justice Directorate", "am": "የወንጀል ፍትሕ ዳይሬክቶሬት", "om": "Daayirektoreetii Haqa Yakkaa" },
       "type": "directorate",
       "parent": "AG-OFFICE",
       "assignmentEligible": true,
-      "headRole": "reviewer"
+      "headRole": "directorate-head"
     },
     {
       "code": "CIVIL-DIR",
-      "name": { "en": "Civil Justice Directorate", "am": "የፍትሐ ብሔር ፍትሕ ዳይሬክቶሬት", "om": "Daarektoreetii Haqa Hariiroo Hawaasaa" },
+      "name": { "en": "Civil Justice Directorate", "am": "የፍትሐ ብሔር ፍትሕ ዳይሬክቶሬት", "om": "Daayirektoreetii Haqa Hariiroo Hawaasaa" },
       "type": "directorate",
       "parent": "AG-OFFICE",
       "assignmentEligible": true,
-      "headRole": "reviewer"
+      "headRole": "directorate-head"
     },
     {
       "code": "ETHICS-DIR",
-      "name": { "en": "Ethics and Discipline Directorate", "am": "የሥነ ምግባርና ዲሲፕሊን ዳይሬክቶሬት", "om": "Daarektoreetii Naamusaa fi Danaa" },
+      "name": { "en": "Ethics and Discipline Directorate", "am": "የሥነ ምግባርና ዲሲፕሊን ዳይሬክቶሬት", "om": "Daayirektoreetii Naamusaa fi Danaa" },
       "type": "directorate",
       "parent": "AG-OFFICE",
       "assignmentEligible": true,
@@ -57,7 +59,7 @@
     },
     {
       "code": "LEGAL-AUDIT",
-      "name": { "en": "Legal Audit Directorate", "am": "የሕግ ኦዲት ዳይሬክቶሬት", "om": "Daarektoreetii Odiitii Seeraa" },
+      "name": { "en": "Legal Audit Directorate", "am": "የሕግ ኦዲት ዳይሬክቶሬት", "om": "Daayirektoreetii Odiitii Seeraa" },
       "type": "directorate",
       "parent": "AG-OFFICE",
       "assignmentEligible": false,
@@ -70,6 +72,23 @@
       "parent": "AG-OFFICE",
       "assignmentEligible": true,
       "headRole": "panel-chair"
-    }
+    },
+    {
+      "code": "BRANCH-OFFICES",
+      "name": { "en": "Woreda / Branch Offices", "am": "የወረዳ / ቅርንጫፍ ጽ/ቤቶች", "om": "Waajjiraalee Aanaa / Damee" },
+      "type": "office",
+      "parent": "AG-OFFICE",
+      "responsibilities": { "en": "Branch offices of the Bureau in the woredas. Each decides Tier 1 grievances about its own actions.", "am": "በወረዳዎች የሚገኙ የቢሮው ቅርንጫፍ ጽ/ቤቶች። እያንዳንዱ በራሱ ድርጊት ላይ የሚቀርቡ የደረጃ 1 ቅሬታዎችን ይወስናል።" },
+      "assignmentEligible": false
+    },
+    { "code": "BR-AMIR-NUR", "name": { "en": "Amir-Nur Woreda Branch Office", "am": "የአሚር ኑር ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Amiir Nuur", "har": "አሚር ኑር ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-ABADIR", "name": { "en": "Abadir Woreda Branch Office", "am": "የአባድር ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Abaadir", "har": "አባድር ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-SHENKOR", "name": { "en": "Shenkor Woreda Branch Office", "am": "የሸንኮር ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Shankoor", "har": "ሸንኮር ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-JINELA", "name": { "en": "Jin'Eala Woreda Branch Office", "am": "የጂንኤላ ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Jin'Eelaa", "har": "ጂንኤላ ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-ABOKER", "name": { "en": "Aboker Woreda Branch Office", "am": "የአቦከር ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Abookar", "har": "አቦከር ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-HAKIM", "name": { "en": "Hakim Woreda Branch Office", "am": "የሐኪም ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Haakim", "har": "ሐኪም ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-SOFI", "name": { "en": "Sofi Woreda Branch Office", "am": "የሶፊ ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Sofii", "har": "ሶፊ ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-ERER", "name": { "en": "Erer Woreda Branch Office", "am": "የኤረር ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Eerer", "har": "ኤረር ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" },
+    { "code": "BR-DIRE-TEYARA", "name": { "en": "Dire-Teyara Woreda Branch Office", "am": "የድሬ ጠያራ ወረዳ ቅርንጫፍ ጽ/ቤት", "om": "Waajjira Damee Aanaa Dirree Xayyaaraa", "har": "ድሬ ጠያራ ወረዳ ቅርንጫፍ መክተብ" }, "type": "branch-office", "parent": "BRANCH-OFFICES", "assignmentEligible": true, "headRole": "branch-head" }
   ]
 }

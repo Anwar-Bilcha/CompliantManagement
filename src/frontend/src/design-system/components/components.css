@@ -475,3 +475,9 @@ dialog.drawer .dialog__body { flex: 1; }
   .timeline__icon { border: 1px solid CanvasText; }
   img[src^='data:image/png'] { forced-color-adjust: none; }
 }
+
+/* Star rating (radio buttons styled as stars) */
+.rating-star { display: inline-flex; padding: 2px; border-radius: var(--radius-sm); cursor: pointer; }
+.rating-star:focus-within { box-shadow: var(--focus-ring); }
+/* Field group headings inside a form step */
+.form-group-heading { margin: var(--space-2) 0 0; font-size: var(--font-size-md, 1rem); }

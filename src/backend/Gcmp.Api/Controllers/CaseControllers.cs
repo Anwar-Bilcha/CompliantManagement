@@ -47,6 +47,16 @@ public sealed class ComplaintsController(
     public async Task<IActionResult> Create([FromBody] ComplaintSubmission body, CancellationToken ct) =>
         StatusCode(201, await submissions.SubmitAsync(body, staff: true, IdempotencyKey, ct));
 
+    /// <summary>Uploads a file for an application being registered (assisted intake); the submission claims it.</summary>
+    [HttpPost("uploads")]
+    [RequestSizeLimit(25 * 1024 * 1024)]
+    public async Task<StagedUploadDto> Stage(IFormFile file, [FromServices] StagedUploadService uploads, [FromServices] IUserContextAccessor users, CancellationToken ct)
+    {
+        var u = await users.GetAsync(ct);
+        u.Require("complaints.create");
+        return await uploads.StageAsync(new UploadedFile(file.FileName, file.Length, file.OpenReadStream), u.UserId, ct);
+    }
+
     [HttpGet("{id:guid}")]
     public Task<ComplaintDetail> Get(Guid id, CancellationToken ct) => queries.GetAsync(id, ct);
 

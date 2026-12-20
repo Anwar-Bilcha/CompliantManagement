@@ -4,7 +4,7 @@
   "designatedEmail": "complaints@harari-ag.example",
   "additionalRecipients": [],
   "events": [
-    { "code": "complaint-submitted", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
+    { "code": "complaint-submitted", "enabled": true, "channels": ["sms", "email", "in-app"], "recipients": ["complainant", "responsible-role"] },
     { "code": "complaint-registered", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
     { "code": "complaint-rejected", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
     { "code": "complaint-referred", "enabled": true, "channels": ["sms", "email"], "recipients": ["complainant"] },
@@ -712,6 +712,48 @@
       "code": "deadline-exceeded-email-om", "name": "Deadline exceeded (Email, Afaan Oromoo)", "event": "deadline-exceeded", "channel": "email", "language": "om", "recipients": ["assigned-officer", "supervising-officer"],
       "subject": "Yeroon darbeera: {ComplaintReference}",
       "body": "Sadarkaan {CurrentStage} dhimma {ComplaintReference} guyyaa {ResponseDeadline} xumuramuu qaba ture; amma yeroon isaa darbeera.\n\nMaaloo gocha barbaachisu raawwadhaa, ykn hoggantaa keessan wajjin karoora haaraa irratti waliigalaa.\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-inapp-en", "name": "New application routed to you (In-app, English)", "event": "complaint-submitted", "channel": "in-app", "language": "en", "recipients": ["responsible-role"],
+      "subject": "New application {ReferenceNumber}",
+      "body": "A new application {ReferenceNumber} ({ComplaintCategory}) has been routed to {AssignedUnitName} and is waiting for your action. Act by {NextActionDate}."
+    },
+    {
+      "code": "complaint-submitted-staff-inapp-am", "name": "New application routed to you (In-app, Amharic)", "event": "complaint-submitted", "channel": "in-app", "language": "am", "recipients": ["responsible-role"],
+      "subject": "አዲስ ማመልከቻ {ReferenceNumber}",
+      "body": "አዲስ ማመልከቻ {ReferenceNumber} ({ComplaintCategory}) ወደ {AssignedUnitName} ተመርቶ እርምጃዎን ይጠብቃል። እስከ {NextActionDate} ድረስ እርምጃ ይውሰዱ።"
+    },
+    {
+      "code": "complaint-submitted-staff-inapp-om", "name": "New application routed to you (In-app, Afaan Oromoo)", "event": "complaint-submitted", "channel": "in-app", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Iyyannoo haaraa {ReferenceNumber}",
+      "body": "Iyyannoon haaraan {ReferenceNumber} ({ComplaintCategory}) gara {AssignedUnitName}tti ergamee gocha keessan eeggachaa jira. Hanga {NextActionDate}tti raawwadhaa."
+    },
+    {
+      "code": "complaint-submitted-staff-sms-en", "name": "New application routed to you (SMS, English)", "event": "complaint-submitted", "channel": "sms", "language": "en", "recipients": ["responsible-role"],
+      "body": "New application {ReferenceNumber} has been routed to {AssignedUnitName} and is waiting for your action by {NextActionDate}. {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-sms-am", "name": "New application routed to you (SMS, Amharic)", "event": "complaint-submitted", "channel": "sms", "language": "am", "recipients": ["responsible-role"],
+      "body": "አዲስ ማመልከቻ {ReferenceNumber} ወደ {AssignedUnitName} ተመርቶ እስከ {NextActionDate} እርምጃዎን ይጠብቃል። {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-sms-om", "name": "New application routed to you (SMS, Afaan Oromoo)", "event": "complaint-submitted", "channel": "sms", "language": "om", "recipients": ["responsible-role"],
+      "body": "Iyyannoon haaraan {ReferenceNumber} gara {AssignedUnitName}tti ergamee hanga {NextActionDate}tti gocha keessan eeggata. {InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-email-en", "name": "New application routed to you (Email, English)", "event": "complaint-submitted", "channel": "email", "language": "en", "recipients": ["responsible-role"],
+      "subject": "New application {ReferenceNumber} is waiting for your action",
+      "body": "A new application {ReferenceNumber} has been routed to {AssignedUnitName} and is waiting for your action.\n\nCategory: {ComplaintCategory}\nPriority: {Priority}\nAct by: {NextActionDate}\n\nSign in to the case management system to open the case.\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-email-am", "name": "New application routed to you (Email, Amharic)", "event": "complaint-submitted", "channel": "email", "language": "am", "recipients": ["responsible-role"],
+      "subject": "አዲስ ማመልከቻ {ReferenceNumber} እርምጃዎን ይጠብቃል",
+      "body": "አዲስ ማመልከቻ {ReferenceNumber} ወደ {AssignedUnitName} ተመርቶ እርምጃዎን ይጠብቃል።\n\nዘርፍ፦ {ComplaintCategory}\nቅድሚያ፦ {Priority}\nእርምጃ የሚወሰድበት ቀን፦ {NextActionDate}\n\nጉዳዩን ለመክፈት ወደ ጉዳይ አስተዳደር ሥርዓቱ ይግቡ።\n\n{InstitutionName}"
+    },
+    {
+      "code": "complaint-submitted-staff-email-om", "name": "New application routed to you (Email, Afaan Oromoo)", "event": "complaint-submitted", "channel": "email", "language": "om", "recipients": ["responsible-role"],
+      "subject": "Iyyannoon haaraan {ReferenceNumber} gocha keessan eeggachaa jira",
+      "body": "Iyyannoon haaraan {ReferenceNumber} gara {AssignedUnitName}tti ergamee gocha keessan eeggachaa jira.\n\nGosa: {ComplaintCategory}\nDursa: {Priority}\nHanga: {NextActionDate}\n\nDhimmicha banuuf sirna bulchiinsa dhimmaa seenaa.\n\n{InstitutionName}"
     }
   ]
 }

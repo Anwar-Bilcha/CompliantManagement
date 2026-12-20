@@ -8,7 +8,8 @@ public static class KnownCatalogs
         "tasks.mine.open", "tasks.mine.overdue", "tasks.team.open", "tasks.mine.recent",
         "complaints.total", "complaints.open", "complaints.closed", "complaints.overdue",
         "complaints.byCategory", "complaints.byStatus", "complaints.byPriority", "complaints.byUnit",
-        "complaints.processingTime", "complaints.overdueList", "complaints.submittedByMonth", "appeals.byLevel"
+        "complaints.processingTime", "complaints.overdueList", "complaints.submittedByMonth", "appeals.byLevel",
+        "complaints.byType", "ratings.byService"
     ];
 
     /// <summary>complaints.status.&lt;statusCode&gt; counts complaints in a status.</summary>

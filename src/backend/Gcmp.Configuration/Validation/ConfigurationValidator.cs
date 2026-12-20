@@ -106,6 +106,17 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
             ctx.Error(s, "connectionStringName", "required", "A dedicated database deployment requires a connection string name (the connection string itself is kept in secure configuration).");
         ValidateNumberFormat(t.ReferenceNumber, "referenceNumber", ctx);
         if (t.DecisionNumber is not null) ValidateNumberFormat(t.DecisionNumber, "decisionNumber", ctx);
+        if (t.Uploads is { } up)
+        {
+            var limits = platform.Security.Uploads;
+            if (up.MaxFileSizeMb is { } size && (size <= 0 || size > limits.MaxFileSizeMb))
+                ctx.Error(s, "uploads.maxFileSizeMb", "range.invalid", $"The file size limit must be between 1 and the platform limit of {limits.MaxFileSizeMb} MB.");
+            if (up.MaxFiles is { } files && (files <= 0 || files > limits.MaxFilesPerSubmission))
+                ctx.Error(s, "uploads.maxFiles", "range.invalid", $"The file count limit must be between 1 and the platform limit of {limits.MaxFilesPerSubmission}.");
+            foreach (var ext in (up.AllowedExtensions ?? []).Where(e => limits.AllowedTypes.All(a => !a.Extension.Equals(e, StringComparison.OrdinalIgnoreCase))))
+                ctx.Error(s, "uploads.allowedExtensions", "value.invalid", $"'{ext}' is not allowed by the platform upload policy.");
+            if (up.AllowedExtensions is { Count: 0 }) ctx.Error(s, "uploads.allowedExtensions", "required", "List at least one file type, or remove the setting.");
+        }
     }
 
     private void ValidateNumberFormat(NumberFormatDef f, string path, Ctx ctx)
@@ -284,14 +295,18 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
             ctx.Error(s, "subject", "range.invalid", "Subject length limits are invalid.");
         ctx.Unique(s, "complaintTypes", cc.ComplaintTypes, t => t.Code, "complaint type");
         ctx.Unique(s, "categories", cc.Categories, x => x.Code, "category");
+        ctx.Unique(s, "fieldGroups", cc.FieldGroups, g => g.Code, "field group");
+        foreach (var g in cc.FieldGroups)
+        {
+            ctx.RequireCode(s, $"fieldGroups[{g.Code}]", g.Code, "Field group");
+            ctx.RequireText(s, $"fieldGroups[{g.Code}].label", g.Label, c.Tenant.DefaultLanguage, "Field group label");
+            if (!FieldGroupDef.Steps.Contains(g.Step)) ctx.Error(s, $"fieldGroups[{g.Code}].step", "value.invalid", $"Step must be one of {string.Join(", ", FieldGroupDef.Steps)}.");
+        }
+        var groups = cc.FieldGroups.Select(g => g.Code).ToHashSet();
         if (cc.ComplaintTypes.Count == 0) ctx.Error(s, "complaintTypes", "required", "At least one complaint type is required.");
         foreach (var t in cc.ComplaintTypes)
-        {
-            ctx.RequireCode(s, $"complaintTypes[{t.Code}]", t.Code, "Complaint type");
-            ctx.RequireText(s, $"complaintTypes[{t.Code}].label", t.Label, c.Tenant.DefaultLanguage, "Complaint type label");
-            if (c.Workflow(t.Workflow) is null) ctx.Error(s, $"complaintTypes[{t.Code}].workflow", "reference.invalid", $"Workflow '{t.Workflow}' is not defined.");
-        }
-        ValidateFields(c, cc.CommonFields, s, "commonFields", ctx, CategoryFact);
+            ValidateComplaintType(c, t, ctx);
+        ValidateFields(c, cc.CommonFields, s, "commonFields", ctx, CategoryFact, groups: groups, allowFiles: true);
         foreach (var cat in cc.Categories)
         {
             var p = $"categories[{cat.Code}]";
@@ -306,7 +321,7 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
                 ctx.Error(s, $"{p}.requiredAttachments", "reference.invalid", $"Evidence type '{att}' is not defined.");
             var all = cc.CommonFields.Concat(cat.Fields).ToList();
             ctx.Unique(s, $"{p}.fields", all, f => f.Key, "field key (category fields must not reuse common field keys)");
-            ValidateFields(c, cat.Fields, s, $"{p}.fields", ctx, CategoryFact, all);
+            ValidateFields(c, cat.Fields, s, $"{p}.fields", ctx, CategoryFact, all, groups: groups, allowFiles: true);
         }
         var allKeys = cc.CommonFields.Concat(cc.Categories.SelectMany(x => x.Fields)).Select(f => f.Key).ToHashSet();
         foreach (var rule in cc.PriorityRules)
@@ -319,8 +334,70 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
 
     private static bool CategoryFact(string f) => f is "subcategory" or "category" or "complaintType" or "confidentiality" or "intakeChannel";
 
+    /// <summary>Form rules, instructions, routing and escalation of one complaint type (service).</summary>
+    private static void ValidateComplaintType(TenantConfiguration c, ComplaintTypeDef t, Ctx ctx)
+    {
+        const string s = "complaint-categories";
+        var p = $"complaintTypes[{t.Code}]";
+        var cc = c.ComplaintCategories;
+        ctx.RequireCode(s, p, t.Code, "Complaint type");
+        ctx.RequireText(s, $"{p}.label", t.Label, c.Tenant.DefaultLanguage, "Complaint type label");
+        if (c.Workflow(t.Workflow) is null) ctx.Error(s, $"{p}.workflow", "reference.invalid", $"Workflow '{t.Workflow}' is not defined.");
+        if (!ComplaintTypeDef.TextModes.Contains(t.SubjectMode)) ctx.Error(s, $"{p}.subjectMode", "value.invalid", "subjectMode must be required, optional or hidden.");
+        if (!ComplaintTypeDef.TextModes.Contains(t.DescriptionMode)) ctx.Error(s, $"{p}.descriptionMode", "value.invalid", "descriptionMode must be required, optional or hidden.");
+        if (!ComplaintTypeDef.ContactRules.Contains(t.ContactRule)) ctx.Error(s, $"{p}.contactRule", "value.invalid", $"contactRule must be one of {string.Join(", ", ComplaintTypeDef.ContactRules)}.");
+        if (t.IdentityModes is { } modes)
+        {
+            if (modes.Count == 0) ctx.Error(s, $"{p}.identityModes", "required", "Offer at least one identity mode, or remove the setting.");
+            foreach (var m in modes.Where(m => !ComplaintTypeDef.IdentityModeCodes.Contains(m)))
+                ctx.Error(s, $"{p}.identityModes", "value.invalid", $"Identity mode '{m}' is not supported.");
+        }
+        if (t.Tier is <= 0) ctx.Error(s, $"{p}.tier", "range.invalid", "The tier must be a positive number.");
+        if (t.AcknowledgeInstructions && (t.Instructions is null || t.Instructions.Values.All(string.IsNullOrWhiteSpace)))
+            ctx.Error(s, $"{p}.instructions", "required", "Instructions are required when the applicant must acknowledge them.");
+        if (t.ReceiptTemplate is { } rt && c.DocumentTemplates.Templates.All(x => x.Code != rt))
+            ctx.Error(s, $"{p}.receiptTemplate", "reference.invalid", $"Document template '{rt}' is not defined.");
+
+        // Fields reachable for this type: common fields and the fields of its categories.
+        var typeFields = cc.CommonFields.Concat(cc.Categories.Where(x => x.ComplaintType == t.Code).SelectMany(x => x.Fields)).ToList();
+        FieldDef? TypeField(string key) => typeFields.FirstOrDefault(f => f.Key == key);
+        if (t.SubjectMode == "hidden" && t.SummaryField is null)
+            ctx.Warn(s, $"{p}.summaryField", "field.summary", "A hidden subject is composed from the summary field; without one the service name alone is used.");
+        if (t.SummaryField is { } sf && TypeField(sf) is not { Type: "select" or "radio" })
+            ctx.Error(s, $"{p}.summaryField", "reference.invalid", $"Summary field '{sf}' must be a select field of this service.");
+        if (t.RoutingField is { } rf && TypeField(rf) is not { Type: "select", Options.List: "organization-units", Required: true })
+            ctx.Error(s, $"{p}.routingField", "reference.invalid", $"Routing field '{rf}' must be a required select of organization-units in this service.");
+
+        if (t.Escalation is not { } e) return;
+        if (e.From.Count == 0) ctx.Error(s, $"{p}.escalation.from", "required", "List the services that can be escalated into this one.");
+        foreach (var from in e.From)
+        {
+            if (from == t.Code) ctx.Error(s, $"{p}.escalation.from", "value.invalid", "A service cannot be escalated into itself.");
+            else if (c.ComplaintType(from) is null) ctx.Error(s, $"{p}.escalation.from", "reference.invalid", $"Complaint type '{from}' is not defined.");
+        }
+        if (e.DeadlineDays is <= 0) ctx.Error(s, $"{p}.escalation.deadlineDays", "range.invalid", "The escalation deadline must be positive (or removed for no limit).");
+        if (e.ParentDecisionField is { } pdf && TypeField(pdf) is not { Type: "file" })
+            ctx.Error(s, $"{p}.escalation.parentDecisionField", "reference.invalid", $"'{pdf}' must be a file field of this service.");
+        var sourceFields = cc.CommonFields.Concat(cc.Categories.Where(x => e.From.Contains(x.ComplaintType)).SelectMany(x => x.Fields)).ToList();
+        foreach (var (target, source) in e.Prefill)
+        {
+            if (TypeField(target) is not { } tf) { ctx.Error(s, $"{p}.escalation.prefill.{target}", "reference.invalid", $"Field '{target}' does not exist in this service."); continue; }
+            var ok = source switch
+            {
+                "decision.date" => tf.Type is "date",
+                "decision.number" or "case.referenceNumber" => tf.Type is "text",
+                _ when source.StartsWith("fields.") => sourceFields.Any(f => f.Key == source[7..] && f.Type != "file"),
+                _ when source.StartsWith("files.") => tf.Type == "file" && sourceFields.Any(f => f.Key == source[6..] && f.Type == "file"),
+                _ => false
+            };
+            if (!ok) ctx.Error(s, $"{p}.escalation.prefill.{target}", "reference.invalid",
+                $"'{source}' is not a valid source for '{target}' (use fields.<key>, files.<key>, decision.date, decision.number or case.referenceNumber of a matching type).");
+        }
+    }
+
     private static void ValidateFields(TenantConfiguration c, List<FieldDef> fields, string s, string path, Ctx ctx,
-        Func<string, bool> extraFacts, List<FieldDef>? scope = null, string valuePrefix = "fields.")
+        Func<string, bool> extraFacts, List<FieldDef>? scope = null, string valuePrefix = "fields.",
+        IReadOnlySet<string>? groups = null, bool allowFiles = false)
     {
         scope ??= fields;
         ctx.Unique(s, path, fields, f => f.Key, "field key");
@@ -331,6 +408,17 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
                 ctx.Error(s, p, "field.key", $"Field key '{f.Key}' must be alphanumeric and start with a letter.");
             ctx.RequireText(s, $"{p}.label", f.Label, c.Tenant.DefaultLanguage, "Field label");
             if (!FieldDef.Types.Contains(f.Type)) { ctx.Error(s, $"{p}.type", "field.type", $"Field type '{f.Type}' is not supported."); continue; }
+            if (f.Group is { } group && (groups is null || !groups.Contains(group)))
+                ctx.Error(s, $"{p}.group", "reference.invalid", $"Field group '{group}' is not defined in fieldGroups.");
+            if (f.Type == "file")
+            {
+                if (!allowFiles) ctx.Error(s, $"{p}.type", "field.type", "File fields are only supported on complaint forms.");
+                else if (f.EvidenceType is null || c.ListItem("evidence-type", f.EvidenceType) is null)
+                    ctx.Error(s, $"{p}.evidenceType", "reference.invalid", "File fields need an evidenceType from the 'evidence-type' list.");
+                if (f.MaxFiles is { } maxFiles && (maxFiles <= 0 || (!f.Multiple && maxFiles > 1)))
+                    ctx.Error(s, $"{p}.maxFiles", "range.invalid", "maxFiles must be positive, and 1 unless the field accepts multiple files.");
+                if (!c.IsModuleEnabled("evidence")) ctx.Error(s, $"{p}.type", "module.disabled", "File fields require the evidence module.");
+            }
             if (f.IsCategorical)
             {
                 if (f.Options is null || string.IsNullOrWhiteSpace(f.Options.List))
@@ -341,6 +429,12 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
                     ctx.Error(s, $"{p}.options.role", "reference.invalid", $"Role '{role}' is not defined.");
                 if (f.Options?.DependsOn is { } dep && scope.All(x => x.Key != dep) && !extraFacts(dep))
                     ctx.Error(s, $"{p}.options.dependsOn", "reference.invalid", $"Field '{dep}' does not exist.");
+                if (f.Options?.UnitTypes is { } unitTypes)
+                {
+                    if (f.Options.List != "organization-units") ctx.Error(s, $"{p}.options.unitTypes", "value.invalid", "unitTypes only applies to the organization-units list.");
+                    foreach (var ut in unitTypes.Where(ut => c.Organization.UnitTypes.All(x => x.Code != ut)))
+                        ctx.Error(s, $"{p}.options.unitTypes", "reference.invalid", $"Unit type '{ut}' is not defined.");
+                }
             }
             if (f.MinLength is { } min && f.MaxLength is { } max && min > max) ctx.Error(s, p, "range.invalid", "minLength cannot exceed maxLength.");
             if (f.Min is { } mn && f.Max is { } mx && mn > mx) ctx.Error(s, p, "range.invalid", "min cannot exceed max.");
@@ -461,6 +555,14 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
                 if (!TransitionDef.Tones.Contains(t.Tone)) ctx.Error(s, $"{tp}.tone", "value.invalid", $"Tone '{t.Tone}' is not supported.");
                 foreach (var ev in t.Notify.Where(ev => !events.Contains(ev))) ctx.Error(s, $"{tp}.notify", "reference.invalid", $"Notification event '{ev}' is not supported.");
                 if (t.Checklist is not null && c.Checklist(t.Checklist) is null) ctx.Error(s, $"{tp}.checklist", "reference.invalid", $"Checklist '{t.Checklist}' is not defined.");
+                if (t.IssueDocument is { } docCode)
+                {
+                    var template = c.DocumentTemplates.Templates.FirstOrDefault(x => x.Code == docCode);
+                    if (template is null) ctx.Error(s, $"{tp}.issueDocument", "reference.invalid", $"Document template '{docCode}' is not defined.");
+                    else if (template.Type == "decision" && t.Decision is null)
+                        ctx.Error(s, $"{tp}.issueDocument", "value.invalid", "A decision letter can only be issued by an action that records a decision.");
+                    if (!c.IsModuleEnabled("documents")) ctx.Error(s, $"{tp}.issueDocument", "module.disabled", "Issuing documents requires the documents module.");
+                }
                 if (t.Confirm is not null) ctx.RequireText(s, $"{tp}.confirm.message", t.Confirm.Message, c.Tenant.DefaultLanguage, "Confirmation message");
 
                 ValidateFields(c, t.Fields, s, $"{tp}.fields", ctx, f => f is "complaint.priority", null, "values.");
@@ -521,6 +623,9 @@ public sealed class ConfigurationValidator(PlatformConfiguration platform)
             if (l.Level != i + 1) ctx.Error(s, p, "appeal.sequence", "Appeal levels must be numbered 1, 2, 3… without gaps.");
             if (c.Role(l.ReviewAuthorityRole) is null) ctx.Error(s, $"{p}.reviewAuthorityRole", "reference.invalid", $"Role '{l.ReviewAuthorityRole}' is not defined.");
             if (l.DeadlineDays <= 0) ctx.Error(s, $"{p}.deadlineDays", "range.invalid", "Appeal deadlines must be positive.");
+            if (l.DeadlineBasis != "decision-date") ctx.Error(s, $"{p}.deadlineBasis", "value.invalid", "The appeal deadline is counted from the decision date ('decision-date').");
+            foreach (var a in l.RequiredAttachments.Where(a => c.ListItem("evidence-type", a) is null))
+                ctx.Error(s, $"{p}.requiredAttachments", "reference.invalid", $"Evidence type '{a}' is not defined.");
             foreach (var d in l.DecisionTypes.Where(d => c.ListItem("decision-type", d) is null)) ctx.Error(s, $"{p}.decisionTypes", "reference.invalid", $"Decision type '{d}' is not defined.");
             foreach (var d in l.EligiblePetitioners.Where(d => c.ListItem("petitioner-type", d) is null)) ctx.Error(s, $"{p}.eligiblePetitioners", "reference.invalid", $"Petitioner type '{d}' is not defined.");
         }

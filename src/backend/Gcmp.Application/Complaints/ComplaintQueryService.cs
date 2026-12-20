@@ -201,6 +201,22 @@ public sealed class ComplaintQueryService(
                 : new ComplainantDto(Mask(c.Complainant.FullName), Mask(c.Complainant.Phone), Mask(c.Complainant.Email), c.Complainant.PreferredLanguage, false, true);
 
         var evidenceOn = config.IsModuleEnabled("evidence");
+        // Linked tiers: the earlier case this one escalates, and the later cases escalating it.
+        var accessibleIds = access.Accessible(u).Select(x => x.Id);
+        async Task<CaseLinkDto> Link(Complaint other)
+        {
+            var otherConfig = await configs.GetVersionAsync(other.ConfigurationVersionId, ct);
+            var ol = labelsFactory.For(otherConfig);
+            return new CaseLinkDto(other.Id, other.ReferenceNumber, ol.ComplaintType(other.ComplaintTypeCode), ol.Status(other.StatusCode),
+                await accessibleIds.AnyAsync(id => id == other.Id, ct));
+        }
+        var parentCase = c.ParentComplaintId is { } pid ? await db.Complaints.AsNoTracking().FirstOrDefaultAsync(x => x.Id == pid, ct) : null;
+        var children = await db.Complaints.AsNoTracking().Where(x => x.ParentComplaintId == c.Id).OrderBy(x => x.SubmittedAt).ToListAsync(ct);
+        var escalatedTo = new List<CaseLinkDto>();
+        foreach (var child in children) escalatedTo.Add(await Link(child));
+        var ratings = await db.ServiceRatings.AsNoTracking().Where(r => r.ComplaintId == c.Id).OrderBy(r => r.CreatedAt)
+            .Select(r => new ServiceRatingDto(r.Stage, r.Stars, r.Comment, r.UpdatedAt ?? r.CreatedAt)).ToListAsync(ct);
+
         return new ComplaintDetail(
             c.Id, c.ReferenceNumber, c.Subject, c.Description, l.ComplaintType(c.ComplaintTypeCode), l.Category(c.CategoryCode),
             l.Subcategory(c.CategoryCode, c.SubcategoryCode), l.Priority(c.PriorityCode), l.Status(c.StatusCode),
@@ -212,7 +228,8 @@ public sealed class ComplaintQueryService(
             decisions.Select(d => new DecisionDto(d.Id, d.Number, l.ListItem("decision-type", d.TypeCode)!, d.Summary, d.DecidedAt, d.DecidedByName, d.AppealLevel)).ToList(),
             workflow,
             new CapabilitiesDto(u.Has("cases.notes"), u.Has("cases.notes.internal"),
-                evidenceOn && u.Has("evidence.upload") && !(stage?.Final ?? false), evidenceOn && u.Has("evidence.view")));
+                evidenceOn && u.Has("evidence.upload") && !(stage?.Final ?? false), evidenceOn && u.Has("evidence.view")),
+            config.ComplaintType(c.ComplaintTypeCode)?.Tier, parentCase is null ? null : await Link(parentCase), escalatedTo, ratings);
     }
 
     private static PanelState PanelDto(Panel p, TenantConfiguration config, Labels l, Guid me)
@@ -265,6 +282,11 @@ public sealed class ComplaintQueryService(
         switch (f.Type)
         {
             case "checkbox": return v.ValueKind == JsonValueKind.True ? l.Message("yes") : l.Message("no");
+            case "file" when v.ValueKind == JsonValueKind.Array:
+                // Document slots hold evidence ids: show the file names.
+                var ids = v.EnumerateArray().Select(x => Guid.TryParse(x.GetString(), out var g) ? g : Guid.Empty).Where(g => g != Guid.Empty).ToList();
+                var names = await db.Evidence.AsNoTracking().Where(e => ids.Contains(e.Id)).OrderBy(e => e.UploadedAt).Select(e => e.FileName).ToListAsync(ct);
+                return string.Join(", ", names);
             case "select" or "radio" when v.ValueKind == JsonValueKind.String: return await Option(v.GetString()!);
             case "multiselect" when v.ValueKind == JsonValueKind.Array:
                 var parts = new List<string>();

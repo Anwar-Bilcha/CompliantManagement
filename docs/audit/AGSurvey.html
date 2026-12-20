@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harari AG grievance tiers: requirements vs. build survey</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --brand:#1f4e79;
+          --ok:#1f7a4d; --okbg:#e6f4ec; --warn:#9a6200; --warnbg:#fff4dc; --bad:#b42318; --badbg:#fde8e7;
+          --info:#1f4e79; --infobg:#e8f0f8; --conf:#6b2fa3; --confbg:#f2e9fb; --spec:#475467; --specbg:#eceff3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", "Noto Sans Ethiopic", "Nyala", "Ebrima", Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:15px; }
+  header.top { background:var(--brand); color:#fff; padding:32px 40px 28px; }
+  header.top h1 { margin:0 0 6px; font-size:26px; }
+  header.top p { margin:2px 0; opacity:.92; }
+  header.top code { background:rgba(255,255,255,.15); color:#fff; }
+  main { max-width:1180px; margin:0 auto; padding:24px 24px 64px; }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 22px; margin-bottom:24px; }
+  nav.toc ol { margin:6px 0 0; padding-left:20px; columns:2; }
+  nav.toc a { color:var(--brand); text-decoration:none; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px 26px; margin-bottom:22px; }
+  h2 { margin:0 0 12px; font-size:21px; color:var(--brand); border-bottom:2px solid var(--line); padding-bottom:8px; }
+  h3 { margin:22px 0 8px; font-size:16px; }
+  h4 { margin:16px 0 6px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:13.5px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 9px; border-bottom:1px solid var(--line); }
+  th { background:#f1f3f7; font-weight:600; }
+  table.matrix td.c, table.matrix th.c { text-align:center; white-space:nowrap; }
+  table.matrix td { font-size:13px; }
+  .scroll { overflow-x:auto; }
+  code { font-family:Consolas, "Cascadia Mono", monospace; font-size:12.5px; background:#f1f3f7; padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin:10px 0 4px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fbfcfd; }
+  .stat b { display:block; font-size:24px; color:var(--brand); }
+  .stat span { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); }
+  .bad { background:var(--badbg); color:var(--bad); } .info { background:var(--infobg); color:var(--info); }
+  .conf { background:var(--confbg); color:var(--conf); } .spec { background:var(--specbg); color:var(--spec); }
+  .sev { display:inline-block; padding:0 7px; border-radius:4px; font-size:11.5px; font-weight:700; border:1px solid currentColor; white-space:nowrap; }
+  .crit { color:var(--bad); } .high { color:#b54708; } .med { color:var(--info); } .low { color:var(--muted); }
+  .R { color:var(--bad); font-weight:700; } .O { color:var(--muted); } .X { color:#b0b6c1; }
+  .callout { border-left:4px solid var(--brand); background:var(--infobg); padding:10px 14px; border-radius:4px; margin:10px 0; }
+  .callout.warn { border-left-color:var(--warn); background:var(--warnbg); color:var(--ink); }
+  .callout.bad { border-left-color:var(--bad); background:var(--badbg); color:var(--ink); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .ladder { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:12px 0; }
+  .rung { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fbfcfd; }
+  .rung b { color:var(--brand); display:block; margin-bottom:4px; }
+  .rung small { color:var(--muted); display:block; }
+  ul.tight { margin:6px 0; padding-left:20px; } ul.tight li { margin:3px 0; }
+  .finding { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0; background:#fcfcfd; }
+  .finding h4 { margin:0 0 6px; }
+  .finding .meta { margin:0 0 8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .finding dl { display:grid; grid-template-columns:118px 1fr; gap:4px 12px; margin:0; }
+  .finding dt { color:var(--muted); font-weight:600; font-size:13px; }
+  .finding dd { margin:0; }
+  .muted { color:var(--muted); }
+  .legend span { margin-right:10px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:20px; }
+  @media (max-width: 860px) { .two { grid-template-columns:1fr; } .ladder { grid-template-columns:1fr 1fr; } nav.toc ol { columns:1; } header.top { padding:24px; } .finding dl { grid-template-columns:1fr; } }
+  @media print { body { background:#fff; font-size:12.5px; } section, nav.toc { break-inside:auto; border-color:#bbb; } .finding, tr { break-inside:avoid; } header.top { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .pill, .sev { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Harari Attorney General Bureau, four-tier grievance service: requirements vs. build</h1>
+  <p>Survey of missing elements and conflicting implementations: seven workflow specifications compared with the GCMP code base</p>
+  <p>Date: 18 December 2026 &nbsp;·&nbsp; Code base: branch <code>main</code>, commit <code>8db6159</code> &nbsp;·&nbsp; Tenant: <code>harari-ag</code></p>
+</header>
+
+<main>
+<div class="callout"><strong>Scope and method.</strong> This survey reads two things and compares them:
+<ul class="tight">
+  <li>the seven Word specifications received on 18 December 2026: their text, field tables and the workflow diagram in each;</li>
+  <li>the GCMP source code and the <code>harari-ag</code> configuration package.</li>
+</ul>
+No tests were run and no feature was exercised. Status means what the code and configuration do today. A <em>config-only</em> gap can be closed by a new configuration version with four-eyes approval, without a software release. A <em>code</em> gap needs development. Line references point at commit <code>8db6159</code>.</div>
+
+<div class="callout warn"><strong>Update, 20 December 2026.</strong> The findings below have since been implemented. Sections 1–15 are
+kept as they were written and describe commit <code>8db6159</code>. The status of each finding, what remains open and the
+assumptions the Bureau must confirm are in <a href="#followup">§16 Follow-up: implementation status</a>.</div>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#summary">Executive summary</a></li>
+    <li><a href="#sources">Sources and method</a></li>
+    <li><a href="#model">What the documents require</a></li>
+    <li><a href="#built">What is built today for harari-ag</a></li>
+    <li><a href="#ladder">Tier ladder and escalation model</a></li>
+    <li><a href="#fields">Form-field gap matrix</a></li>
+    <li><a href="#steps">Applicant journey: process steps</a></li>
+    <li><a href="#files">Attachments and file rules</a></li>
+    <li><a href="#org">Organisation, roles and routing</a></li>
+    <li><a href="#l10n">Languages and terminology</a></li>
+    <li><a href="#spec">Issues inside the documents</a></li>
+    <li><a href="#extra">Built capabilities the documents do not mention</a></li>
+    <li><a href="#backlog">Remediation backlog</a></li>
+    <li><a href="#questions">Open questions for the Bureau</a></li>
+    <li><a href="#register">Findings register</a></li>
+    <li><a href="#followup">Follow-up: implementation status</a></li>
+    <li><a href="#appendix">Appendix: field labels in four languages</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<section id="summary">
+  <h2>1. Executive summary</h2>
+  <p>The documents describe a <strong>four-tier, applicant-driven grievance ladder</strong> inside the Harari Attorney
+  General Bureau:</p>
+  <ol class="tight">
+    <li>Woreda / Branch Office;</li>
+    <li>Directorate / Work Process;</li>
+    <li>Deputy Bureau Head;</li>
+    <li>Attorney General / Bureau Head.</li>
+  </ol>
+  <p>At every tier the applicant:</p>
+  <ul class="tight">
+    <li>chooses a language and reads the instructions;</li>
+    <li>fills one form (18, 19, 21 and 23 fields for Tiers 1–4) and uploads files of up to 10 MB;</li>
+    <li>may save a draft;</li>
+    <li>receives a tracking number;</li>
+    <li>may rate the service.</li>
+  </ul>
+  <p>The written decision of each tier is a mandatory upload for the next tier. The decision at Tier 4 exhausts the
+  regional administrative remedies.</p>
+
+  <p>GCMP has a strong foundation for this: a configurable public intake wizard, server-side validation, file checks,
+  tracking, numbered decisions, documents with QR verification, and Amharic/English/Afaan Oromoo. But the
+  <code>harari-ag</code> package implements a <strong>different process model</strong>:</p>
+  <ul class="tight">
+    <li>one central complaint office receives everything;</li>
+    <li>three complaint types run through internal stages (registration, assignment, investigation, review, panel and decision);</li>
+    <li>there is a <strong>single appeal level</strong> to the Attorney General;</li>
+    <li>that appeal is filed by registry staff, not by the applicant.</li>
+  </ul>
+  <p>Woreda / Branch offices, Work Processes and the Deputy Bureau Head tier do not exist in the configuration. About
+  half of the applicant fields are not captured. The documents' rules on attachments cannot be enforced today.</p>
+
+  <div class="grid">
+    <div class="stat"><b>35</b><span>findings against the build</span></div>
+    <div class="stat"><b>11</b><span><span class="pill conf">Conflict</span></span></div>
+    <div class="stat"><b>8</b><span><span class="pill bad">Missing (code)</span></span></div>
+    <div class="stat"><b>9</b><span><span class="pill warn">Missing (config)</span></span></div>
+    <div class="stat"><b>6</b><span><span class="pill info">Partial</span></span></div>
+    <div class="stat"><b>1</b><span><span class="pill ok">Aligned</span> (plus strengths in §4)</span></div>
+    <div class="stat"><b>12</b><span><span class="pill spec">Spec issue</span> inside the documents</span></div>
+  </div>
+  <p class="muted">By severity: 6 critical, 15 high, 9 medium, 4 low and 1 aligned. Of the 24 distinct applicant fields, 2 are
+  captured as specified, 4 partially, 13 are missing and 5 conflict with the build (§6).</p>
+
+  <h3>Top gaps</h3>
+  <table>
+    <tr><th>#</th><th>Gap</th><th>Status</th><th>Why it matters</th></tr>
+    <tr><td>AG-01</td><td>One appeal level instead of four tiers. The <code>legal-appeal</code> workflow, closest to these grievances, has no appeal path at all.</td><td><span class="pill conf">Conflict</span></td><td>The core of the service cannot be run.</td></tr>
+    <tr><td>AG-02</td><td>Only staff can escalate. The applicant has no online route to the next tier.</td><td><span class="pill bad">Missing (code)</span></td><td>The documents make escalation the applicant's act.</td></tr>
+    <tr><td>AG-04</td><td>The prior-tier written decision is not enforced by the server. Required attachments are checked in the browser only.</td><td><span class="pill bad">Missing (code)</span></td><td>The mandatory prerequisite of Tiers 2–4 can be bypassed.</td></tr>
+    <tr><td>AG-09</td><td>A case cannot be routed to the office the applicant selects. Routing is fixed per category.</td><td><span class="pill bad">Missing (code)</span></td><td>Tier 1 and Tier 2 route to the head of the chosen office.</td></tr>
+    <tr><td>AG-06</td><td>No Woreda / Branch Office units and no Work Processes in <code>organization.json</code>.</td><td><span class="pill warn">Missing (config)</span></td><td>Tier 1 has no organisational home.</td></tr>
+    <tr><td>AG-21</td><td>Named document slots (Detailed Petition, Tier-N decision) are unsupported. The <code>file</code> field type passes configuration checks but would block every submission if made required.</td><td><span class="pill bad">Missing (code)</span></td><td>All four tiers depend on named uploads.</td></tr>
+    <tr><td>AG-22</td><td>Files are uploaded <em>after</em> the case is created, so a case can exist without its mandatory documents.</td><td><span class="pill conf">Conflict</span></td><td>The documents validate files before a tracking number is issued.</td></tr>
+    <tr><td>AG-24</td><td>The applicant cannot download the decision letter the next tier requires.</td><td><span class="pill bad">Missing (code)</span></td><td>It breaks the chain between tiers.</td></tr>
+    <tr><td>AG-28</td><td>No Save as Draft / Resume Later.</td><td><span class="pill bad">Missing (code)</span></td><td>A step on every diagram; long forms with uploads.</td></tr>
+    <tr><td>AG-17</td><td>The documents ask for a "Brief Summary" dropdown plus a petition <em>file</em>. The build demands a typed subject (5–200 characters) and description (30–5000).</td><td><span class="pill conf">Conflict</span></td><td>The applicant must re-type what is already in the uploaded petition.</td></tr>
+  </table>
+
+  <div class="callout"><strong>Recommended direction.</strong> Model each tier as its <strong>own application (service)</strong>
+  with its own tracking number, linked to the previous tier's case when that case exists in the system. Do not model
+  the tiers as further appeal levels on one case. Three reasons:
+  <ul class="tight">
+    <li>The documents issue a new tracking number at every tier.</li>
+    <li>They make earlier-tier data <em>optional</em> at Tiers 3 and 4, which assumes lower tiers may have been decided on paper, outside the system.</li>
+    <li>Each tier has its own decision-maker.</li>
+  </ul>
+  With that model, 16 of the 35 findings close through configuration, translated content or a Bureau decision alone. 18 need code, and
+  one is already aligned. The backlog groups the code work into ten items (§13).</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="sources">
+  <h2>2. Sources and method</h2>
+  <h3>Documents (C:\Users\hp\Downloads\Telegram Desktop\HarariAG)</h3>
+  <table>
+    <tr><th>Document</th><th>Owner</th><th>Content</th><th>Fields</th><th>Role in this survey</th></tr>
+    <tr><td><code>Harari_AG_Tier1_Woreda_Branch_Workflow.docx</code></td><td>Harari AG Bureau</td><td>Diagram, 3 steps in 4 languages, field table in 4 languages</td><td class="c">18</td><td>Requirement</td></tr>
+    <tr><td><code>Harari_AG_Tier2_Directorate_Workflow.docx</code></td><td>Harari AG Bureau</td><td>Same structure</td><td class="c">19</td><td>Requirement</td></tr>
+    <tr><td><code>Harari_AG_Tier3_Deputy_Bureau_Head_Workflow.docx</code></td><td>Harari AG Bureau</td><td>Same structure; "mirrors the federal State Minister tier"</td><td class="c">21</td><td>Requirement</td></tr>
+    <tr><td><code>Harari_AG_Tier4_Attorney_General_Workflow.docx</code></td><td>Harari AG Bureau</td><td>Same structure; "mirrors the federal Minister of Justice tier"</td><td class="c">23</td><td>Requirement</td></tr>
+    <tr><td><code>MoJ_Compliance_Grievance_Workflow.docx</code></td><td>Federal Ministry of Justice</td><td>Diagram, 3 phases, Amharic/English field table</td><td class="c">18</td><td>Reference model</td></tr>
+    <tr><td><code>MoJ_State_Minister_Grievance_Workflow.docx</code></td><td>Federal Ministry of Justice</td><td>Same structure</td><td class="c">21</td><td>Reference model</td></tr>
+    <tr><td><code>MoJ_Minister_Grievance_Workflow.docx</code></td><td>Federal Ministry of Justice</td><td>Same structure</td><td class="c">23</td><td>Reference model</td></tr>
+  </table>
+  <p>The field counts above were recounted from the tables and match the counts in each document's heading.</p>
+  <p>The three federal documents describe the <code>eservices.gov.et</code> service. They are treated as the
+  <em>reference model</em> that the Harari tiers say they mirror. Where a Harari document and its federal counterpart
+  differ, the Harari document is taken as the requirement and the difference is noted (§11).</p>
+  <h3>Code base read</h3>
+  <ul class="tight">
+    <li><strong>Tenant configuration:</strong> <code>configuration/tenants/harari-ag/*.json</code> (appeal rules, organisation, roles, permissions, workflows, categories, reference data, modules, tenant, localization, document templates, SLA rules, legal framework).</li>
+    <li><strong>Platform:</strong> <code>configuration/platform/security-defaults.json</code>, <code>platform.json</code>.</li>
+    <li><strong>Backend:</strong> domain entities, the complaint submission and evidence services, the workflow engine, the field validator, configuration models, the document service, lookups, and the public controllers.</li>
+    <li><strong>Frontend:</strong> the complaint wizard, the public portal pages (landing, confirmation, tracking), FormBuilder, language metadata, and the English locale.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="model">
+  <h2>3. What the documents require</h2>
+  <h3>3.1 The ladder</h3>
+  <div class="ladder">
+    <div class="rung"><b>Tier 1: Woreda / Branch Office</b><small>Routed to: Woreda/Branch Office Head</small><small>Prerequisite upload: the initial Woreda/Branch response or notice</small><small>Fields: 18 (12 required)</small></div>
+    <div class="rung"><b>Tier 2: Directorate / Work Process</b><small>Routed to: Head of the <em>selected</em> Directorate/Work Process</small><small>Prerequisite: Tier 1 head's written decision</small><small>Fields: 19 (13 required)</small></div>
+    <div class="rung"><b>Tier 3: Deputy Bureau Head</b><small>Routed to: Deputy Bureau Head</small><small>Prerequisite: Tier 2 head's written decision</small><small>Fields: 21 (12 required)</small></div>
+    <div class="rung"><b>Tier 4: Attorney General / Bureau Head</b><small>Routed to: AG / Bureau Head</small><small>Prerequisite: Tier 3 written decision</small><small>Fields: 23 (11 required)</small><small>Decision exhausts regional remedies</small></div>
+  </div>
+
+  <h3>3.2 The journey every tier shares (from the diagrams)</h3>
+  <ol class="tight">
+    <li><strong>Start:</strong> select the preferred language (English, Amharic, Afaan Oromoo, Harari) and the tier's service.</li>
+    <li><strong>Step 1, Read Instructions:</strong> eligibility. From Tier 2 up, this step also checks that the previous tier's written decision is ready to attach.</li>
+    <li><strong>Step 2, Fill Service Request Form</strong>, in five blocks:
+      <ol class="tight">
+        <li>applicant profile;</li>
+        <li>case and file references;</li>
+        <li>prior decision details or chronology;</li>
+        <li>file uploads (max 10 MB each);</li>
+        <li>additional comments.</li>
+      </ol></li>
+    <li><strong>User action:</strong>
+      <ul class="tight">
+        <li><em>Save Draft</em>: store progress and exit, then Resume Later;</li>
+        <li><em>Previous</em>: return to the instructions;</li>
+        <li><em>Submit</em>.</li>
+      </ul></li>
+    <li><strong>Validate</strong> the form and that each file is 10 MB or less. If anything is invalid, show the validation messages and let the applicant fix the errors.</li>
+    <li><strong>Step 3, Get Confirmation:</strong> a tracking number is issued and the dossier is routed to the tier's head.</li>
+    <li><strong>Decision</strong> issued by the tier's head. It becomes the mandatory attachment for the next tier.</li>
+    <li><strong>Optional:</strong> rate the service experience (1–5 stars).</li>
+  </ol>
+
+  <h3>3.3 Federal ↔ regional mapping</h3>
+  <table>
+    <tr><th>Federal MoJ service</th><th>Routed to</th><th>Required prior decision</th><th>Harari counterpart</th><th>Observation</th></tr>
+    <tr><td>Compliance &amp; Grievance Handling</td><td>Branch Office Affairs Monitoring Directorate</td><td>Branch Head response/decision</td><td>Closest to <strong>Tier 2</strong> (a branch decision reviewed by a directorate)</td><td>Harari Tier 1 has no federal counterpart. It routes the grievance to the head of the same office that took the action (§11, SP-02).</td></tr>
+    <tr><td>Service for State Minister (AG Sector)</td><td>Office of the State Minister</td><td>Directorate Head decision</td><td><strong>Tier 3</strong>, Deputy Bureau Head (stated in the document)</td><td>Field rules match, including Tier 1 data optional and the Tier 2 decision required.</td></tr>
+    <tr><td>Service for Minister</td><td>Office of the Minister</td><td>State Minister decision</td><td><strong>Tier 4</strong>, Attorney General (stated)</td><td>The federal form makes the date of the previous decision <em>optional</em>; Harari makes it required. The federal form also mentions pardon (ይቅርታ) requests (§11).</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="built">
+  <h2>4. What is built today for harari-ag</h2>
+  <div class="two">
+    <div>
+      <h3>Configuration</h3>
+      <ul class="tight">
+        <li><strong>Organisation:</strong> 8 units. These are the AG Office, the Complaint Handling Directorate and its investigation team, the Criminal, Civil, Ethics and Legal Audit directorates, and the Appeal Panel secretariat (<code>organization.json</code>). There are no Woreda or Branch offices and no Work Processes.</li>
+        <li><strong>Roles:</strong> 11. There is no Woreda/Branch head, Directorate head or Deputy Bureau Head role. <code>decision-maker</code> is the "Deputy Attorney General" (<code>roles.json:8</code>).</li>
+        <li><strong>Complaint types:</strong> administrative, legal-appeal and ethics, with 6 categories in total (<code>complaint-categories.json</code>).</li>
+        <li><strong>Workflows:</strong> <code>administrative-complaint</code> (10 stages, 16 transitions), <code>legal-appeal</code> (9 stages, 11 transitions) and <code>ethics-discipline</code> (5 stages, 5 transitions) (<code>workflows.json</code>).</li>
+        <li><strong>Appeals:</strong> <strong>one</strong> level, "Appeal to the Attorney General": 30 days from the decision, final, no required attachments (<code>appeal-rules.json:4-12</code>).</li>
+        <li><strong>SLA rules:</strong> 9, in working days.</li>
+        <li><strong>Document templates:</strong> the registration receipt and the decision letter, both with QR verification.</li>
+        <li><strong>Feature switches:</strong> anonymous and confidential submission on; citizen accounts off (<code>modules.json:20-22</code>).</li>
+        <li><strong>Languages:</strong> am (default), en, om and har. Harari has no strings and falls back to Amharic, then English (<code>localization.json:3-8</code>).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Applicant-facing software</h3>
+      <ul class="tight">
+        <li><strong>Portal landing page:</strong> "Submit" and "Track" (<code>PortalLandingPage.tsx:22-41</code>). The language switcher sits in the public header (<code>Layouts.tsx:91</code>).</li>
+        <li><strong>Submission wizard:</strong> 5 steps, <em>category → details → about you → attachments → review</em>, with Back/Next, an error summary, a declaration checkbox and an idempotent submit (<code>ComplaintForm.tsx:33</code>).</li>
+        <li><strong>Uploads:</strong> files go up after submission, with a 60-minute upload token. Limits are 20 MB and 10 files. Types allowed are pdf, jpg, png, docx, xlsx, mp3 and mp4, and the server checks each file's signature (<code>security-defaults.json:5-20</code>).</li>
+        <li><strong>Confirmation screen:</strong> shows the reference number and a one-time tracking code (<code>SubmissionConfirmation.tsx</code>).</li>
+        <li><strong>Tracking page:</strong> status, a public timeline, a text response to information requests, and the decision's type, number and date (<code>TrackComplaintPage.tsx</code>).</li>
+        <li><strong>Document verification:</strong> a public check of the QR code printed on letters and receipts.</li>
+      </ul>
+      <h3>Strengths to keep</h3>
+      <ul class="tight">
+        <li>Every field is validated on the server, against the tenant's option lists and date rules (<code>FieldValidator.cs</code>).</li>
+        <li>Uploads are checked for type by content signature, and their SHA-256 is recorded.</li>
+        <li>Decisions are numbered and issued as letters with QR verification.</li>
+        <li>Each case stays on the configuration version it started under.</li>
+        <li>Ethiopian calendar and Ethiopic fonts.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="ladder">
+  <h2>5. Tier ladder and escalation model</h2>
+
+  <div class="finding" id="AG-01">
+    <h4>AG-01 · One appeal level instead of a four-tier ladder</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev crit">Critical</span><span class="muted">Fix: config + code</span></p>
+    <dl>
+      <dt>Documents</dt><dd>Four tiers. Each tier decides; the applicant may take the written decision to the next tier. Tier 4 is final.</dd>
+      <dt>Build</dt><dd><ul class="tight">
+        <li><code>appeal-rules.json:4-12</code> defines <strong>one</strong> level, "Appeal to the Attorney General", with <code>final: true</code>.</li>
+        <li>Only the <code>administrative-complaint</code> workflow has a <code>file-appeal</code> transition (<code>workflows.json:227</code>).</li>
+        <li>The <code>legal-appeal</code> workflow is the type closest to grievances against prosecutorial or branch actions, yet it has <strong>no appeal transition at all</strong> (<code>workflows.json:279-460</code>).</li>
+        <li>The engine picks the next level as <code>AppealLevel + 1</code> and refuses when none is configured (<code>WorkflowEngine.cs:165-170</code>).</li>
+      </ul></dd>
+      <dt>Impact</dt><dd>Tiers 2 and 3 cannot be represented. A grievance against a prosecutor's decision cannot be escalated at all.</dd>
+      <dt>Fix</dt><dd>Configure four tier services (complaint types), each with its own workflow and decision-maker. Link them through the citizen escalation in AG-02 and AG-03. Adding appeal levels 2–4 alone is not enough: every level would still sit on the same case and in the same workflow stage.</dd>
+    </dl>
+  </div>
+
+  <div class="finding" id="AG-02">
+    <h4>AG-02 · Escalation is staff-only; the applicant cannot move to the next tier online</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev crit">Critical</span><span class="muted">Fix: code</span></p>
+    <dl>
+      <dt>Documents</dt><dd>The applicant decides to escalate, opens the next tier's service, attaches the decision, and receives a new tracking number.</dd>
+      <dt>Build</dt><dd><ul class="tight">
+        <li><code>file-appeal</code> is restricted to <code>registry-officer</code> with permission <code>appeals.file</code> (<code>workflows.json:232-233</code>).</li>
+        <li>The public API offers submit, attach, track, respond and verify-document only, with no appeal or escalate endpoint (<code>PublicAndAuthControllers.cs:44-78</code>).</li>
+      </ul></dd>
+      <dt>Fix</dt><dd>Add a public "escalate to the next tier" action on the tracking page, authorised by reference number plus tracking code or a citizen account. It opens the next tier's form, pre-filled and linked to the current case.</dd>
+    </dl>
+  </div>
+
+  <div class="finding" id="AG-03">
+    <h4>AG-03 · Tiers should be separate, linked applications; the build appeals on the same case and has no case-to-case link</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev high">High</span><span class="muted">Fix: code + Bureau decision</span></p>
+    <dl>
+      <dt>Documents</dt><dd><ul class="tight">
+        <li>A new tracking receipt is issued at each tier.</li>
+        <li>At Tiers 3 and 4 the Tier 1 and Tier 2 data and decisions are <em>optional</em>. Lower tiers may therefore have been handled on paper.</li>
+      </ul></dd>
+      <dt>Build</dt><dd><ul class="tight">
+        <li>An appeal changes <code>Complaint.AppealLevel</code> on the same case and adds an <code>Appeal</code> row (<code>Entities.cs:410-421</code>, <code>WorkflowEngine.cs:244-256</code>).</li>
+        <li>A reference list <code>relationship-type</code> with "appeal-of" exists (<code>reference-data.json:79</code>), but no entity or service links two cases. The only link between cases is <code>DuplicateOfId</code>.</li>
+      </ul></dd>
+      <dt>Impact</dt><dd>An applicant whose Tier 2 decision was given on paper cannot start at Tier 3. Each tier cannot have its own tracking number, SLA clock or decision authority.</dd>
+      <dt>Fix</dt><dd>Add a case link: parent case, tier, and the decision it contests. When the parent exists in the system, attach the parent's issued decision letter automatically. Otherwise accept the uploaded paper decision.</dd>
+    </dl>
+  </div>
+
+  <div class="finding" id="AG-04">
+    <h4>AG-04 · The prior-tier written decision is not enforced on the server</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev crit">Critical</span><span class="muted">Fix: code</span></p>
+    <dl>
+      <dt>Documents</dt><dd>The Tier N-1 decision is a <strong>mandatory</strong> upload for Tiers 2–4. Tier 1 requires the initial branch response.</dd>
+      <dt>Build</dt><dd><ul class="tight">
+        <li><code>CategoryDef.RequiredAttachments</code> is enforced only in the browser (<code>ComplaintForm.tsx:163</code>). The server never reads it after building the form (<code>ComplaintSubmissionService.cs:65</code>).</li>
+        <li><code>AppealLevelDef.RequiredAttachments</code> exists in the model (<code>TenantModels.cs:331</code>) but no code reads it.</li>
+      </ul></dd>
+      <dt>Impact</dt><dd>A direct API call, or an upload that fails after submission (AG-22), produces a case without its prerequisite.</dd>
+      <dt>Fix</dt><dd>Enforce the required documents on the server as part of the submission (see AG-21 and AG-22).</dd>
+    </dl>
+  </div>
+
+  <div class="finding" id="AG-05">
+    <h4>AG-05 · Appeal-level settings are validated but not applied</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev med">Medium</span><span class="muted">Fix: code</span></p>
+    <dl>
+      <dt>Build</dt><dd><ul class="tight">
+        <li><code>ReviewAuthorityRole</code>, <code>DecisionTypes</code> and <code>DeadlineBasis</code> are checked by the configuration validator (<code>ConfigurationValidator.cs:522-525</code>) but never used at runtime.</li>
+        <li>The appeal stage's role comes from the workflow, not the level.</li>
+        <li>All decision types are offered at every level.</li>
+        <li>The deadline is always counted from the last decision (<code>WorkflowEngine.cs:171</code>).</li>
+      </ul>
+      <code>DeadlineDays</code>, <code>EligiblePetitioners</code> and the exceptional-review permission <em>are</em> applied.</dd>
+      <dt>Fix</dt><dd>Apply these settings to each tier, or remove them from the model so configurers are not misled.</dd>
+    </dl>
+  </div>
+
+  <h3>Comparison at a glance</h3>
+  <table>
+    <tr><th>Aspect</th><th>Documents</th><th>Build (harari-ag)</th></tr>
+    <tr><td>Number of tiers</td><td>4 (Woreda/Branch → Directorate/Work Process → Deputy Bureau Head → AG)</td><td>First instance plus one appeal to the AG (administrative complaints only)</td></tr>
+    <tr><td>Who escalates</td><td>The applicant, online</td><td>A registry officer, inside the case</td></tr>
+    <tr><td>Unit of work per tier</td><td>A new application and a new tracking number</td><td>The same case, with <code>AppealLevel</code> incremented</td></tr>
+    <tr><td>Prerequisite</td><td>Upload of the previous tier's written decision</td><td>None enforced</td></tr>
+    <tr><td>First-instance decision-maker</td><td>The Woreda/Branch Office Head</td><td>Deputy AG (<code>decision-maker</code>) or the AG; the AG for legal appeals</td></tr>
+    <tr><td>Filing deadline between tiers</td><td>Not specified</td><td>30 days, with exceptional late admission</td></tr>
+    <tr><td>Internal handling</td><td>Not specified ("routed to the head", "decision issued")</td><td>Registration, assignment, investigation, legal review, panel and decision</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="fields">
+  <h2>6. Form-field gap matrix</h2>
+  <p>This table is the union of all fields in the seven documents. It has 24 distinct fields; field 20 has two variants
+  (the initial response at Tier 1, the head's decision later).</p>
+  <p class="legend">
+    <span><span class="R">R</span> required</span>
+    <span><span class="O">O</span> optional</span>
+    <span><span class="X">–</span> not on the form</span>
+    <span>C = conditional (federal Compliance form, field 12).</span>
+  </p>
+  <p class="muted">Federal columns: Comp = Compliance, SM = State Minister, Min = Minister.</p>
+  <div class="scroll">
+  <table class="matrix">
+    <tr><th>#</th><th>Field (type in documents)</th><th class="c">T1</th><th class="c">T2</th><th class="c">T3</th><th class="c">T4</th><th class="c">Comp</th><th class="c">SM</th><th class="c">Min</th><th>Build today</th><th>Status</th></tr>
+    <tr><td>1</td><td>Applicant full name (text). T4 and Min: "Applicant / Prisoner … with grandfather's name"</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td><code>complainant.fullName</code>, required unless the applicant chooses anonymous (<code>ComplaintForm.tsx:106</code>, <code>ComplaintSubmissionService.cs:146</code>)</td><td><span class="pill info">Partial</span></td></tr>
+    <tr><td>2</td><td>Age (number)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Not captured. The <code>number</code> field type exists.</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>3</td><td>Sex / Gender (dropdown)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Not captured; there is no sex list</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>4</td><td>Address: Woreda / Kebele (text)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Not captured. Region/woreda exist but mean <em>where the matter occurred</em> (<code>complaint-categories.json:24-41</code>).</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>5</td><td>Email (email)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td><code>complainant.email</code>, optional, validated</td><td><span class="pill ok">Aligned</span></td></tr>
+    <tr><td>6</td><td>Phone (phone)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Optional. The rule is "phone <em>or</em> email" (<code>ComplaintSubmissionService.cs:254</code>).</td><td><span class="pill conf">Conflict</span></td></tr>
+    <tr><td>7</td><td>Date petition submitted (date)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Not captured; only the system's submission time is recorded</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>8</td><td>Prosecutor file number (text)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td><code>caseFileNumber</code>, only in the two legal-appeal categories (<code>complaint-categories.json:118,157</code>)</td><td><span class="pill info">Partial</span></td></tr>
+    <tr><td>9</td><td>Investigating police station (text)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>10</td><td>Police file number (text)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>11</td><td>Type of crime (text)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>12</td><td>Tier 1 Woreda / Branch Office (dropdown)</td><td class="c R">R</td><td class="c R">R</td><td class="c O">O</td><td class="c O">O</td><td class="c">C</td><td class="c O">O</td><td class="c O">O</td><td>Not captured, and no such units exist (AG-06). At T1 it also drives routing (AG-09).</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>13</td><td>Date of the Tier 1 action / decision (date)</td><td class="c R">R</td><td class="c R">R</td><td class="c O">O</td><td class="c O">O</td><td class="c R">R</td><td class="c O">O</td><td class="c O">O</td><td><code>decisionDate</code> exists only in category LGL-NON-PROSECUTION</td><td><span class="pill info">Partial</span></td></tr>
+    <tr><td>14</td><td>Target Directorate / Work Process for the review (dropdown)</td><td class="c X">–</td><td class="c R">R</td><td class="c X">–</td><td class="c X">–</td><td class="c X">–</td><td class="c X">–</td><td class="c X">–</td><td>Not captured. A select of <code>organization-units</code> is possible, but routing from it is not (AG-09).</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>15</td><td>Tier 2 Directorate / Work Process that decided (dropdown)</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td class="c O">O</td><td class="c X">–</td><td class="c O">O</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>16</td><td>Date of the Tier 2 decision (date)</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td class="c O">O</td><td class="c X">–</td><td class="c O">O</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>17</td><td>Date of the Tier 3 (Deputy Bureau Head) decision (date)</td><td class="c X">–</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td class="c X">–</td><td class="c X">–</td><td class="c O">O</td><td>Not captured</td><td><span class="pill warn">Missing (config)</span></td></tr>
+    <tr><td>18</td><td>Brief summary of the grievance (<strong>dropdown</strong>)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>Category + subcategory selects, <em>plus</em> a required typed subject of 5–200 characters (<code>ComplaintSubmissionService.cs:142</code>)</td><td><span class="pill conf">Conflict</span></td></tr>
+    <tr><td>19</td><td>Detailed written petition (<strong>file</strong>, ≤10 MB)</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td class="c R">R</td><td>A typed description of 30–5000 characters is required (<code>:143</code>). There is no named "petition" file slot.</td><td><span class="pill conf">Conflict</span></td></tr>
+    <tr><td>20</td><td>Tier 1 initial response (T1) / Tier 1 head's decision (file)</td><td class="c R">R</td><td class="c R">R</td><td class="c O">O</td><td class="c O">O</td><td class="c R">R</td><td class="c O">O</td><td class="c O">O</td><td>The generic evidence type <code>decision-copy</code> is required only for LGL-NON-PROSECUTION, and only in the browser</td><td><span class="pill info">Partial</span></td></tr>
+    <tr><td>21</td><td>Tier 2 Directorate head's decision (file)</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td class="c O">O</td><td class="c X">–</td><td class="c R">R</td><td class="c O">O</td><td>No slot; it cannot be required per tier</td><td><span class="pill conf">Conflict</span></td></tr>
+    <tr><td>22</td><td>Tier 3 Deputy Bureau Head's decision (file)</td><td class="c X">–</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td class="c X">–</td><td class="c X">–</td><td class="c R">R</td><td>No slot; it cannot be required per tier</td><td><span class="pill conf">Conflict</span></td></tr>
+    <tr><td>23</td><td>Other supporting evidence (file)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td>Evidence uploads, up to 10 files. The size limit differs (AG-20).</td><td><span class="pill ok">Aligned</span></td></tr>
+    <tr><td>24</td><td>Additional comments (text area)</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td class="c O">O</td><td>No optional free-text field; the only text box is the required description</td><td><span class="pill warn">Missing (config)</span></td></tr>
+  </table>
+  </div>
+  <p class="muted">Field tallies: 2 aligned (rows 5 and 23), 4 partial (rows 1, 8, 13 and 20), 13 missing
+  (rows 2–4, 7, 9–12 and 14–17, 24) and 5 conflicting (rows 6, 18, 19, 21 and 22). Most missing fields are configuration
+  work. The file rows (19–22) also need the code change in AG-21.</p>
+
+  <h3>Field findings</h3>
+  <div class="finding" id="AG-11"><h4>AG-11 · Age and sex are not captured</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config (or code for structured storage)</span></p>
+    <dl><dt>Build</dt><dd><code>Complainant</code> holds only FullName, Phone, Email and PreferredLanguage (<code>Entities.cs:246-255</code>).</dd>
+    <dt>Fix</dt><dd>Add <code>age</code> (a number field, with a range the Bureau sets) and <code>sex</code> (a select backed by a new reference list) as common fields.
+    Watch the retention effect. At disposal, the whole of <code>FieldsJson</code> is erased (<code>RecordsService.cs:122</code>). Personal data in dynamic fields is removed, but so is every statistical value kept there: sex, age, branch office, crime type, decision dates. If the Bureau needs long-term statistics, keep those attributes structured, or let configuration mark each field as "personal" or "statistical".</dd></dl></div>
+
+  <div class="finding" id="AG-12"><h4>AG-12 · The applicant's address (Woreda / Kebele) is not captured</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config</span></p>
+    <dl><dt>Build</dt><dd>The common fields <code>region</code>, <code>woreda</code> and <code>incidentDate</code> describe where and when <em>the matter occurred</em>, not where the applicant lives (<code>complaint-categories.json:24-51</code>).</dd>
+    <dt>Fix</dt><dd>Add the applicant's woreda (a select reusing the <code>woreda</code> list) and kebele (text, or a dependent list). Decide whether the incident-location fields stay.</dd></dl></div>
+
+  <div class="finding" id="AG-13"><h4>AG-13 · Phone is required by the documents; the build requires phone or email</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev med">Medium</span><span class="muted">Fix: code (the rule is hard-coded)</span></p>
+    <dl><dt>Build</dt><dd><code>ComplaintSubmissionService.cs:254</code> and <code>ComplaintForm.tsx:156</code> accept either one, and both fields are optional on their own.</dd>
+    <dt>Fix</dt><dd>Make the contact rule configurable per service ("phone required", "phone or email") and set phone as required for the tier services.</dd></dl></div>
+
+  <div class="finding" id="AG-14"><h4>AG-14 · Tier 4 asks for the full name including the grandfather's name, and for the applicant or prisoner</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev low">Low</span><span class="muted">Fix: config</span></p>
+    <dl><dt>Build</dt><dd>There is one free-text name of 2–150 characters, with no guidance or structure.</dd>
+    <dt>Fix</dt><dd>Add help text for "name, father's name, grandfather's name". If a prisoner is represented, add a select "filed by: self / on behalf of a detained person" and, when relevant, the detained person's name. Note that the build already has an <code>isDetained</code> priority rule.</dd></dl></div>
+
+  <div class="finding" id="AG-15"><h4>AG-15 · Case and file references are missing</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config</span></p>
+    <dl><dt>Documents</dt><dd>Date the petition was submitted (R), prosecutor file number (R), investigating police station (O), police file number (O), type of crime (O). These are on every tier and every federal form.</dd>
+    <dt>Build</dt><dd>Only <code>caseFileNumber</code>, and only in the two legal-appeal categories. It carries a pattern of letters, digits, "/" and "-".</dd>
+    <dt>Fix</dt><dd>Add these as common fields of the tier services. The field validator already supports text, date and pattern rules. Consider a reference list for police stations and crime types to improve reporting.</dd></dl></div>
+
+  <div class="finding" id="AG-16"><h4>AG-16 · Prior-decision chronology fields are missing</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config (once the units exist)</span></p>
+    <dl><dt>Documents</dt><dd>Rows 12–17: the deciding unit and decision date for each earlier tier, with required/optional rules that differ per tier.</dd>
+    <dt>Fix</dt><dd>Add per-service fields: <code>select</code> over <code>organization-units</code> filtered by parent, which is publicly available (<code>LookupService.cs:27</code>), and <code>date</code> fields with <code>notAfter: today</code> and <code>notBefore: field:…</code> to enforce chronological order. When the escalation comes from a linked case (AG-03), pre-fill these fields.</dd></dl></div>
+
+  <div class="finding" id="AG-17"><h4>AG-17 · "Brief Summary" dropdown plus a petition file, versus a required typed subject and description</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev high">High</span><span class="muted">Fix: code + Bureau decision</span></p>
+    <dl><dt>Documents</dt><dd>A required dropdown "Brief Summary of Grievance" (no option list is given) and a required <em>file</em> "Detailed Written Petition". There is no typed narrative.</dd>
+    <dt>Build</dt><dd>A typed subject (5–200 characters) and description (30–5000) are always mandatory. Their lengths come from configuration (<code>complaint-categories.json:2-3</code>), but making them required is hard-coded (<code>ComplaintSubmissionService.cs:142-143</code>).</dd>
+    <dt>Fix</dt><dd>Let configuration make subject and description optional or hidden per service. Map "Brief Summary" to the category/subcategory pair, or to a dedicated list. The Bureau should confirm the options and whether a typed narrative is <em>also</em> wanted, for applicants without a scanner.</dd></dl></div>
+
+  <div class="finding" id="AG-18"><h4>AG-18 · There is no optional "Additional Comments" field</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev low">Low</span><span class="muted">Fix: config</span></p>
+    <dl><dd>Add an optional <code>textarea</code> common field, for example with a 2000-character maximum.</dd></dl></div>
+
+  <div class="finding" id="AG-19"><h4>AG-19 · Anonymous and confidential submission conflict with mandatory identity fields</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev med">Medium</span><span class="muted">Fix: config + Bureau decision</span></p>
+    <dl><dt>Build</dt><dd><code>modules.json:20-21</code> enables both. An anonymous submission skips the name and contact details entirely (<code>ComplaintSubmissionService.cs:146</code>).</dd>
+    <dt>Fix</dt><dd>The documents leave no room for anonymity: name, age, sex, address and phone are all required. Switch anonymous submission off for the tier services. Today the switches are tenant-wide, so per-service switches would need code if the ethics channel should stay anonymous. Confidential handling, which restricts who sees the identity, can stay as an internal protection.</dd></dl></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="steps">
+  <h2>7. Applicant journey: process steps</h2>
+  <table>
+    <tr><th>Step in the documents</th><th>Build</th><th>Status</th><th>Finding</th></tr>
+    <tr><td>Start: select the preferred language</td><td>A language switcher in the public header (<code>Layouts.tsx:91</code>); preferred language on the form. Choosing Harari shows Amharic text (no Harari resources).</td><td><span class="pill info">Partial</span></td><td>AG-25, AG-33</td></tr>
+    <tr><td>Start: select the tier's service</td><td>Complaint types appear as choice cards, but no tier services are configured</td><td><span class="pill warn">Missing (config)</span></td><td>AG-27</td></tr>
+    <tr><td>Step 1: Read instructions / eligibility</td><td>The landing page has a single intro text (<code>ui-configuration.json:15-21</code>). There is no instructions or eligibility page per service, and no check that the previous decision is ready.</td><td><span class="pill bad">Missing (code)</span></td><td>AG-26</td></tr>
+    <tr><td>Step 2: Fill the form (5 blocks)</td><td>A 5-step wizard with different groupings (category / details / about / attachments / review)</td><td><span class="pill info">Partial</span></td><td>§6</td></tr>
+    <tr><td>Save as Draft → Resume Later</td><td>None. Drafts exist only for configuration versions; a public form is lost when the page is closed.</td><td><span class="pill bad">Missing (code)</span></td><td>AG-28</td></tr>
+    <tr><td>Previous → return to instructions</td><td>"Back" moves between wizard steps. There is no instructions page to return to.</td><td><span class="pill info">Partial</span></td><td>AG-29</td></tr>
+    <tr><td>Validate the form and files ≤ 10 MB; show messages; fix the errors</td><td>The same pattern: validation in the browser and on the server, an error summary with focus management, and file size and type checks (limit 20 MB).</td><td><span class="pill ok">Aligned</span></td><td>AG-30 (limit: AG-20)</td></tr>
+    <tr><td>Step 3: tracking number issued; dossier routed to the tier head</td><td>Reference number plus tracking code. Routing goes to a fixed unit per category, and the receipt PDF is not handed over.</td><td><span class="pill info">Partial</span></td><td>AG-31, AG-09</td></tr>
+    <tr><td>Decision issued by the tier head</td><td>Numbered decisions and a decision letter, by the Deputy AG or the AG</td><td><span class="pill conf">Conflict</span></td><td>AG-08</td></tr>
+    <tr><td>Optional: rate the service (1–5 stars)</td><td>None anywhere: no rating entity, endpoint, screen or report</td><td><span class="pill bad">Missing (code)</span></td><td>AG-32</td></tr>
+  </table>
+
+  <div class="finding" id="AG-25"><h4>AG-25 · Language selection works, but Harari is not really available</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev med">Medium</span><span class="muted">Fix: content (see AG-33)</span></p>
+    <dl><dd>The switcher offers all four tenant languages. Harari has <code>uiResources: false</code> (<code>platform.json:11</code>) and no tenant strings, so a Harari speaker sees Amharic.</dd></dl></div>
+
+  <div class="finding" id="AG-26"><h4>AG-26 · There is no Read-Instructions / eligibility step</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev high">High</span><span class="muted">Fix: code + config</span></p>
+    <dl><dt>Documents</dt><dd>Each tier opens with its own instructions:
+      <ul class="tight">
+        <li>Tier 1: eligibility;</li>
+        <li>Tiers 2–4: "verify that the Tier N-1 written decision has been issued / is attached".</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Add a localized, per-service <code>instructions</code> block to the complaint-type configuration. Show it as wizard step 0, with an acknowledgement checkbox. For Tiers 2–4 it should state the required prior decision and the filing deadline once the Bureau defines one.</dd></dl></div>
+
+  <div class="finding" id="AG-27"><h4>AG-27 · No tier services are configured</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config</span></p>
+    <dl><dd>The wizard already lets the applicant choose a complaint type. Four complaint types, "Tier 1 … Tier 4", each with its own workflow, categories and fields, give the "select the Tier N service" step without new code. The existing types can be kept or retired (§12).</dd></dl></div>
+
+  <div class="finding" id="AG-28"><h4>AG-28 · No Save as Draft / Resume Later</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev high">High</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Build</dt><dd>The wizard state lives only in memory (<code>ComplaintForm.tsx:54-58</code>). Citizen accounts are switched off for harari-ag (<code>modules.json:22</code>).</dd>
+    <dt>Fix</dt><dd>Store drafts on the server, including files already uploaded, and send a resume code by SMS or email. Alternatively, switch on citizen OTP accounts (already built, <code>CitizenService.cs</code>) and keep drafts per account. Expire drafts, for example after 30 days, and purge their files.</dd></dl></div>
+
+  <div class="finding" id="AG-29"><h4>AG-29 · "Previous" returns between wizard steps, not to the instructions</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev low">Low</span><span class="muted">Fix: comes with AG-26</span></p></div>
+
+  <div class="finding" id="AG-30"><h4>AG-30 · Validation and error display</h4>
+    <p class="meta"><span class="pill ok">Aligned</span><span class="muted">Keep</span></p>
+    <dl><dd>Both browser and server validate, and server errors map back to fields with an accessible error summary. This matches the diagrams' "Invalid → display validation messages → fix errors" loop. The only gap is the limit value (AG-20).</dd></dl></div>
+
+  <div class="finding" id="AG-31"><h4>AG-31 · Confirmation gives a tracking number but no receipt document</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev med">Medium</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Build</dt><dd>The confirmation shows the reference number and tracking code. A <code>registration-receipt</code> template with QR verification exists (<code>document-templates.json:4</code>), but only staff with <code>documents.issue</code> can issue it (<code>DocumentService.cs:61</code>).</dd>
+    <dt>Fix</dt><dd>Issue the receipt automatically at submission and offer it as a download on the confirmation and tracking pages. Federal Phase 3 explicitly says "official confirmation receipt".</dd></dl></div>
+
+  <div class="finding" id="AG-32"><h4>AG-32 · No service rating</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev med">Medium</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Documents</dt><dd>"Optional: Rate Service Experience (1–5 Stars)". It appears in six of the seven diagrams; the federal State Minister diagram omits it.</dd>
+    <dt>Fix</dt><dd>Add an optional 1–5 rating with a comment, tied to the case and tier, reachable from tracking after the decision. Add a reporting dataset (average rating by tier and unit). Record no identity beyond the case link.</dd></dl></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="files">
+  <h2>8. Attachments and file rules</h2>
+
+  <div class="finding" id="AG-20"><h4>AG-20 · The 10 MB per-file limit conflicts with the platform-wide 20 MB</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev high">High</span><span class="muted">Fix: code (per-tenant policy) or platform config</span></p>
+    <dl><dt>Build</dt><dd><ul class="tight">
+        <li><code>maxFileSizeMb: 20</code> (<code>security-defaults.json:6</code>; default in <code>PlatformModels.cs:106</code>), enforced at <code>CaseServices.cs:122-123</code>.</li>
+        <li>The public upload endpoint accepts requests up to 25 MB (<code>PublicAndAuthControllers.cs:61</code>).</li>
+        <li>The policy is platform-wide: the tenant configuration cannot override it.</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Add an optional tenant (or service) upload policy that may only tighten the platform limits, and set it to 10 MB for harari-ag. Lowering the platform value would also affect the demo tenant.</dd></dl></div>
+
+  <div class="finding" id="AG-21"><h4>AG-21 · Named document slots are unsupported, and the <code>file</code> field type is a latent trap</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev crit">Critical</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Documents</dt><dd>Every tier has named slots with their own required/optional rule: the Detailed Written Petition, the Tier 1/2/3 decisions, and Other evidence.</dd>
+    <dt>Build</dt><dd><ul class="tight">
+        <li>Uploads are a generic list, each tagged with an evidence type (<code>reference-data.json:66-77</code>). The only decision-related type is "Copy of the contested decision".</li>
+        <li>The configuration validator accepts <code>file</code> as a field type (<code>Common.cs:74-75</code>).</li>
+        <li>But the form renders such a field as a dash (<code>FormBuilder.tsx:247-248</code>), and the server's field validator has no <code>file</code> case, so any value is rejected (<code>FieldValidator.cs:142-144</code>).</li>
+      </ul></dd>
+    <dt>Risk</dt><dd>A configurer who adds a <em>required</em> <code>file</code> field for "Detailed Written Petition" gets through validation and approval. After that, <strong>no applicant can ever submit</strong>: they cannot fill the field, and the server reports it as missing.</dd>
+    <dt>Fix</dt><dd>Implement <code>file</code> fields properly: an upload control per slot, its own required flag and size limit, and server enforcement at submission. Until then, reject <code>file</code> in the configuration validator. As an interim step, add one evidence type per slot (<code>detailed-petition</code>, <code>tier1-decision</code>, <code>tier2-decision</code>, <code>tier3-decision</code>) and list them in each tier category's <code>requiredAttachments</code>. That still depends on AG-04 for enforcement.</dd></dl></div>
+
+  <div class="finding" id="AG-22"><h4>AG-22 · Files are uploaded after the case is created</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev high">High</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Documents</dt><dd>The form and files are validated together. Only a valid submission receives a tracking number.</dd>
+    <dt>Build</dt><dd>The case is created first and assigned its reference and first task. The files are then sent one by one with an upload token (<code>ComplaintForm.tsx:229-253</code>, <code>ComplaintSubmissionService.cs:222</code>). If an upload fails, the case still exists, and only the confirmation page shows "upload failed".</dd>
+    <dt>Fix</dt><dd>Stage the uploads before submission (tied to a draft, AG-28). The submit call then references the staged files, and the server checks the required slots atomically.</dd></dl></div>
+
+  <div class="finding" id="AG-23"><h4>AG-23 · The upload window closes after 60 minutes, yet the form promises later uploads from tracking</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev med">Medium</span><span class="muted">Fix: code + text</span></p>
+    <dl><dt>Build</dt><dd><ul class="tight">
+        <li>The form text says "You can also add files later from the tracking page" (<code>locales/en/common.json:287</code>).</li>
+        <li>The tracking page has no upload control, only a text response.</li>
+        <li>The token expires after <code>publicUploadTokenMinutes: 60</code>. After that the server answers "The upload link has expired. Please contact the institution" (<code>CaseServices.cs:321-324</code>).</li>
+        <li>The 10-file limit is hard-coded (<code>:327</code>).</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Either correct the text, or allow uploads from tracking with the tracking code while the case is waiting on the applicant. The second option also serves "request information" cases.</dd></dl></div>
+
+  <div class="finding" id="AG-24"><h4>AG-24 · The applicant cannot obtain the decision letter the next tier requires</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev high">High</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Build</dt><dd>Tracking shows the decision's type, number and date only (<code>TrackComplaintPage.tsx:110</code>). Decision letters are issued and downloaded by staff (<code>DocumentService.cs:58-61</code>). There is no public download.</dd>
+    <dt>Impact</dt><dd>The applicant must collect a paper copy before filing at the next tier, even though the system holds the signed, QR-verifiable letter.</dd>
+    <dt>Fix</dt><dd>Offer issued, non-revoked letters for download from tracking (authorised by reference number plus tracking code), and send them by email when an address is known. Better still, when escalating from a linked case (AG-03), attach the parent's decision letter automatically. Its QR code already proves that it is authentic.</dd></dl></div>
+
+  <table>
+    <tr><th>Rule</th><th>Documents</th><th>Build</th></tr>
+    <tr><td>Max size per file</td><td>10 MB</td><td>20 MB (platform); request cap 25 MB</td></tr>
+    <tr><td>Max number of files</td><td>Not specified</td><td>10 per case (configured, and hard-coded on the public path)</td></tr>
+    <tr><td>Allowed types</td><td>Not specified</td><td>pdf, jpg, jpeg, png, docx, xlsx, mp3, mp4, each verified by content signature</td></tr>
+    <tr><td>When files are checked</td><td>At submit, before the tracking number</td><td>After the case is created</td></tr>
+    <tr><td>Required slots per tier</td><td>Yes (2 required at every tier)</td><td>Browser-only, per category; none per appeal level</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="org">
+  <h2>9. Organisation, roles and routing</h2>
+
+  <div class="finding" id="AG-06"><h4>AG-06 · There are no Woreda / Branch Office units</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev crit">Critical</span><span class="muted">Fix: config + list from the Bureau</span></p>
+    <dl><dt>Build</dt><dd><ul class="tight">
+        <li><code>organization.json</code> has unit types office, directorate, team and secretariat, and 8 units, all at Bureau headquarters.</li>
+        <li>The <code>woreda</code> reference list (<code>reference-data.json:36-50</code>) holds the 9 <em>administrative</em> woredas of Harari, from Amir-Nur to Dire-Teyara. These are geographical values, not AG offices.</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Add a unit type <code>branch-office</code> and one unit per Woreda/Branch office, each with a head role. Seed a head user per office. The Bureau must supply the authoritative list; it may or may not be one office per woreda.</dd></dl></div>
+
+  <div class="finding" id="AG-07"><h4>AG-07 · There are no Work Process units, and the directorate list is unconfirmed</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev high">High</span><span class="muted">Fix: config + list from the Bureau</span></p>
+    <dl><dd>Tier 2 lets the applicant pick a "Directorate / Work Process". The build has five directorates (Complaint Handling, Criminal, Civil, Ethics, Legal Audit) and no work processes. The Bureau's actual structure needs confirming, together with the head of each unit.</dd></dl></div>
+
+  <div class="finding" id="AG-08"><h4>AG-08 · Decision authority per tier does not match</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev high">High</span><span class="muted">Fix: config</span></p>
+    <dl><dt>Documents</dt><dd>The decision-maker at each tier:
+      <ul class="tight">
+        <li>T1: Woreda/Branch Head;</li>
+        <li>T2: Directorate/Work Process Head;</li>
+        <li>T3: Deputy Bureau Head;</li>
+        <li>T4: Attorney General / Bureau Head.</li>
+      </ul></dd>
+    <dt>Build</dt><dd><ul class="tight">
+        <li><code>decision-maker</code> ("Deputy Attorney General", <code>roles.json:8</code>) approves first-instance decisions for administrative and ethics cases.</li>
+        <li>The <strong>Attorney General</strong> approves first-instance <em>legal-appeal</em> decisions after a panel (<code>workflows.json:289, 415-431</code>) and decides the one appeal level.</li>
+        <li>No branch-head or directorate-head role exists.</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Create roles <code>branch-head</code>, <code>directorate-head</code> and <code>deputy-bureau-head</code>, and keep <code>attorney-general</code> as the Bureau Head. Each tier workflow's decision stage should name its tier's role.</dd></dl></div>
+
+  <div class="finding" id="AG-09"><h4>AG-09 · A case cannot be routed to the office the applicant selects</h4>
+    <p class="meta"><span class="pill bad">Missing (code)</span><span class="sev crit">Critical</span><span class="muted">Fix: code</span></p>
+    <dl><dt>Documents</dt><dd>Tier 1 goes to the head of the selected Woreda/Branch office. Tier 2 goes to the head of the selected Directorate/Work Process.</dd>
+    <dt>Build</dt><dd><ul class="tight">
+        <li>The routing unit is copied from the category (<code>ComplaintSubmissionService.cs:201</code>).</li>
+        <li>Stage tasks with <code>responsibleUnit: routing</code> go to that unit (<code>WorkflowEngine.cs:33-42</code>).</li>
+        <li>The <code>headRole</code> of a unit is used only to choose notification recipients (<code>NotificationDispatcher.cs:145-146</code>).</li>
+      </ul></dd>
+    <dt>Workaround</dt><dd>One category per office, each with its own <code>routingUnit</code>. This duplicates fields and reporting for every office and is not recommended.</dd>
+    <dt>Fix</dt><dd>Add <code>routingField</code> to the complaint type or category: the field whose value, an organisation unit, becomes the routing unit. Add <code>responsibleRole: "$unitHead"</code> so stage tasks go to that unit's head role.</dd></dl></div>
+
+  <div class="finding" id="AG-10"><h4>AG-10 · The institution and role names differ</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev med">Medium</span><span class="muted">Fix: Bureau decision + config</span></p>
+    <table>
+      <tr><th>Item</th><th>Documents</th><th>Build</th></tr>
+      <tr><td>Institution (en)</td><td>Attorney General <strong>Bureau</strong></td><td>"… <strong>Office</strong> of the Attorney General" (<code>tenant.json:4</code>)</td></tr>
+      <tr><td>Institution (am)</td><td>ቢሮ (bureau)</td><td>ጽሕፈት ቤት (office)</td></tr>
+      <tr><td>Tier 4 title</td><td>Attorney General / Bureau Head (ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ)</td><td>Attorney General (ጠቅላይ ዐቃቤ ሕግ)</td></tr>
+      <tr><td>Tier 3 title</td><td>Deputy Bureau Head (ምክትል ቢሮ ኃላፊ)</td><td>Deputy Attorney General (ምክትል ጠቅላይ ዐቃቤ ሕግ)</td></tr>
+      <tr><td>AG (om)</td><td>Abbaa Alangaa <strong>Waliigalaa</strong></td><td>Abbaa Alangaa <strong>Olaanaa</strong></td></tr>
+      <tr><td>Directorate (om)</td><td>Daa<strong>yi</strong>rektoreetii</td><td>Daa<strong>r</strong>ektoreetii (<code>organization.json</code>, <code>localization.json:14</code>)</td></tr>
+    </table>
+    <dl><dd>These names appear on letters, receipts and notifications. The Bureau should confirm the official form in each language before go-live.</dd></dl></div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="l10n">
+  <h2>10. Languages and terminology</h2>
+  <div class="finding" id="AG-33"><h4>AG-33 · Harari has no strings and falls back to Amharic</h4>
+    <p class="meta"><span class="pill info">Partial</span><span class="sev high">High</span><span class="muted">Fix: content</span></p>
+    <dl><dt>Documents</dt><dd>All four languages are offered on the start screen, and every step and field label is given in Harari.</dd>
+    <dt>Build</dt><dd><ul class="tight">
+        <li><code>har</code> is a supported language, but the tenant configuration contains no Harari text.</li>
+        <li>The frontend has only am, en and om resources; Harari is marked <code>uiResources: false</code> (<code>platform.json:11</code>).</li>
+        <li>The fallback order is <code>har → am → en</code> (<code>localization.json:4</code>).</li>
+        <li>The Harari translation workbook is still with the translators (<code>docs/translations.md</code>).</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Import the workbook when it returns, then create Harari UI resources. Until then, state on the start screen that Harari pages are shown in Amharic.</dd></dl></div>
+
+  <div class="finding" id="AG-34"><h4>AG-34 · The documents' four-language field and step texts are not in the build</h4>
+    <p class="meta"><span class="pill warn">Missing (config)</span><span class="sev med">Medium</span><span class="muted">Fix: config (seed from documents)</span></p>
+    <dl><dd>The documents provide English, Amharic, Afaan Oromoo and Harari labels for all 24 fields, and the three-step instructions for each tier (Appendix). Use them as the seed for the new fields' <code>label</code> objects and the per-service instructions. Have the Bureau confirm the Afaan Oromoo and Harari texts, because the earlier institutional review of translations is still open.</dd></dl></div>
+
+  <div class="finding" id="AG-35"><h4>AG-35 · Terminology variants between documents and build</h4>
+    <p class="meta"><span class="pill conf">Conflict</span><span class="sev low">Low</span><span class="muted">Fix: Bureau decision</span></p>
+    <ul class="tight">
+      <li>The Harari language name: ሀረሪ in the documents' table headers vs ሐረሪ in the build (<code>platform.json:11</code>, <code>languages.ts:12</code>).</li>
+      <li>"Grievance" in Harari: ሸክዋ in the documents. The build has no Harari equivalent yet.</li>
+      <li>The service name: the English says "Compliance &amp; Grievance", but the Amharic says የሥነ ምግባርና ቅሬታ ("ethics and grievance"). That overlaps with the build's separate <em>Ethics and discipline</em> service (§11, SP-12).</li>
+      <li>See also the Bureau/Office and Afaan Oromoo variants in AG-10.</li>
+    </ul></div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="spec">
+  <h2>11. Issues inside the documents</h2>
+  <p>These points should be settled with the Bureau before configuration starts. Each one changes what is built.</p>
+  <table>
+    <tr><th>ID</th><th>Issue</th><th>Where</th><th>Suggested resolution</th></tr>
+    <tr><td>SP-01</td><td>"Brief Summary of Grievance" is typed <strong>Dropdown</strong>, but no option list is given.</td><td>All 7 field tables</td><td>The Bureau supplies the list (for example "decision not to prosecute", "undue delay", "conduct"). Map it to category/subcategory.</td></tr>
+    <tr><td>SP-02</td><td>Tier 1 requires the "Initial Woreda/Branch Response" and routes the grievance to the head of the <em>same</em> office. That office is reviewing its own action. The federal equivalent routes to a separate Branch Office Affairs Monitoring Directorate.</td><td>Tier 1 field 16, Step 3; MoJ Compliance diagram</td><td>Confirm who reviews at Tier 1 and whether a prior branch response is really a precondition.</td></tr>
+    <tr><td>SP-03</td><td>The Tier 1 diagram asks for a "Woreda / Branch Office &amp; Handling Unit (Required)". There is no "Handling Unit" field in the table.</td><td>Tier 1 diagram vs table</td><td>Confirm whether a handling unit is selected by the applicant or assigned internally. The build would assign it internally.</td></tr>
+    <tr><td>SP-04</td><td>The date of the previous decision is <strong>Required</strong> at Harari Tier 4 (field 16) but <strong>Optional</strong> in the federal Minister form (field 16), even though the federal document requires the decision <em>file</em>.</td><td>Tier 4 vs MoJ Minister</td><td>Keep it required. The decision date is also needed for any filing deadline.</td></tr>
+    <tr><td>SP-05</td><td>Field 12's meaning changes between tiers. At T1 it is the office that decided; at T2 it is the Tier 1 office. Field 14 at T2 is the <em>target</em> directorate (which routes the case), while field 14 at T3 and T4 is the directorate that <em>decided</em>. At T3 and T4 the earlier-tier data is optional, yet the prose says "prior decision history is captured".</td><td>Tier 2–4 tables</td><td>Use distinct field keys per meaning (for example <code>targetUnit</code> vs <code>tier2DecisionUnit</code>). Accept optional history for cases filed on paper.</td></tr>
+    <tr><td>SP-06</td><td>The federal Minister form's name label refers to a <strong>pardon</strong> request (የይቅርታ ጥያቄውን ያቀረበው ታራሚ…). Harari Tier 4 dropped "pardon" but kept "prisoner" (ታራሚ).</td><td>MoJ Minister field 1; Tier 4 field 1</td><td>Confirm that pardon requests are out of scope, and how a filing on behalf of a detained person is recorded.</td></tr>
+    <tr><td>SP-07</td><td>No option lists, value rules or file rules are given:
+      <ul class="tight">
+        <li>no lists for sex, Woreda/Branch offices or Directorates/Work Processes;</li>
+        <li>no age range;</li>
+        <li>no format for phone or prosecutor file number;</li>
+        <li>no allowed file types or maximum number of files.</li>
+      </ul>
+      The federal documents type Age as "Number / Text".</td><td>All tables</td><td>The Bureau supplies the lists and rules. The build's current file types and 10-file limit are reasonable defaults.</td></tr>
+    <tr><td>SP-08</td><td>The documents give no filing deadline between tiers, no processing time, no decision outcomes, no inadmissibility or rejection path, and no notifications. The diagrams show only the validation loop.</td><td>All diagrams</td><td>Decide each of these. The build has 30-day appeal deadlines, SLA targets, decision types, reject and refer transitions, and SMS/email notifications that could be reused (§12).</td></tr>
+    <tr><td>SP-09</td><td>The rating step is missing from the federal State Minister document and diagram. Where present, it comes <em>after</em> the decision, which may be weeks after submission.</td><td>MoJ State Minister; all others</td><td>Offer the rating from tracking once the decision is issued, and optionally right after submission (to rate the intake).</td></tr>
+    <tr><td>SP-10</td><td>In the Harari diagrams the Amharic language name renders as empty boxes (□□□□); the diagram tool lacked an Ethiopic font.</td><td>All 4 Harari diagrams, start box</td><td>Regenerate the diagrams with an Ethiopic font before the documents are circulated.</td></tr>
+    <tr><td>SP-11</td><td>"Date Petition Submitted" is ambiguous: the date of the original petition to the prosecutor/police, or of this application? The system records the latter automatically.</td><td>Field 7, all tiers</td><td>Confirm. If it means the original petition, relabel it "Date the original petition was filed".</td></tr>
+    <tr><td>SP-12</td><td>The Amharic service title is "የሥነ ምግባርና ቅሬታ ማስተናገጃ" ("ethics and grievance handling"). Its content, though, is grievances against prosecutorial or branch actions. The build already has a separate <em>ethics and discipline</em> service for reports of misconduct.</td><td>All Harari titles</td><td>Confirm whether misconduct reports stay a separate service or fold into the tiers.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="extra">
+  <h2>12. Built capabilities the documents do not mention</h2>
+  <p>These are not defects. They are behaviours the Bureau has not asked for, and they should be kept, hidden or
+  reconciled deliberately.</p>
+  <table>
+    <tr><th>Capability in the build</th><th>Where</th><th>Recommendation</th></tr>
+    <tr><td>Anonymous and confidential intake</td><td><code>modules.json:20-21</code></td><td><strong>Reconcile</strong>: switch anonymous off for the tier services (AG-19); keep confidential as an internal protection.</td></tr>
+    <tr><td>Three complaint types: administrative, legal-appeal and ethics</td><td><code>complaint-categories.json</code></td><td><strong>Bureau decision</strong>: replace them with the four tier services, or keep administrative and ethics alongside.</td></tr>
+    <tr><td>Internal stages: registration, assignment, investigation, request information, legal review, decision approval</td><td><code>workflows.json</code></td><td><strong>Keep, as the internal handling of each tier</strong>, once the Bureau confirms which stages apply per tier. The applicant sees only status and timeline.</td></tr>
+    <tr><td>Review panels (3 or 5 members, conflict declarations, votes, dissent)</td><td><code>appeal-rules.json</code>, <code>legal-appeal</code></td><td><strong>Bureau decision</strong>: is a panel used at any tier, for example Tier 4?</td></tr>
+    <tr><td>SLA targets in working days, warnings and escalation; a 30-day appeal deadline with exceptional late admission</td><td><code>sla-rules.json</code>, <code>appeal-rules.json</code></td><td><strong>Keep</strong>, and ask the Bureau for its actual time limits (SP-08).</td></tr>
+    <tr><td>Duplicate detection; the "detainee → urgent" priority rule</td><td><code>complaint-categories.json:212-220</code></td><td><strong>Keep</strong>. Duplicates match on category, phone and prosecutor file number, which suits the tiers.</td></tr>
+    <tr><td>Incident region, woreda and date</td><td><code>complaint-categories.json:24-51</code></td><td><strong>Reconcile</strong> with the applicant address (AG-12) and the decision dates.</td></tr>
+    <tr><td>Refer to another institution; reopen a case; fast-track</td><td><code>workflows.json</code></td><td><strong>Keep</strong> as internal actions.</td></tr>
+    <tr><td>SMS, email and in-app notifications for all events</td><td><code>notifications.json</code></td><td><strong>Keep</strong>. Add templates for the tier events, and Harari templates.</td></tr>
+    <tr><td>Receipts and decision letters with QR verification</td><td><code>document-templates.json</code></td><td><strong>Keep and extend</strong>: an automatic receipt (AG-31) and public download (AG-24).</td></tr>
+    <tr><td>Citizen accounts with one-time codes (off for harari-ag)</td><td><code>modules.json:22</code></td><td><strong>Consider switching on</strong>: it gives drafts, history and escalation a home (AG-28, AG-02).</td></tr>
+    <tr><td>Records retention, legal hold, hash-chained audit, MFA</td><td>platform</td><td><strong>Keep</strong>. Check retention for the new personal fields (AG-11).</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="backlog">
+  <h2>13. Remediation backlog</h2>
+  <p>The work is ordered by dependency. Sizes are relative: S up to about 2 days, M up to about a week, L more than a
+  week of focused work. Configuration items reach the tenant as a new configuration version, approved by a second
+  person.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>#</th><th>Work item</th><th>Closes</th><th>Type</th><th class="c">Size</th><th>Depends on</th></tr>
+    <tr><td>B-01</td><td>A workshop with the Bureau to answer the open questions in §14</td><td>SP-01…SP-12</td><td>Bureau decision</td><td class="c">–</td><td>–</td></tr>
+    <tr><td>B-02</td><td>Organisation and roles:
+      <ul class="tight">
+        <li>add branch-office units and work-process units;</li>
+        <li>add the roles branch-head, directorate-head and deputy-bureau-head, plus their permissions and seed users;</li>
+        <li>align the names.</li>
+      </ul></td><td>AG-06, 07, 08, 10</td><td>Config</td><td class="c">S</td><td>B-01</td></tr>
+    <tr><td>B-03</td><td>Four tier services: four complaint types, each with a workflow whose decision stage names that tier's role, plus categories, the "brief summary" list, tier events and notification templates</td><td>AG-01 (with B-09), AG-27</td><td>Config</td><td class="c">M</td><td>B-02</td></tr>
+    <tr><td>B-04</td><td>Fields and lists:
+      <ul class="tight">
+        <li>age, sex and address;</li>
+        <li>case and file references;</li>
+        <li>decision chronology per tier;</li>
+        <li>additional comments;</li>
+        <li>labels in four languages from the documents.</li>
+      </ul></td><td>AG-11, 12, 14, 15, 16, 18, 34</td><td>Config</td><td class="c">S</td><td>B-01</td></tr>
+    <tr><td>B-05</td><td>Switch anonymous submission off (per service if the ethics channel keeps it)</td><td>AG-19</td><td>Config (+code for per-service)</td><td class="c">S</td><td>B-01</td></tr>
+    <tr><td>B-06</td><td>A tenant or service upload policy that only tightens the platform limits; 10 MB for harari-ag</td><td>AG-20</td><td>Code</td><td class="c">S</td><td>–</td></tr>
+    <tr><td>B-07</td><td>Named document slots:
+      <ul class="tight">
+        <li>implement <code>file</code> fields, or required evidence types, enforced by the server;</li>
+        <li>stage uploads before submit so that submit is atomic;</li>
+        <li>meanwhile, block <code>file</code> in the configuration validator.</li>
+      </ul></td><td>AG-04, 21, 22</td><td>Code</td><td class="c">L</td><td>–</td></tr>
+    <tr><td>B-08</td><td>Field-driven routing (<code>routingField</code>) and tasks for the head of the routed unit (<code>$unitHead</code>)</td><td>AG-09</td><td>Code</td><td class="c">M</td><td>B-02</td></tr>
+    <tr><td>B-09</td><td>Applicant escalation:
+      <ul class="tight">
+        <li>"escalate to the next tier" from tracking;</li>
+        <li>a case-link entity;</li>
+        <li>pre-filled history and the parent's decision letter attached automatically;</li>
+        <li>apply the tier settings (deadline, eligibility, authority).</li>
+      </ul></td><td>AG-02, 03, 05</td><td>Code</td><td class="c">L</td><td>B-03, B-07</td></tr>
+    <tr><td>B-10</td><td>Applicant documents: issue the receipt automatically at submission; download the receipt and decision letter from tracking</td><td>AG-24, 31</td><td>Code</td><td class="c">M</td><td>–</td></tr>
+    <tr><td>B-11</td><td>Save as Draft / Resume Later (server drafts with a resume code, or citizen accounts)</td><td>AG-28</td><td>Code</td><td class="c">L</td><td>B-07</td></tr>
+    <tr><td>B-12</td><td>An instructions and eligibility step per service from configuration; "Previous" returns to it</td><td>AG-26, 29</td><td>Code + config</td><td class="c">M</td><td>B-03</td></tr>
+    <tr><td>B-13</td><td>Service rating (1–5 and a comment) with a reporting dataset</td><td>AG-32</td><td>Code</td><td class="c">M</td><td>–</td></tr>
+    <tr><td>B-14</td><td>Configurable subject/description (optional or hidden) and contact rule (phone required)</td><td>AG-13, 17</td><td>Code</td><td class="c">S</td><td>–</td></tr>
+    <tr><td>B-15</td><td>Correct the "add files later" text, or add uploads from tracking with the tracking code</td><td>AG-23</td><td>Code</td><td class="c">S</td><td>–</td></tr>
+    <tr><td>B-16</td><td>Harari: import the translation workbook, create Harari UI resources, add Harari templates</td><td>AG-25, 33</td><td>Content</td><td class="c">M</td><td>Translators</td></tr>
+    <tr><td>B-17</td><td>Regenerate the diagrams with an Ethiopic font; record the Bureau's answers in the documents</td><td>SP-10</td><td>Content</td><td class="c">S</td><td>B-01</td></tr>
+  </table>
+  </div>
+  <div class="callout warn"><strong>Order of work.</strong>
+  <ol class="tight">
+    <li>B-01 (decisions).</li>
+    <li>The configuration-only items B-02 to B-05. They produce a working Tier 1 and Tier 2 intake: separate applications, routed centrally.</li>
+    <li>B-06, B-07 and B-08, which make the prerequisites and routing real.</li>
+    <li>B-09 and B-10, which close the chain between tiers.</li>
+    <li>B-11 to B-16 for the remaining parts of the journey and the languages.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="questions">
+  <h2>14. Open questions for the Bureau</h2>
+  <ol>
+    <li><strong>Tier 1 reviewer.</strong> Is the Tier 1 grievance decided by the head of the same Woreda/Branch office that acted? Or by a separate unit, as in the federal model (Branch Office Affairs Monitoring Directorate)? Is a prior branch response really required before filing?</li>
+    <li><strong>Structure.</strong> What is the authoritative list of Woreda/Branch offices, Directorates and Work Processes? Who heads each one, with their user accounts?</li>
+    <li><strong>One case or many.</strong> Should every tier be a new application with a new tracking number, linked to the previous tier? This survey recommends it.</li>
+    <li><strong>Prior decision.</strong> When the earlier decision was issued in this system, may the system attach it automatically instead of asking for an upload?</li>
+    <li><strong>Time limits.</strong> Within how many days of a decision may the applicant escalate? How long may each tier take to decide?</li>
+    <li><strong>Outcomes.</strong> What decision types exist at each tier (upheld, partly upheld, dismissed, remanded)? Can an application be declared inadmissible, and is the applicant told why?</li>
+    <li><strong>Internal handling.</strong> Which internal steps apply at each tier: investigation, legal review, panel? Who drafts and who signs the decision?</li>
+    <li><strong>Brief Summary.</strong> What are the dropdown options? Is a typed narrative wanted in addition to the uploaded petition?</li>
+    <li><strong>Identity.</strong> Are anonymous or confidential filings allowed for these services? Is age recorded in years or as a date of birth? What are the options for sex? Is phone mandatory even when an email is given?</li>
+    <li><strong>Files.</strong> Which file types are allowed? How many "other evidence" files? Should the 10 MB limit apply to audio and video too?</li>
+    <li><strong>Field 7.</strong> Does "Date Petition Submitted" mean the original petition to the prosecutor or police?</li>
+    <li><strong>Detained persons.</strong> How is a filing on behalf of a detained person recorded? Are pardon requests out of scope?</li>
+    <li><strong>Existing services.</strong> Do the current administrative-complaint and ethics-discipline services stay alongside the four tiers?</li>
+    <li><strong>Rating.</strong> When is the rating asked for (after submission, after the decision, or both)? Is it anonymous?</li>
+    <li><strong>Names.</strong> What are the official names of the institution and roles in Amharic, Afaan Oromoo and Harari ("Bureau" vs "Office"; "Waliigalaa" vs "Olaanaa")?</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="register">
+  <h2>15. Findings register</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>ID</th><th>Finding</th><th>Area</th><th>Status</th><th>Severity</th><th>Fix type</th><th>Backlog</th></tr>
+    <tr><td><a href="#AG-01">AG-01</a></td><td>One appeal level instead of a four-tier ladder; no appeal path for legal appeals</td><td>Escalation</td><td><span class="pill conf">Conflict</span></td><td><span class="sev crit">Critical</span></td><td>Config + code</td><td>B-03, B-09</td></tr>
+    <tr><td><a href="#AG-02">AG-02</a></td><td>Only staff can escalate; no online route for the applicant</td><td>Escalation</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev crit">Critical</span></td><td>Code</td><td>B-09</td></tr>
+    <tr><td><a href="#AG-03">AG-03</a></td><td>Tiers should be separate linked applications; no case-to-case link</td><td>Escalation</td><td><span class="pill conf">Conflict</span></td><td><span class="sev high">High</span></td><td>Code + Bureau</td><td>B-09</td></tr>
+    <tr><td><a href="#AG-04">AG-04</a></td><td>Prior-tier decision not enforced on the server</td><td>Escalation</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev crit">Critical</span></td><td>Code</td><td>B-07</td></tr>
+    <tr><td><a href="#AG-05">AG-05</a></td><td>Appeal-level settings validated but not applied</td><td>Escalation</td><td><span class="pill info">Partial</span></td><td><span class="sev med">Medium</span></td><td>Code</td><td>B-09</td></tr>
+    <tr><td><a href="#AG-06">AG-06</a></td><td>No Woreda / Branch Office units</td><td>Organisation</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev crit">Critical</span></td><td>Config</td><td>B-02</td></tr>
+    <tr><td><a href="#AG-07">AG-07</a></td><td>No Work Process units; directorate list unconfirmed</td><td>Organisation</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-02</td></tr>
+    <tr><td><a href="#AG-08">AG-08</a></td><td>Decision authority per tier does not match (no Deputy Bureau Head tier)</td><td>Organisation</td><td><span class="pill conf">Conflict</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-02, B-03</td></tr>
+    <tr><td><a href="#AG-09">AG-09</a></td><td>No routing to the office the applicant selects</td><td>Routing</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev crit">Critical</span></td><td>Code</td><td>B-08</td></tr>
+    <tr><td><a href="#AG-10">AG-10</a></td><td>Institution and role names differ (Bureau vs Office)</td><td>Organisation</td><td><span class="pill conf">Conflict</span></td><td><span class="sev med">Medium</span></td><td>Bureau + config</td><td>B-02</td></tr>
+    <tr><td><a href="#AG-11">AG-11</a></td><td>Age and sex not captured</td><td>Fields</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-12">AG-12</a></td><td>Applicant address (Woreda / Kebele) not captured</td><td>Fields</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-13">AG-13</a></td><td>Phone required vs phone-or-email</td><td>Fields</td><td><span class="pill conf">Conflict</span></td><td><span class="sev med">Medium</span></td><td>Code</td><td>B-14</td></tr>
+    <tr><td><a href="#AG-14">AG-14</a></td><td>Name with grandfather's name / prisoner (Tier 4)</td><td>Fields</td><td><span class="pill info">Partial</span></td><td><span class="sev low">Low</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-15">AG-15</a></td><td>Case and file references missing</td><td>Fields</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-16">AG-16</a></td><td>Prior-decision chronology fields missing</td><td>Fields</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-17">AG-17</a></td><td>Brief Summary dropdown plus petition file vs required subject and description</td><td>Fields</td><td><span class="pill conf">Conflict</span></td><td><span class="sev high">High</span></td><td>Code + Bureau</td><td>B-14</td></tr>
+    <tr><td><a href="#AG-18">AG-18</a></td><td>No optional Additional Comments field</td><td>Fields</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev low">Low</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-19">AG-19</a></td><td>Anonymous and confidential intake vs mandatory identity</td><td>Fields</td><td><span class="pill conf">Conflict</span></td><td><span class="sev med">Medium</span></td><td>Config + Bureau</td><td>B-05</td></tr>
+    <tr><td><a href="#AG-20">AG-20</a></td><td>10 MB vs 20 MB limit, platform-wide only</td><td>Attachments</td><td><span class="pill conf">Conflict</span></td><td><span class="sev high">High</span></td><td>Code</td><td>B-06</td></tr>
+    <tr><td><a href="#AG-21">AG-21</a></td><td>Named document slots unsupported; <code>file</code> field type is a latent trap</td><td>Attachments</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev crit">Critical</span></td><td>Code</td><td>B-07</td></tr>
+    <tr><td><a href="#AG-22">AG-22</a></td><td>Files uploaded after the case is created</td><td>Attachments</td><td><span class="pill conf">Conflict</span></td><td><span class="sev high">High</span></td><td>Code</td><td>B-07</td></tr>
+    <tr><td><a href="#AG-23">AG-23</a></td><td>60-minute upload window vs "add files later" text</td><td>Attachments</td><td><span class="pill conf">Conflict</span></td><td><span class="sev med">Medium</span></td><td>Code</td><td>B-15</td></tr>
+    <tr><td><a href="#AG-24">AG-24</a></td><td>Applicant cannot obtain the decision letter</td><td>Attachments</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev high">High</span></td><td>Code</td><td>B-10</td></tr>
+    <tr><td><a href="#AG-25">AG-25</a></td><td>Language selection works; Harari falls back to Amharic</td><td>Journey</td><td><span class="pill info">Partial</span></td><td><span class="sev med">Medium</span></td><td>Content</td><td>B-16</td></tr>
+    <tr><td><a href="#AG-26">AG-26</a></td><td>No Read-Instructions / eligibility step</td><td>Journey</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev high">High</span></td><td>Code + config</td><td>B-12</td></tr>
+    <tr><td><a href="#AG-27">AG-27</a></td><td>No tier services configured</td><td>Journey</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev high">High</span></td><td>Config</td><td>B-03</td></tr>
+    <tr><td><a href="#AG-28">AG-28</a></td><td>No Save as Draft / Resume Later</td><td>Journey</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev high">High</span></td><td>Code</td><td>B-11</td></tr>
+    <tr><td><a href="#AG-29">AG-29</a></td><td>"Previous" does not return to the instructions</td><td>Journey</td><td><span class="pill info">Partial</span></td><td><span class="sev low">Low</span></td><td>Code</td><td>B-12</td></tr>
+    <tr><td><a href="#AG-30">AG-30</a></td><td>Validation and error display</td><td>Journey</td><td><span class="pill ok">Aligned</span></td><td>–</td><td>Keep</td><td>–</td></tr>
+    <tr><td><a href="#AG-31">AG-31</a></td><td>Tracking number but no receipt document</td><td>Journey</td><td><span class="pill info">Partial</span></td><td><span class="sev med">Medium</span></td><td>Code</td><td>B-10</td></tr>
+    <tr><td><a href="#AG-32">AG-32</a></td><td>No service rating</td><td>Journey</td><td><span class="pill bad">Missing (code)</span></td><td><span class="sev med">Medium</span></td><td>Code</td><td>B-13</td></tr>
+    <tr><td><a href="#AG-33">AG-33</a></td><td>Harari has no strings</td><td>Languages</td><td><span class="pill info">Partial</span></td><td><span class="sev high">High</span></td><td>Content</td><td>B-16</td></tr>
+    <tr><td><a href="#AG-34">AG-34</a></td><td>Four-language field and step texts not in the build</td><td>Languages</td><td><span class="pill warn">Missing (config)</span></td><td><span class="sev med">Medium</span></td><td>Config</td><td>B-04</td></tr>
+    <tr><td><a href="#AG-35">AG-35</a></td><td>Terminology variants</td><td>Languages</td><td><span class="pill conf">Conflict</span></td><td><span class="sev low">Low</span></td><td>Bureau</td><td>B-02, B-17</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="followup">
+  <h2>16. Follow-up: implementation status</h2>
+  <p>Status on 20 December 2026. The work is in the working tree on top of commit <code>8db6159</code>, not yet committed.
+  The guide for the Bureau and for administrators is <code>docs/harari-tiers.md</code>: the applicant's journey, the
+  configuration, the assumptions <strong>A1–A10</strong> the Bureau must confirm, and how to switch the service on in an
+  existing installation.</p>
+  <div class="grid">
+    <div class="stat"><b>31</b><span>findings implemented (8 of them rest on an assumption to confirm)</span></div>
+    <div class="stat"><b>3</b><span>partly implemented: work processes and the Harari interface</span></div>
+    <div class="stat"><b>1</b><span>already aligned, unchanged (AG-30)</span></div>
+    <div class="stat"><b>15 / 17</b><span>backlog items done; B-01 and B-17 are for the Bureau, B-16 is partial</span></div>
+  </div>
+
+  <h3>Assumptions the Bureau must confirm</h3>
+  <p>The documents do not settle these. Each was configured as stated, and each can be changed by a new configuration
+  version without a software release.</p>
+  <table>
+    <tr><th>#</th><th>Assumption</th><th>Answers</th></tr>
+    <tr><td>A1</td><td>One Woreda/Branch Office per administrative woreda: Amir-Nur, Abadir, Shenkor, Jin'Eala, Aboker, Hakim, Sofi, Erer, Dire-Teyara.</td><td>Q2</td></tr>
+    <tr><td>A2</td><td>Tier 2 can be addressed to any of the five directorates. No work processes are configured until the Bureau lists them.</td><td>Q2</td></tr>
+    <tr><td>A3</td><td>Tier 1 is decided by the head of the branch office the grievance is about, as the documents say (not by a separate monitoring unit).</td><td>Q1, SP-02</td></tr>
+    <tr><td>A4</td><td>Brief Summary options: decision not to prosecute or to close the file; undue delay; objection to the charge; refusal to receive a petition; conduct of a prosecutor or staff member; other.</td><td>Q8, SP-01</td></tr>
+    <tr><td>A5</td><td>5 working days to accept a grievance and 15 to decide (extendable by 10). No deadline for escalating to the next tier.</td><td>Q5, SP-08</td></tr>
+    <tr><td>A6</td><td>The Deputy Bureau Head is the existing <code>decision-maker</code> role.</td><td>Q2</td></tr>
+    <tr><td>A7</td><td>Sex is male or female; age is in years (1–120).</td><td>Q9, SP-07</td></tr>
+    <tr><td>A8</td><td>Harari texts come only from the documents; the rest of the interface falls back to Amharic until the translation workbook returns.</td><td>–</td></tr>
+    <tr><td>A9</td><td>Afaan Oromoo and Amharic names follow the documents: "Daayirektoreetii", "Abbaa Alangaa Waliigalaa", "Biiroo", ቢሮ.</td><td>Q15</td></tr>
+    <tr><td>A10</td><td>"Date Petition Submitted" is the date of the original petition to the prosecutor or police, entered by the applicant.</td><td>Q11, SP-11</td></tr>
+  </table>
+
+  <h3>Findings</h3>
+  <p class="legend"><span class="pill ok">Implemented</span> <span class="pill info">Implemented, to confirm</span>
+  <span class="pill warn">Partial</span> <span class="pill spec">Unchanged</span></p>
+  <div class="scroll">
+  <table>
+    <tr><th>ID</th><th>Status</th><th>What was done</th><th>Where</th></tr>
+    <tr><td>AG-01</td><td><span class="pill ok">Implemented</span></td><td>Four tier services (<code>tier-1</code> … <code>tier-4</code>), each with its own workflow and decision authority. Each tier is a separate application. The <code>legal-appeal</code> service is retired; the staff-filed appeal of the administrative and ethics services is unchanged.</td><td><code>complaint-categories.json</code>, <code>workflows.json</code></td></tr>
+    <tr><td>AG-02</td><td><span class="pill ok">Implemented</span></td><td>"Apply to the next level" on the tracking page of a decided case. The applicant proves ownership with the reference number and tracking code; the next tier's form opens.</td><td><code>Escalations.cs</code>, <code>TrackComplaintPage.tsx</code></td></tr>
+    <tr><td>AG-03</td><td><span class="pill ok">Implemented</span></td><td>The new application records its parent (<code>ParentComplaintId</code>). Staff see the earlier and later applications on the case page; the applicant sees both references on tracking.</td><td><code>Entities.cs</code>, <code>ComplaintQueryService.cs</code></td></tr>
+    <tr><td>AG-04</td><td><span class="pill ok">Implemented</span></td><td>The prior-tier decision is a required document slot checked by the server. On escalation the earlier decision letter fills it automatically. Escalation is offered once the earlier tier has recorded its written decision and closed the case.</td><td><code>ComplaintSubmissionService.cs</code>, <code>FieldValidator.cs</code></td></tr>
+    <tr><td>AG-05</td><td><span class="pill ok">Implemented</span></td><td>Appeal levels now apply their required attachments, review authority and decision types; the configuration validator accepts only the deadline basis that is implemented.</td><td><code>WorkflowEngine.cs</code>, <code>ConfigurationValidator.cs</code></td></tr>
+    <tr><td>AG-06</td><td><span class="pill info">Implemented, to confirm</span></td><td>Nine Woreda/Branch Offices (unit type <code>branch-office</code>), each headed by a <code>branch-head</code>. A1.</td><td><code>organization.json</code></td></tr>
+    <tr><td>AG-07</td><td><span class="pill warn">Partial</span></td><td>Unit type <code>work-process</code> exists and Tier 2 offers every directorate or work process; no work-process units until the Bureau lists them. A2.</td><td><code>organization.json</code></td></tr>
+    <tr><td>AG-08</td><td><span class="pill info">Implemented, to confirm</span></td><td>Roles per tier: <code>branch-head</code>, <code>directorate-head</code>, <code>decision-maker</code> (now titled Deputy Bureau Head) and <code>attorney-general</code> (Attorney General / Bureau Head). A6.</td><td><code>roles.json</code>, <code>permissions.json</code></td></tr>
+    <tr><td>AG-09</td><td><span class="pill info">Implemented, to confirm</span></td><td>Field-driven routing (<code>routingField</code>): the office the applicant selects (Tier 1 branch office, Tier 2 directorate) receives the case, and the task goes to its head. A3.</td><td><code>ComplaintSubmissionService.cs</code>, <code>ConfigurationValidator.cs</code></td></tr>
+    <tr><td>AG-10</td><td><span class="pill info">Implemented, to confirm</span></td><td>"Attorney General Bureau" (ቢሮ, Biiroo) in the tenant, header, organisation and role names. A9.</td><td><code>tenant.json</code>, <code>branding.json</code>, <code>roles.json</code></td></tr>
+    <tr><td>AG-11</td><td><span class="pill info">Implemented, to confirm</span></td><td>Age and sex, required for the tiers and kept when a record is disposed of (<code>retain</code>). A7.</td><td><code>complaint-categories.json</code>, <code>RecordsService.cs</code></td></tr>
+    <tr><td>AG-12</td><td><span class="pill ok">Implemented</span></td><td>Address (Woreda / Kebele), required.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-13</td><td><span class="pill ok">Implemented</span></td><td>Contact rule per service; the tiers require a phone number, on the form and on the server.</td><td><code>ComplaintSubmissionService.cs</code>, <code>ComplaintForm.tsx</code></td></tr>
+    <tr><td>AG-14</td><td><span class="pill ok">Implemented</span></td><td>Name label per service; Tier 4 asks for the applicant's or prisoner's full name with grandfather's name.</td><td><code>complaint-categories.json</code> (<code>nameLabel</code>)</td></tr>
+    <tr><td>AG-15</td><td><span class="pill info">Implemented, to confirm</span></td><td>Date petition submitted, prosecutor file number (required, also used for duplicate detection), investigating police station, police file number, type of crime. A10.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-16</td><td><span class="pill ok">Implemented</span></td><td>Decision chronology with one key per meaning (<code>tier1Office</code>, <code>tier1DecisionDate</code>, <code>tier2Unit</code>, <code>tier2DecisionDate</code>, <code>tier3DecisionDate</code>), filled automatically on escalation.</td><td><code>complaint-categories.json</code>, <code>Escalations.cs</code></td></tr>
+    <tr><td>AG-17</td><td><span class="pill info">Implemented, to confirm</span></td><td>Subject and description are hidden for the tiers. The Brief Summary dropdown and the required Detailed Written Petition replace them; the case subject is composed from the service and the summary. A4.</td><td><code>ComplaintSubmissionService.cs</code>, <code>reference-data.json</code></td></tr>
+    <tr><td>AG-18</td><td><span class="pill ok">Implemented</span></td><td>Additional Comments, optional.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-19</td><td><span class="pill ok">Implemented</span></td><td>Identity modes per service: the tiers accept public or confidential filings only; anonymous reports remain for the other services.</td><td><code>complaint-categories.json</code> (<code>identityModes</code>)</td></tr>
+    <tr><td>AG-20</td><td><span class="pill ok">Implemented</span></td><td>Tenant upload policy that can only tighten the platform's; 10 MB for harari-ag.</td><td><code>tenant.json</code>, <code>Uploads.cs</code></td></tr>
+    <tr><td>AG-21</td><td><span class="pill ok">Implemented</span></td><td><code>file</code> fields with an evidence type and a file limit; every document slot of the documents is a named field. The validator keeps <code>file</code> fields out of workflow transitions.</td><td><code>FieldValidator.cs</code>, <code>FileSlot.tsx</code></td></tr>
+    <tr><td>AG-22</td><td><span class="pill ok">Implemented</span></td><td>Files are uploaded before submission (staged for 24 hours) and claimed in the same transaction that creates the case. No case exists without its required documents.</td><td><code>Uploads.cs</code>, <code>ComplaintSubmissionService.cs</code></td></tr>
+    <tr><td>AG-23</td><td><span class="pill ok">Implemented</span></td><td>While the case is open, the applicant adds documents from tracking with the tracking code; the help text says so.</td><td><code>CaseServices.cs</code>, <code>TrackComplaintPage.tsx</code></td></tr>
+    <tr><td>AG-24</td><td><span class="pill ok">Implemented</span></td><td>The decision action issues the decision letter automatically (<code>issueDocument</code>); the applicant downloads it, and the receipt, from tracking with the tracking code.</td><td><code>WorkflowEngine.cs</code>, <code>DocumentService.cs</code></td></tr>
+    <tr><td>AG-25</td><td><span class="pill warn">Partial</span></td><td>Harari is selectable, and the service names, instructions, field and document labels are in Harari. The rest of the interface still falls back to Amharic (B-16). A8.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-26</td><td><span class="pill ok">Implemented</span></td><td>Instructions step per service, in the applicant's language, to be acknowledged before the form.</td><td><code>Instructions.tsx</code></td></tr>
+    <tr><td>AG-27</td><td><span class="pill ok">Implemented</span></td><td>The portal offers six services: the four tiers, the administrative complaint and the ethics report.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-28</td><td><span class="pill ok">Implemented</span></td><td>Save as draft: kept 30 days on the server, resumed on any device with the draft number and resume code (sent by email or SMS on request), deleted at submission.</td><td><code>Drafts.cs</code>, <code>ComplaintForm.tsx</code></td></tr>
+    <tr><td>AG-29</td><td><span class="pill ok">Implemented</span></td><td>"Back" steps through the form to the instructions.</td><td><code>ComplaintForm.tsx</code></td></tr>
+    <tr><td>AG-30</td><td><span class="pill spec">Unchanged</span></td><td>Already aligned.</td><td>–</td></tr>
+    <tr><td>AG-31</td><td><span class="pill ok">Implemented</span></td><td>The registration receipt (PDF with QR code) is issued at submission and downloadable from the confirmation page and tracking.</td><td><code>ComplaintSubmissionService.cs</code>, <code>SubmissionConfirmation.tsx</code></td></tr>
+    <tr><td>AG-32</td><td><span class="pill ok">Implemented</span></td><td>Rating of 1–5 stars with a comment, once after submission and once after the decision. Reports "service ratings" and "applications by service"; comments are cleared at disposal.</td><td><code>RatingWidget.tsx</code>, <code>ReportingServices.cs</code></td></tr>
+    <tr><td>AG-33</td><td><span class="pill warn">Partial</span></td><td>As AG-25: the documents' Harari texts are in; the interface strings wait for the translation workbook (B-16).</td><td><code>docs/translations.md</code></td></tr>
+    <tr><td>AG-34</td><td><span class="pill ok">Implemented</span></td><td>Field, document and step texts in English, Amharic, Afaan Oromoo and Harari, copied from the documents.</td><td><code>complaint-categories.json</code></td></tr>
+    <tr><td>AG-35</td><td><span class="pill info">Implemented, to confirm</span></td><td>Names follow the documents throughout the package. A9.</td><td>tenant package</td></tr>
+  </table>
+  </div>
+
+  <h3>Issues inside the documents</h3>
+  <table>
+    <tr><th>ID</th><th>How it was handled</th></tr>
+    <tr><td>SP-01</td><td>Options assumed (A4); to confirm.</td></tr>
+    <tr><td>SP-02</td><td>Implemented as the documents say: the selected office's head decides Tier 1 (A3), and the branch response is a required document. To confirm.</td></tr>
+    <tr><td>SP-03</td><td>No handling-unit field: the case goes to the selected office and its head.</td></tr>
+    <tr><td>SP-04</td><td>Kept required: the Tier 3 decision date and document are required at Tier 4.</td></tr>
+    <tr><td>SP-05</td><td>Distinct keys per meaning (<code>targetUnit</code> routes Tier 2; <code>tier2Unit</code> is the deciding directorate at Tiers 3–4). Earlier-tier history is optional at Tiers 3–4, as the documents say, and filled automatically on escalation.</td></tr>
+    <tr><td>SP-06</td><td>Tier 4 asks for the applicant's or prisoner's name; pardon requests are not offered. <strong>Open</strong> (Q12).</td></tr>
+    <tr><td>SP-07</td><td>Sex and age assumed (A7). Files: platform file types, 10 MB each, up to 5 "other evidence" files. To confirm.</td></tr>
+    <tr><td>SP-08</td><td>Time limits assumed (A5). Outcomes: a written decision letter, or a declaration that the grievance is not admissible; information can be requested from the applicant; the applicant is notified at each step. To confirm.</td></tr>
+    <tr><td>SP-09</td><td>Rating offered after submission and after the decision.</td></tr>
+    <tr><td>SP-10</td><td><strong>Open</strong>: the diagrams are outside the system (B-17).</td></tr>
+    <tr><td>SP-11</td><td>Assumed to be the original petition, entered by the applicant (A10). To confirm.</td></tr>
+    <tr><td>SP-12</td><td>The ethics service is kept separate from the tiers. To confirm (Q13).</td></tr>
+  </table>
+
+  <h3>Backlog</h3>
+  <table>
+    <tr><th>Item</th><th>Status</th></tr>
+    <tr><td>B-01</td><td><span class="pill warn">Open</span> The workshop with the Bureau: confirm A1–A10 and answer Q6, Q7, Q10, Q12, Q14.</td></tr>
+    <tr><td>B-02 – B-15</td><td><span class="pill ok">Done</span></td></tr>
+    <tr><td>B-16</td><td><span class="pill warn">Partial</span> The documents' Harari texts are in the configuration. The interface strings wait for the translation workbook (<code>docs/translations.md</code>).</td></tr>
+    <tr><td>B-17</td><td><span class="pill warn">Open</span> Regenerate the diagrams with an Ethiopic font (outside the system).</td></tr>
+  </table>
+
+  <h3>Verification</h3>
+  <ul class="tight">
+    <li>Backend: the whole test suite passes, including four new end-to-end tests:
+      <ul class="tight">
+        <li>a Tier 1 application escalated to Tier 2;</li>
+        <li>server-side enforcement and the 10 MB limit;</li>
+        <li>drafts;</li>
+        <li>rating and uploads from tracking.</li>
+      </ul>
+      New configuration validator tests pass too. The database model and migrations are in step on SQLite, SQL Server and PostgreSQL.</li>
+    <li>Frontend: type check, unit tests (including a new form test) and the production build pass.</li>
+    <li>Live run on a scratch installation:
+      <ul class="tight">
+        <li>a Tier 1 application with two documents got an Amharic receipt and went to the Abadir branch head;</li>
+        <li>the decision letter was issued automatically;</li>
+        <li>escalation to Tier 2 opened pre-filled with the Tier 1 office and decision.</li>
+      </ul></li>
+    <li>Upgrade: an installation running the previous package received the new one as configuration version 2 through
+    <code>scripts/push-config-draft.ps1</code>. The version validated and was submitted for approval; it was left for a second person to approve.</li>
+  </ul>
+  <div class="callout warn"><strong>Before go-live.</strong>
+  <ol class="tight">
+    <li>The Bureau confirms or corrects A1–A10.</li>
+    <li>An administrator pushes the package and a second person approves it.</li>
+    <li>The Tier 3/4 roles receive the close and reopen permissions.</li>
+    <li>The branch and directorate heads get user accounts.</li>
+    <li>The Harari interface translation is imported.</li>
+  </ol>
+  The steps are in <code>docs/harari-tiers.md</code>.</div>
+</section>
+
+<!-- ============================================================ Appendix -->
+<section id="appendix">
+  <h2>Appendix: field labels in four languages (as given in the Harari documents)</h2>
+  <p class="muted">Copied verbatim from the Harari tier tables. Where a label changes between tiers, each variant is listed.
+  The federal documents give Amharic and English only, and their Amharic matches these labels except where noted in §11.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>#</th><th>English</th><th>አማርኛ (Amharic)</th><th>Afaan Oromoo</th><th>Harari (ሀረሪ)</th><th>Type</th></tr>
+    <tr><td>1</td><td>Applicant Full Name<br><span class="muted">T4: Applicant / Prisoner Full Name (with Grandfather)</span></td><td>የቅሬታ/አቤቱታ አቅራቢ ሙሉ ስም<br><span class="muted">T4: የቅሬታ አቅራቢ / ታራሚ ስም ከነአያት</span></td><td>Maqaa Guutuu Iyyataa<br><span class="muted">T4: Maqaa Guutuu Iyyataa / Hidhamaa (Hanga Akaakayyuutti)</span></td><td>ሸክዋ ቀራቢ ሙሉእ ስም<br><span class="muted">T4: ሸክዋ ቀራቢ / ታራሚ ስም ከነአያት</span></td><td>Text</td></tr>
+    <tr><td>2</td><td>Age</td><td>ዕድሜ</td><td>Umurii</td><td>ዕድሜ / ኡሙር</td><td>Number</td></tr>
+    <tr><td>3</td><td>Sex / Gender</td><td>ፆታ</td><td>Saala</td><td>ፆታ / ጂንሲ</td><td>Dropdown</td></tr>
+    <tr><td>4</td><td>Address (Woreda / Kebele)</td><td>አድራሻ (ወረዳ / ቀበሌ)</td><td>Teessoo (Aanaa / Ganda)</td><td>አድራሻ (ወረዳ / ቀበሌ)</td><td>Text</td></tr>
+    <tr><td>5</td><td>Email Address</td><td>ኢሜይል</td><td>Imeelii</td><td>ኢሜይል</td><td>Email</td></tr>
+    <tr><td>6</td><td>Phone Number</td><td>ስልክ ቁጥር</td><td>Lakkoofsa Bilbilaa</td><td>ስልክ ቁጥሪ</td><td>Phone</td></tr>
+    <tr><td>7</td><td>Date Petition Submitted</td><td>አቤቱታው የቀረበበት ቀን</td><td>Guyyaa Iyyanni Dhiyaate</td><td>ሸክዋ ዘቀረበቦ አያም</td><td>Date</td></tr>
+    <tr><td>8</td><td>Prosecutor File Number</td><td>የዓቃቤ ሕግ መዝገብ ቁጥር</td><td>Lakkoofsa Galmee Abbaa Alangaa</td><td>የዓቃቤ ሕግ መዝገብ ቁጥሪ</td><td>Text</td></tr>
+    <tr><td>9</td><td>Investigating Police Station</td><td>ጉዳዩ የተጣራበት ፖሊስ ጣቢያ</td><td>Buufata Poolisii Qoratee</td><td>ጉዳይ ዘተጣራቦ ፖሊስ ጣቢያ</td><td>Text</td></tr>
+    <tr><td>10</td><td>Police File Number</td><td>የፖሊስ መዝገብ ቁጥር</td><td>Lakkoofsa Galmee Poolisii</td><td>የፖሊስ መዝገብ ቁጥሪ</td><td>Text</td></tr>
+    <tr><td>11</td><td>Type of Crime</td><td>የወንጀል ዓይነት</td><td>Gosa Yakkaa</td><td>የወንጀል ዓይነት</td><td>Text</td></tr>
+    <tr><td>12</td><td>Woreda / Branch Office (T1)<br><span class="muted">T2–T4: Tier 1 Woreda / Branch Office</span></td><td>ውሳኔ የተሰጠበት ወረዳ / ቅርንጫፍ ጽ/ቤት</td><td>Waajjira Aanaa / Damee<br><span class="muted">T2: Waajjira Aanaa/Damee Murtii Kenne</span></td><td>ውሳኔ ዘተሰጠቦ ወረዳ/ቅርንጫፍ</td><td>Dropdown</td></tr>
+    <tr><td>13</td><td>Date of Action / Decision (T1)<br><span class="muted">T2–T4: Date of Tier 1 Branch Decision</span></td><td>ውሳኔ የተሰጠበት ቀን<br><span class="muted">T2: በወረዳ/ቅርንጫፍ ጽ/ቤት ውሳኔ የተሰጠበት ቀን · T3–T4: በወረዳ/ቅርንጫፍ ውሳኔ የተሰጠበት ቀን</span></td><td>Guyyaa Murtiin Kenname<br><span class="muted">T2: Guyyaa Murtiin Waajjira Aanaa Kenname · T3–T4: Guyyaa Murtii Waajjira Aanaa</span></td><td>ውሳኔ ዘተሰጠቦ አያም<br><span class="muted">T2: ወረዳ/ቅርንጫፍ ውሳኔ ዘሰጠቦ አያም · T3–T4: ወረዳ/ቅርንጫፍ ውሳኔ አያም</span></td><td>Date</td></tr>
+    <tr><td>14</td><td>Target Directorate / Work Process (T2)</td><td>ጉዳዩ የሚታይበት ዳይሬክቶሬት/የስራ ሂደት</td><td>Daayirektoreetii / Adeemsa Hojii</td><td>ጉዳይ ዚታይቦ ዳይሬክቶሬት/አሽጋል ሂደት</td><td>Dropdown</td></tr>
+    <tr><td>15</td><td>Tier 2 Directorate / Work Process (T3–T4)</td><td>ውሳኔ የተሰጠበት ዳይሬክቶሬት/የስራ ሂደት</td><td>Daayirektoreetii / Adeemsa Hojii</td><td>ውሳኔ ዘተሰጠቦ ዳይሬክቶሬት</td><td>Dropdown</td></tr>
+    <tr><td>16</td><td>Date of Tier 2 Directorate Decision</td><td>በዳይሬክቶሬት ውሳኔ የተሰጠበት ቀን</td><td>Guyyaa Murtii Daayirektoreetii</td><td>ዳይሬክቶሬት ውሳኔ ዘሰጠቦ አያም<br><span class="muted">T4: ዳይሬክቶሬት ውሳኔ አያም</span></td><td>Date</td></tr>
+    <tr><td>17</td><td>Date of Tier 3 Deputy Bureau Head Decision</td><td>በምክትል ቢሮ ኃላፊ ውሳኔ የተሰጠበት ቀን</td><td>Guyyaa Murtii Itti Aanaa Hoogganaa Biiroo</td><td>ምክትል ቢሮ ኃላፊ ውሳኔ ዘሰጠቦ አያም</td><td>Date</td></tr>
+    <tr><td>18</td><td>Brief Summary of Grievance</td><td>የአቤቱታው ይዘት በአጭሩ</td><td>Cuunfaa Qabiyyee Iyyannoo</td><td>የሸክዋ ይዘት በአጭሩ</td><td>Dropdown</td></tr>
+    <tr><td>19</td><td>Detailed Written Petition</td><td>ዝርዝር አቤቱታው</td><td>Iyyannoo Bal'aa</td><td>ዝርዝር ሸክዋ / አቤቱታ</td><td>File ≤10MB</td></tr>
+    <tr><td>20</td><td>Initial Woreda/Branch Response (T1)<br><span class="muted">T2: Tier 1 Woreda/Branch Head Decision · T3–T4: Tier 1 Branch Head Decision</span></td><td>በወረዳ/ቅርንጫፍ ጽ/ቤት የተሰጠ ምላሽ<br><span class="muted">T2: በወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊ የተሰጠ ውሳኔ · T3–T4: በወረዳ/ቅርንጫፍ ኃላፊ የተሰጠ ውሳኔ</span></td><td>Deebii Jalqabaa Waajjira Aanaa/Damee<br><span class="muted">T2: Murtii Hoogganaa Waajjira Aanaa/Damee · T3–T4: Murtii Hoogganaa Waajjira Aanaa</span></td><td>ወረዳ/ቅርንጫፍ ዘሰጠው ጀዋብ<br><span class="muted">T2: ወረዳ/ቅርንጫፍ ኃላፊ ዘሰጠው ውሳኔ · T3–T4: ወረዳ/ቅርንጫፍ ኃላፊ ውሳኔ</span></td><td>File ≤10MB</td></tr>
+    <tr><td>21</td><td>Tier 2 Directorate Head Decision</td><td>በዳይሬክቶሬት ኃላፊ የተሰጠ ውሳኔ</td><td>Murtii Hoogganaa Daayirektoreetii</td><td>ዳይሬክቶሬት ኃላፊ ዘሰጠው ውሳኔ<br><span class="muted">T4: ዳይሬክቶሬት ኃላፊ ውሳኔ</span></td><td>File ≤10MB</td></tr>
+    <tr><td>22</td><td>Tier 3 Deputy Bureau Head Decision</td><td>በምክትል ቢሮ ኃላፊ የተሰጠ ምላሽ ወይም ውሳኔ</td><td>Murtii Itti Aanaa Hoogganaa Biiroo</td><td>ምክትል ቢሮ ኃላፊ ዘሰጠው ውሳኔ</td><td>File ≤10MB</td></tr>
+    <tr><td>23</td><td>Other Supporting Evidence</td><td>ሌሎች ማስረጃዎች</td><td>Ragaalee Biroo</td><td>አሊ ማስረጃች</td><td>File ≤10MB</td></tr>
+    <tr><td>24</td><td>Additional Comments</td><td>ተጨማሪ አስተያየት ካለዎት ይግለፁ</td><td>Yaada Dabalataa Yoo Qabaattan</td><td>ተጨማሪ አስተያየት ካለ ገለፅ</td><td>Text Area</td></tr>
+  </table>
+  </div>
+
+  <h3>Service titles in four languages</h3>
+  <table>
+    <tr><th>Tier</th><th>English</th><th>አማርኛ</th><th>Afaan Oromoo</th><th>Harari</th></tr>
+    <tr><td>1</td><td>Woreda / Branch Office Compliance &amp; Grievance Handling Service</td><td>የወረዳ/ቅርንጫፍ ጽ/ቤት የሥነ ምግባርና ቅሬታ ማስተናገጃ</td><td>Tajaajila Keessummeessa Komii Waajjira Aanaa/Damee</td><td>ወረዳ/ቅርንጫፍ መክተብ ሸክዋ ዋ ቅሬታ መስተናገጃ</td></tr>
+    <tr><td>2</td><td>Directorate / Work Process Compliance &amp; Grievance Handling Service</td><td>የዳይሬክቶሬት/የስራ ሂደት የሥነ ምግባርና ቅሬታ ማስተናገጃ</td><td>Tajaajila Komii Daayirektoreetii/Adeemsa Hojii</td><td>ዳይሬክቶሬት/አሽጋል ሂደት ሸክዋ ዋ ቅሬታ መስተናገጃ</td></tr>
+    <tr><td>3</td><td>Deputy Bureau Head Compliance &amp; Grievance Handling Service</td><td>ለምክትል ቢሮ ኃላፊ የሥነ ምግባርና ቅሬታ ማመልከቻ</td><td>Iyyannoo Komii Itti Aanaa Hoogganaa Biiroo</td><td>ምክትል ቢሮ ኃላፊ ሸክዋ ዋ ቅሬታ መስተናገጃ</td></tr>
+    <tr><td>4</td><td>Attorney General / Bureau Head Compliance &amp; Grievance Service</td><td>ለጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ የሥነ ምግባርና ቅሬታ ማመልከቻ</td><td>Iyyannoo Komii Abbaa Alangaa Waliigalaa / Hoogganaa Biiroo</td><td>ጠቅላይ ዐቃቤ ሕግ / ቢሮ ኃላፊ ሸክዋ መስተናገጃ</td></tr>
+  </table>
+</section>
+
+<footer>GCMP · Harari AG requirements vs. build survey · 18 December 2026 · static reading of documents and code at commit 8db6159; no changes were made to the code base</footer>
+</main>
+</body>
+</html>

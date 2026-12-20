@@ -72,7 +72,34 @@
         { "code": "supporting-document", "label": { "en": "Supporting document", "am": "ደጋፊ ሰነድ", "om": "Sanada deeggarsaa" } },
         { "code": "photo", "label": { "en": "Photograph", "am": "ፎቶግራፍ", "om": "Suuraa" } },
         { "code": "audio", "label": { "en": "Audio recording", "am": "የድምፅ ቅጂ", "om": "Sagalee waraabame" } },
-        { "code": "investigation-report", "label": { "en": "Investigation report", "am": "የምርመራ ሪፖርት", "om": "Gabaasa qorannoo" } }
+        { "code": "investigation-report", "label": { "en": "Investigation report", "am": "የምርመራ ሪፖርት", "om": "Gabaasa qorannoo" } },
+        { "code": "detailed-petition", "label": { "en": "Detailed written petition", "am": "ዝርዝር አቤቱታ", "om": "Iyyannoo Bal'aa", "har": "ዝርዝር ሸክዋ / አቤቱታ" } },
+        { "code": "branch-response", "label": { "en": "Initial Woreda / Branch response or notice", "am": "በወረዳ/ቅርንጫፍ ጽ/ቤት የተሰጠ ምላሽ", "om": "Deebii Jalqabaa Waajjira Aanaa/Damee", "har": "ወረዳ/ቅርንጫፍ ዘሰጠው ጀዋብ" } },
+        { "code": "tier1-decision", "label": { "en": "Tier 1 Woreda / Branch Head decision", "am": "በወረዳ/ቅርንጫፍ ጽ/ቤት ኃላፊ የተሰጠ ውሳኔ", "om": "Murtii Hoogganaa Waajjira Aanaa/Damee", "har": "ወረዳ/ቅርንጫፍ ኃላፊ ዘሰጠው ውሳኔ" } },
+        { "code": "tier2-decision", "label": { "en": "Tier 2 Directorate / Work Process Head decision", "am": "በዳይሬክቶሬት ኃላፊ የተሰጠ ውሳኔ", "om": "Murtii Hoogganaa Daayirektoreetii", "har": "ዳይሬክቶሬት ኃላፊ ዘሰጠው ውሳኔ" } },
+        { "code": "tier3-decision", "label": { "en": "Tier 3 Deputy Bureau Head decision", "am": "በምክትል ቢሮ ኃላፊ የተሰጠ ምላሽ ወይም ውሳኔ", "om": "Murtii Itti Aanaa Hoogganaa Biiroo", "har": "ምክትል ቢሮ ኃላፊ ዘሰጠው ውሳኔ" } }
+      ]
+    },
+    {
+      "code": "sex",
+      "label": { "en": "Sex", "am": "ፆታ", "om": "Saala", "har": "ፆታ / ጂንሲ" },
+      "public": true,
+      "items": [
+        { "code": "male", "label": { "en": "Male", "am": "ወንድ", "om": "Dhiira" } },
+        { "code": "female", "label": { "en": "Female", "am": "ሴት", "om": "Dubartii" } }
+      ]
+    },
+    {
+      "code": "grievance-summary",
+      "label": { "en": "Brief summary of the grievance", "am": "የአቤቱታው ይዘት በአጭሩ", "om": "Cuunfaa Qabiyyee Iyyannoo", "har": "የሸክዋ ይዘት በአጭሩ" },
+      "public": true,
+      "items": [
+        { "code": "decision-not-to-prosecute", "label": { "en": "Decision not to prosecute or to close the file", "am": "ክስ ላለመመሥረት ወይም መዝገብ ለመዝጋት የተሰጠ ውሳኔ", "om": "Murtii himannaa dhiisuu ykn galmee cufuu" } },
+        { "code": "undue-delay", "label": { "en": "Undue delay in handling the file", "am": "መዝገቡን በማየት ያለአግባብ መጓተት", "om": "Galmee ilaaluu irratti turtii malee" } },
+        { "code": "charge-objection", "label": { "en": "Objection to the charge or its content", "am": "በክሱ ወይም በይዘቱ ላይ ያለ ተቃውሞ", "om": "Himannaa ykn qabiyyee isaa mormuu" } },
+        { "code": "petition-refused", "label": { "en": "Refusal to receive or register the petition", "am": "አቤቱታን ለመቀበል ወይም ለመመዝገብ እምቢ ማለት", "om": "Iyyannoo fudhachuu ykn galmeessuu diduu" } },
+        { "code": "staff-conduct", "label": { "en": "Improper conduct of a prosecutor or staff member", "am": "የዐቃቤ ሕግ ወይም የሠራተኛ ተገቢ ያልሆነ ድርጊት", "om": "Amala sirrii hin taane abbaa alangaa ykn hojjetaa" } },
+        { "code": "other", "label": { "en": "Other", "am": "ሌላ", "om": "Kan biraa" } }
       ]
     },
     {

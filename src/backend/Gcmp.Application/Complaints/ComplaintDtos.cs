@@ -11,8 +11,19 @@ public sealed record CategoryDefinitionDto(
 public sealed record LengthDto(int MinLength, int MaxLength);
 public sealed record UploadPolicyDto(IReadOnlyList<string> AllowedExtensions, int MaxFileSizeMb, int MaxFiles);
 
+/// <summary>
+/// A service the public can apply for (complaint type). It reads as an option (value, label, description) and adds the
+/// form rules: instructions, which texts are asked, the contact rule, identity modes and escalation.
+/// </summary>
+public sealed record ComplaintTypeDto(
+    string Value, string Label, string? Description, int? Tier, string? Instructions, bool AcknowledgeInstructions,
+    string SubjectMode, string DescriptionMode, string ContactRule, IReadOnlyList<string> IdentityModes, bool AdditionalEvidence,
+    string? NameLabel, IReadOnlyList<CodeLabel> EscalatesFrom);
+
+public sealed record FieldGroupDto(string Code, string Label, string Step);
+
 public sealed record ComplaintFormDefinition(
-    IReadOnlyList<OptionDto> ComplaintTypes,
+    IReadOnlyList<ComplaintTypeDto> ComplaintTypes,
     IReadOnlyList<CategoryDefinitionDto> Categories,
     IReadOnlyList<FieldDefinitionDto> CommonFields,
     IReadOnlyList<OptionDto> ConfidentialityOptions,
@@ -20,17 +31,43 @@ public sealed record ComplaintFormDefinition(
     LengthDto Description,
     UploadPolicyDto Upload,
     IReadOnlyList<OptionDto> EvidenceTypes,
-    IReadOnlyList<OptionDto>? IntakeChannels);
+    IReadOnlyList<OptionDto>? IntakeChannels,
+    IReadOnlyList<FieldGroupDto> FieldGroups,
+    bool Drafts);
 
 public sealed record ComplainantInput(string? FullName, string? Phone, string? Email, string? PreferredLanguage);
+
+/// <summary>A file staged before submission (upload token), attached to the application as general evidence.</summary>
+public sealed record AttachmentInput(string? Upload, string? EvidenceType, string? Description);
+/// <summary>The decided earlier-tier case this application escalates, proven by its reference number and tracking code.</summary>
+public sealed record EscalationInput(string? ReferenceNumber, string? TrackingCode);
+public sealed record DraftReference(string? DraftNumber, string? ResumeCode);
 
 public sealed record ComplaintSubmission(
     string? ComplaintType, string? Category, string? Subcategory, string? Confidentiality,
     string? Subject, string? Description, Dictionary<string, JsonElement>? Fields,
-    ComplainantInput? Complainant, string? IntakeChannel);
+    ComplainantInput? Complainant, string? IntakeChannel,
+    List<AttachmentInput>? Attachments = null, EscalationInput? Escalation = null, DraftReference? Draft = null);
 
 public sealed record ComplaintSubmissionResult(
-    Guid Id, string ReferenceNumber, string TrackingCode, StatusRef Status, DateTimeOffset SubmittedAt, string? UploadToken, bool PossibleDuplicate);
+    Guid Id, string ReferenceNumber, string TrackingCode, StatusRef Status, DateTimeOffset SubmittedAt, string? UploadToken, bool PossibleDuplicate,
+    bool HasReceipt = false, string? EscalatedFrom = null, int AttachedFiles = 0);
+
+// ---- drafts ------------------------------------------------------------------
+public sealed record DraftSaveRequest(string? DraftNumber, string? ResumeCode, string? ComplaintType, JsonElement Data, List<string>? Uploads,
+    string? SendToEmail, string? SendToPhone);
+public sealed record DraftSaveResult(string DraftNumber, string? ResumeCode, DateTimeOffset ExpiresAt, bool CodeSent);
+public sealed record DraftContent(string DraftNumber, string? ComplaintType, JsonElement Data, DateTimeOffset ExpiresAt);
+
+// ---- escalation, ratings and public documents ------------------------------------
+public sealed record EscalationPrefill(
+    string ParentReference, CodeLabel Target, string? DecisionNumber, DateTimeOffset? DecisionDate,
+    Dictionary<string, JsonElement> Fields, ComplainantInput? Complainant, string Confidentiality, IReadOnlyList<string> AutoAttachedFields);
+public sealed record EscalationOptionDto(bool Available, string? Reason, CodeLabel Target, DateTimeOffset? Deadline);
+public sealed record RatingRequest(string? ReferenceNumber, string? TrackingCode, string? Stage, int Stars, string? Comment);
+public sealed record ServiceRatingDto(string Stage, int Stars, string? Comment, DateTimeOffset RatedAt);
+public sealed record PublicDocumentDto(Guid Id, string Title, DateTimeOffset IssuedAt, string VerificationCode);
+public sealed record CaseLinkDto(Guid Id, string ReferenceNumber, CodeLabel ComplaintType, StatusRef Status, bool Accessible);
 
 public sealed class ComplaintListQuery : ListQuery
 {
@@ -85,7 +122,8 @@ public sealed record ComplaintDetail(
     string Confidentiality, CodeLabel? IntakeChannel,
     DateTimeOffset SubmittedAt, DateTimeOffset? RegisteredAt, DateTimeOffset? ClosedAt, DateTimeOffset LastUpdatedAt,
     DateTimeOffset? DueAt, bool IsOverdue, ComplainantDto? Complainant, CodeLabel? AssignedUnit, UserRef? AssignedUser,
-    IReadOnlyList<FieldValueDto> Fields, int AppealLevel, IReadOnlyList<DecisionDto> Decisions, WorkflowState Workflow, CapabilitiesDto Capabilities);
+    IReadOnlyList<FieldValueDto> Fields, int AppealLevel, IReadOnlyList<DecisionDto> Decisions, WorkflowState Workflow, CapabilitiesDto Capabilities,
+    int? Tier = null, CaseLinkDto? EscalatedFrom = null, IReadOnlyList<CaseLinkDto>? EscalatedTo = null, IReadOnlyList<ServiceRatingDto>? Ratings = null);
 
 public sealed record TimelineEntry(
     Guid Id, DateTimeOffset At, string Kind, string Action, string? ActionCode, string? FromStage, string? ToStage, string Actor, string? Remarks);
@@ -105,4 +143,7 @@ public sealed record PublicDecisionDto(string Number, string Type, DateTimeOffse
 
 public sealed record PublicTrackingResult(
     string ReferenceNumber, StatusRef Status, string Stage, string Category, DateTimeOffset SubmittedAt, DateTimeOffset LastUpdatedAt,
-    bool InformationRequested, string? RequestedInformation, IReadOnlyList<TimelinePoint> Timeline, PublicDecisionDto? Decision);
+    bool InformationRequested, string? RequestedInformation, IReadOnlyList<TimelinePoint> Timeline, PublicDecisionDto? Decision,
+    string? Service = null, int? Tier = null, IReadOnlyList<PublicDocumentDto>? Documents = null, EscalationOptionDto? Escalation = null,
+    string? EscalatedFrom = null, string? EscalatedTo = null, IReadOnlyList<string>? RatingStages = null, IReadOnlyList<ServiceRatingDto>? Ratings = null,
+    bool CanUpload = false, UploadPolicyDto? Upload = null, IReadOnlyList<OptionDto>? EvidenceTypes = null);

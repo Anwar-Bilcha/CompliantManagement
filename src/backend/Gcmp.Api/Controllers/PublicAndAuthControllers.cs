@@ -76,6 +76,56 @@ public sealed class PublicController(
     [HttpPost("complaints/respond")]
     [EnableRateLimiting("tracking")]
     public Task<PublicTrackingResult> Respond([FromBody] RespondRequest body, CancellationToken ct) => tracking.RespondAsync(body, ct);
+
+    /// <summary>Uploads a file while an application is being filled in. Returns a token the submission (or a draft) refers to.</summary>
+    [HttpPost("uploads")]
+    [EnableRateLimiting("tracking")]
+    [RequestSizeLimit(25 * 1024 * 1024)]
+    public Task<StagedUploadDto> Stage(IFormFile file, [FromServices] StagedUploadService uploads, CancellationToken ct) =>
+        uploads.StageAsync(new UploadedFile(file.FileName, file.Length, file.OpenReadStream), null, ct);
+
+    /// <summary>Saves an application as a draft (new, or an update with the draft number and resume code).</summary>
+    [HttpPost("drafts")]
+    [EnableRateLimiting("tracking")]
+    public Task<DraftSaveResult> SaveDraft([FromBody] DraftSaveRequest body, [FromServices] SubmissionDraftService drafts, CancellationToken ct) => drafts.SaveAsync(body, ct);
+
+    [HttpPost("drafts/open")]
+    [EnableRateLimiting("tracking")]
+    public Task<DraftContent> OpenDraft([FromBody] DraftReference body, [FromServices] SubmissionDraftService drafts, CancellationToken ct) => drafts.OpenAsync(body, ct);
+
+    [HttpPost("drafts/delete")]
+    [EnableRateLimiting("tracking")]
+    public async Task<IActionResult> DeleteDraft([FromBody] DraftReference body, [FromServices] SubmissionDraftService drafts, CancellationToken ct)
+    {
+        await drafts.DeleteAsync(body, ct);
+        return NoContent();
+    }
+
+    /// <summary>Downloads the receipt or decision letter of the caller's case (reference number + tracking code in the body).</summary>
+    [HttpPost("complaints/documents/{documentId:guid}")]
+    [EnableRateLimiting("tracking")]
+    public async Task<IActionResult> Document(Guid documentId, [FromBody] TrackingRequest body, CancellationToken ct)
+    {
+        var (content, fileName) = await tracking.DocumentAsync(body, documentId, ct);
+        return File(content, "application/pdf", fileName);
+    }
+
+    /// <summary>The next-tier application for a decided case, pre-filled from it.</summary>
+    [HttpPost("complaints/escalation")]
+    [EnableRateLimiting("tracking")]
+    public Task<EscalationPrefill> Escalation([FromBody] TrackingRequest body, CancellationToken ct) => tracking.EscalationAsync(body, ct);
+
+    [HttpPost("complaints/rating")]
+    [EnableRateLimiting("tracking")]
+    public Task<PublicTrackingResult> Rate([FromBody] RatingRequest body, CancellationToken ct) => tracking.RateAsync(body, ct);
+
+    /// <summary>Adds a document to an open case from the tracking page.</summary>
+    [HttpPost("complaints/attachments")]
+    [EnableRateLimiting("public-submit")]
+    [RequestSizeLimit(25 * 1024 * 1024)]
+    public Task<EvidenceItemDto> AttachWithCode(IFormFile file, [FromForm] string? referenceNumber, [FromForm] string? trackingCode,
+        [FromForm] string? evidenceType, [FromForm] string? description, CancellationToken ct) =>
+        tracking.UploadWithCodeAsync(referenceNumber, trackingCode, new UploadedFile(file.FileName, file.Length, file.OpenReadStream), evidenceType, description, ct);
 }
 
 [Route("api/v1/auth")]

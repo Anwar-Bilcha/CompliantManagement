@@ -112,6 +112,9 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
     public DbSet<DisposalRequest> DisposalRequests => Set<DisposalRequest>();
     public DbSet<IssuedDocument> IssuedDocuments => Set<IssuedDocument>();
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
+    public DbSet<StagedUpload> StagedUploads => Set<StagedUpload>();
+    public DbSet<SubmissionDraft> SubmissionDrafts => Set<SubmissionDraft>();
+    public DbSet<ServiceRating> ServiceRatings => Set<ServiceRating>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -222,6 +225,31 @@ public sealed class TenantDbContext : DbContext, ITenantDbContext
         });
         b.Entity<OtpChallenge>(e => { e.HasIndex(x => new { x.TenantId, x.Destination, x.Purpose }); e.Property(x => x.Destination).HasMaxLength(200); e.Property(x => x.Purpose).HasMaxLength(40); e.Property(x => x.Channel).HasMaxLength(10); e.Property(x => x.CodeHash).HasMaxLength(128); });
         b.Entity<Complaint>(e => { e.HasIndex(x => new { x.TenantId, x.ClosedAt }); e.Property(x => x.LegalHoldBy).HasMaxLength(100); e.Property(x => x.LegalHoldReason).HasMaxLength(1000); });
+        b.Entity<Complaint>().HasIndex(x => x.ParentComplaintId);
+        b.Entity<EvidenceItem>().Property(x => x.FieldKey).HasMaxLength(100);
+        b.Entity<StagedUpload>(e =>
+        {
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => new { x.TenantId, x.ExpiresAt });
+            e.HasIndex(x => x.DraftId);
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.Property(x => x.Sha256).HasMaxLength(64);
+            e.Property(x => x.ContentType).HasMaxLength(200);
+        });
+        b.Entity<SubmissionDraft>(e =>
+        {
+            e.HasIndex(x => new { x.TenantId, x.DraftNumber }).IsUnique();
+            e.HasIndex(x => new { x.TenantId, x.ExpiresAt });
+            e.Property(x => x.DraftNumber).HasMaxLength(40);
+            e.Property(x => x.ResumeCodeHash).HasMaxLength(64);
+            e.Property(x => x.ComplaintTypeCode).HasMaxLength(100);
+        });
+        b.Entity<ServiceRating>(e =>
+        {
+            e.HasIndex(x => new { x.TenantId, x.ComplaintId, x.Stage }).IsUnique();
+            e.Property(x => x.Stage).HasMaxLength(20);
+            e.Property(x => x.Comment).HasMaxLength(1000);
+        });
 
         foreach (var entity in b.Model.GetEntityTypes().Where(t => typeof(ITenantOwned).IsAssignableFrom(t.ClrType)))
         {

@@ -141,6 +141,22 @@ public sealed class MetricService(ITenantDbContext db, CaseAccessService access,
                         ["code"] = o.Id.ToString(), ["label"] = o.ReferenceNumber, ["subject"] = o.Subject, ["status"] = l.Status(o.StatusCode).Label,
                         ["assignedTo"] = o.AssignedUserName, ["dueAt"] = o.DueAt
                     }).ToList());
+            case "complaints.byType":
+                var byType = await cases.GroupBy(c => c.ComplaintTypeCode).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct);
+                return ([new("label", l.Message("col.complaintType"), "text"), count], Grouped(byType.Select(x => (x.Key, x.Count)), k => l.ComplaintType(k).Label));
+            case "ratings.byService":
+                var rated = await (from r in db.ServiceRatings
+                                   join c in cases on r.ComplaintId equals c.Id
+                                   select new { c.ComplaintTypeCode, r.Stage, r.Stars }).ToListAsync(ct);
+                static decimal? Average(IEnumerable<int> stars) => stars.Any() ? Math.Round((decimal)stars.Average(), 2) : null;
+                var ratingRows = rated.GroupBy(r => r.ComplaintTypeCode).Select(g => new Dictionary<string, object?>
+                {
+                    ["code"] = g.Key, ["label"] = l.ComplaintType(g.Key).Label, ["count"] = g.Count(),
+                    ["avgIntake"] = Average(g.Where(r => r.Stage == "intake").Select(r => r.Stars)),
+                    ["avgDecision"] = Average(g.Where(r => r.Stage == "decision").Select(r => r.Stars))
+                }).OrderByDescending(r => r["count"]).ToList();
+                return ([new("label", l.Message("col.complaintType"), "text"), new("count", l.Message("col.ratings"), "number"),
+                    new("avgIntake", l.Message("col.avgIntakeRating"), "number"), new("avgDecision", l.Message("col.avgDecisionRating"), "number")], ratingRows);
             case "appeals.byLevel":
                 var ids = cases.Select(c => c.Id);
                 var appeals = await db.Appeals.Where(a => ids.Contains(a.ComplaintId)).GroupBy(a => a.Level).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct);

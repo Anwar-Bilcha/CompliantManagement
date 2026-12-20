@@ -2,7 +2,7 @@
   "levels": [
     {
       "level": 1,
-      "name": { "en": "Appeal to the Attorney General", "am": "ለጠቅላይ ዐቃቤ ሕጉ የሚቀርብ ይግባኝ", "om": "Oliyyannoo Abbaa Alangaa Olaanaaf dhiyaatu" },
+      "name": { "en": "Appeal to the Attorney General", "am": "ለጠቅላይ ዐቃቤ ሕጉ የሚቀርብ ይግባኝ", "om": "Oliyyannoo Abbaa Alangaa Waliigalaaf dhiyaatu" },
       "reviewAuthorityRole": "attorney-general",
       "deadlineDays": 30,
       "deadlineBasis": "decision-date",

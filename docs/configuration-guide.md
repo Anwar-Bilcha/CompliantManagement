@@ -48,6 +48,41 @@ Every package is validated by `ConfigurationValidator`; `tests/backend/Gcmp.Test
 | `checklist: "<code>"` | Requires the checklist answers (with comments where configured) before the action is accepted. |
 | `to: "$previous"` | Returns to the stage before the current one (e.g. after information is received). |
 | `complainantResponse: true` | The complainant can trigger this transition from the public tracking page. |
+| `issueDocument: "<template code>"` | Issues the document automatically when the action completes (e.g. `decision-letter` on the action that records the decision). The applicant can download it from the tracking page. |
+
+An appeal level (`appeal-rules.json`) is applied as configured: a decision taken on an appealed case must come from a user
+with the level's `reviewAuthorityRole` and use one of its `decisionTypes`; `requiredAttachments` must be on the case before
+the appeal is filed; the deadline is counted from the decision date (`deadlineBasis: "decision-date"`).
+
+## Services, forms and documents (complaint-categories.json)
+
+A **complaint type** is a service the public applies for. Besides `code`, `label`, `description` and `workflow`:
+
+| Property | Meaning |
+|---|---|
+| `tier` | Position in a tiered grievance ladder (shown to applicants and staff). |
+| `instructions`, `acknowledgeInstructions` | Instructions and eligibility rules shown before the form (one paragraph per line; lines starting with `- ` are bullets). With `acknowledgeInstructions` the applicant must confirm them. |
+| `subjectMode`, `descriptionMode` | `required` (default), `optional` or `hidden`. A hidden subject is composed from the service name and the option chosen in `summaryField`. |
+| `contactRule` | `phone-or-email` (default), `phone`, `email` or `phone-and-email` (public applications). |
+| `identityModes` | Which of `public`, `confidential`, `anonymous` the service accepts (limited further by the tenant's features). |
+| `routingField` | A required select of `organization-units`: the unit the applicant chooses becomes the routing unit, so the case goes to that unit's head role. |
+| `additionalEvidence` | `false` hides the general document uploader when the form has named document slots only. |
+| `nameLabel` | Replaces the label of the applicant's name (e.g. "full name with grandfather's name"). |
+| `receiptTemplate` | Document template issued automatically at submission (registration receipt with QR verification). |
+| `escalation` | `{ from: [types], deadlineDays?, requireDecision, parentDecisionField?, prefill: { targetKey: source } }`: a decided case of a `from` service can be taken to this one from the tracking page. The new application is a separate case linked to the earlier one. Fields with the same key carry over; `prefill` adds others from `fields.<key>`, `files.<key>` (documents in a slot), `decision.date`, `decision.number` or `case.referenceNumber`. The earlier decision letter fills `parentDecisionField`. |
+
+Fields may carry `group` (a code from `fieldGroups`, each with a `label` and the wizard `step` it appears on: `about`,
+`details` or `attachments`) and `retain: true` (a statistical value kept when personal data is disposed of at the end of the
+retention period). `options.unitTypes` limits an `organization-units` select to unit types (e.g. `["branch-office"]`).
+
+**Document slots** are fields of type `file` with an `evidenceType` (and `multiple`/`maxFiles` when more than one file is
+allowed). Applicants upload the files while filling in the form; the server checks type, size and content, and claims them
+when the application is submitted, enforcing required slots and the category's `requiredAttachments`. File fields are not
+allowed in workflow actions.
+
+`tenant.json` may set `uploads: { maxFileSizeMb, maxFiles, allowedExtensions }` to make the platform upload policy stricter
+for the tenant (never looser). Features `submissionDrafts` (save and resume an application) and `serviceRating` (1–5 star
+rating of the intake and of the decision) are switched on in `modules.json`.
 
 ## Changing configuration safely
 
@@ -55,3 +90,11 @@ Every package is validated by `ConfigurationValidator`; `tests/backend/Gcmp.Test
 2. *Validate* — errors block submission; warnings are advisory (e.g. missing translations, low colour contrast).
 3. Review the *difference* against the active version and *Submit for approval*.
 4. A different authorised person *Approves* and *Activates*. The previous version is archived; open cases keep their pinned version.
+
+The files under `configuration/tenants/<tenant>` are imported only when a tenant is first created. To bring a changed
+package into a running installation, `scripts/push-config-draft.ps1 -BaseUrl <url> -Tenant <tenant> -UserName <administrator>`
+does steps 1 to 3 for you: it creates a draft, replaces every section with the package's file, validates and submits.
+It never approves, so step 4 stays with a second person. The account needs `admin.configuration` and must sign in
+without two-step verification; otherwise use the Configuration page. Activation adds roles and notification templates that are new
+in the package. Roles and templates that already exist are managed on their own pages, and a configuration change never
+overwrites them.

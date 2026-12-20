@@ -11,7 +11,7 @@
     "terms.complaints": { "en": "Complaints", "am": "ቅሬታዎች", "om": "Komiiwwan" },
     "terms.case": { "en": "Case", "am": "ጉዳይ", "om": "Dhimma" },
     "terms.complainant": { "en": "Complainant", "am": "ቅሬታ አቅራቢ", "om": "Komataa" },
-    "terms.organizationUnit": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daarektoreetii" }
+    "terms.organizationUnit": { "en": "Directorate", "am": "ዳይሬክቶሬት", "om": "Daayirektoreetii" }
   },
   "formats": {
     "en": { "locale": "en-GB" },

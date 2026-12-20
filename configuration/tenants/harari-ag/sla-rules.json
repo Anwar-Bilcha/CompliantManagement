@@ -8,7 +8,9 @@
     { "code": "panel-formation", "name": { "en": "Panel formation", "am": "የፓነል ምሥረታ", "om": "Hundeeffama paanaalii" }, "targetWorkingDays": 5, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": false, "maxDays": 0 } },
     { "code": "panel", "name": { "en": "Panel deliberation", "am": "የፓነል ውይይት", "om": "Marii paanaalii" }, "targetWorkingDays": 15, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": true, "maxDays": 10 } },
     { "code": "decision", "name": { "en": "Decision", "am": "ውሳኔ", "om": "Murtii" }, "targetWorkingDays": 10, "warningPercent": 75, "escalateToRole": "attorney-general", "extension": { "allowed": true, "maxDays": 5 } },
-    { "code": "appeal", "name": { "en": "Appeal decision", "am": "የይግባኝ ውሳኔ", "om": "Murtii oliyyannoo" }, "targetWorkingDays": 30, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": true, "maxDays": 15 } }
+    { "code": "appeal", "name": { "en": "Appeal decision", "am": "የይግባኝ ውሳኔ", "om": "Murtii oliyyannoo" }, "targetWorkingDays": 30, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": true, "maxDays": 15 } },
+    { "code": "tier-intake", "name": { "en": "Grievance admissibility review", "am": "የቅሬታ ተቀባይነት ማጣራት", "om": "Qulqullina fudhatama komii" }, "targetWorkingDays": 5, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": false, "maxDays": 0 } },
+    { "code": "tier-decision", "name": { "en": "Grievance examination and decision", "am": "የቅሬታ ምርመራና ውሳኔ", "om": "Qorannoo fi murtii komii" }, "targetWorkingDays": 15, "warningPercent": 80, "escalateToRole": null, "extension": { "allowed": true, "maxDays": 10 } }
   ],
   "priorityMultipliers": { "urgent": 0.5, "high": 0.75 },
   "progressUpdateIntervalDays": 15

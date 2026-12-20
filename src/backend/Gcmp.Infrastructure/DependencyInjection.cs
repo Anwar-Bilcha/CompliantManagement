@@ -131,6 +131,9 @@ public static class DependencyInjection
         services.AddScoped<CaseService>();
         services.AddScoped<EvidenceService>();
         services.AddScoped<PublicTrackingService>();
+        services.AddScoped<StagedUploadService>();
+        services.AddScoped<SubmissionDraftService>();
+        services.AddScoped<EscalationService>();
         services.AddScoped<MetricService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<ReportService>();
@@ -151,6 +154,7 @@ public static class DependencyInjection
             services.AddHostedService<NotificationDeliveryWorker>();
             services.AddHostedService<SlaMonitorWorker>();
             services.AddHostedService<RetentionWorker>();
+            services.AddHostedService<StagingCleanupWorker>();
         }
         return services;
     }

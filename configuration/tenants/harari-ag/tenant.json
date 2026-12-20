@@ -1,11 +1,11 @@
 {
   "tenantId": "harari-ag",
   "name": {
-    "en": "Harari People's National Regional State Office of the Attorney General",
-    "am": "የሐረሪ ሕዝብ ብሔራዊ ክልላዊ መንግሥት ጠቅላይ ዐቃቤ ሕግ ጽሕፈት ቤት",
-    "om": "Waajjira Abbaa Alangaa Olaanaa Mootummaa Naannoo Ummata Hararii"
+    "en": "Harari People's National Regional State Attorney General Bureau",
+    "am": "የሐረሪ ሕዝብ ብሔራዊ ክልላዊ መንግሥት ጠቅላይ ዐቃቤ ሕግ ቢሮ",
+    "om": "Biiroo Abbaa Alangaa Waliigalaa Mootummaa Naannoo Ummata Hararii"
   },
-  "shortName": { "en": "Harari AG", "am": "ሐረሪ ጠ/ዐ/ሕግ", "om": "AAO Hararii" },
+  "shortName": { "en": "Harari AG Bureau", "am": "ሐረሪ ጠ/ዐ/ሕግ ቢሮ", "om": "BAAW Hararii" },
   "status": "Active",
   "defaultLanguage": "am",
   "supportedLanguages": ["am", "en", "om", "har"],
@@ -27,5 +27,6 @@
     "tenantPrefix": "HRAG",
     "yearCalendar": "gregory",
     "sequenceScope": "year"
-  }
+  },
+  "uploads": { "maxFileSizeMb": 10 }
 }

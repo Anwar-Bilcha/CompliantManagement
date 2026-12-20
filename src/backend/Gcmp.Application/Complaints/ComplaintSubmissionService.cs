@@ -5,6 +5,7 @@ using Gcmp.Application.Abstractions;
 using Gcmp.Application.Administration;
 using Gcmp.Application.Common;
 using Gcmp.Application.ConfigurationEngine;
+using Gcmp.Application.Documents;
 using Gcmp.Application.Identity;
 using Gcmp.Application.Localization;
 using Gcmp.Application.Notifications;
@@ -15,6 +16,7 @@ using Gcmp.Configuration.Rules;
 using Gcmp.Domain;
 using Gcmp.SharedKernel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Gcmp.Application.Complaints;
 
@@ -55,9 +57,9 @@ public sealed class ComplaintFormService(ITenantContext tenant, ITenantConfigura
         if (config.Feature("confidentialSubmission")) confidentiality.Add(new("confidential", ConfidentialityLabel("confidential", l)));
         if (config.Feature("anonymousSubmission")) confidentiality.Add(new("anonymous", ConfidentialityLabel("anonymous", l)));
 
-        var uploads = platform.Security.Uploads;
+        var uploads = UploadPolicies.For(platform, config);
         return new ComplaintFormDefinition(
-            config.ComplaintCategories.ComplaintTypes.Where(t => t.Active).Select(t => new OptionDto(t.Code, l.T(t.Label), null, l.TOrNull(t.Description))).ToList(),
+            config.ComplaintCategories.ComplaintTypes.Where(t => t.Active).Select(t => TypeDto(t, config, l)).ToList(),
             config.ComplaintCategories.Categories.Where(c => c.Active).Select(c => new CategoryDefinitionDto(
                 c.Code, l.T(c.Label), c.ComplaintType, l.TOrNull(c.Description),
                 c.Subcategories.Where(s => s.Active).Select(s => new OptionDto(s.Code, l.T(s.Label), c.Code)).ToList(),
@@ -69,8 +71,21 @@ public sealed class ComplaintFormService(ITenantContext tenant, ITenantConfigura
             new LengthDto(config.ComplaintCategories.Description.MinLength, config.ComplaintCategories.Description.MaxLength),
             new UploadPolicyDto(uploads.AllowedTypes.Select(t => t.Extension).ToList(), uploads.MaxFileSizeMb, uploads.MaxFilesPerSubmission),
             (config.List("evidence-type")?.Items ?? []).Where(i => i.Active).Select(i => new OptionDto(i.Code, l.T(i.Label))).ToList(),
-            staff ? (config.List("intake-channel")?.Items ?? []).Where(i => i.Active).Select(i => new OptionDto(i.Code, l.T(i.Label))).ToList() : null);
+            staff ? (config.List("intake-channel")?.Items ?? []).Where(i => i.Active).Select(i => new OptionDto(i.Code, l.T(i.Label))).ToList() : null,
+            config.ComplaintCategories.FieldGroups.Select(g => new FieldGroupDto(g.Code, l.T(g.Label), g.Step)).ToList(),
+            !staff && config.Feature("submissionDrafts"));
     }
+
+    private static ComplaintTypeDto TypeDto(ComplaintTypeDef t, TenantConfiguration config, Labels l) => new(
+        t.Code, l.T(t.Label), l.TOrNull(t.Description), t.Tier, l.TOrNull(t.Instructions), t.AcknowledgeInstructions,
+        t.SubjectMode, t.DescriptionMode, t.ContactRule, AllowedIdentityModes(t, config), t.AdditionalEvidence, l.TOrNull(t.NameLabel),
+        (t.Escalation?.From ?? []).Select(f => l.ComplaintType(f)).ToList());
+
+    /// <summary>Identity modes a service accepts: its own list, limited by the tenant's feature switches.</summary>
+    public static List<string> AllowedIdentityModes(ComplaintTypeDef t, TenantConfiguration config) =>
+        ComplaintTypeDef.IdentityModeCodes
+            .Where(m => m == "public" || (m == "confidential" && config.Feature("confidentialSubmission")) || (m == "anonymous" && config.Feature("anonymousSubmission")))
+            .Where(m => t.IdentityModes is null || t.IdentityModes.Contains(m)).ToList();
 
     private static readonly Dictionary<string, LocalizedText> IdentityModes = new()
     {
@@ -91,11 +106,18 @@ public sealed class ComplaintFormService(ITenantContext tenant, ITenantConfigura
     }
 }
 
-/// <summary>Public and assisted complaint intake: validation, classification, reference generation and workflow start.</summary>
+/// <summary>
+/// Public and assisted complaint intake: validation, classification, reference generation and workflow start. The service
+/// (complaint type) decides which texts are asked, the contact rule, the identity modes, the routing field and the
+/// escalation path. Files are uploaded beforehand (staged) and claimed here in the same unit of work, so required
+/// documents are checked by the server and a case never exists without them.
+/// </summary>
 public sealed class ComplaintSubmissionService(
     ITenantContext tenant, ITenantDbContext db, ITenantConfigurationProvider configs, LabelsFactory labelsFactory,
     IUserContextAccessor users, FieldValidator fieldValidator, NumberGenerator numbers, NotificationDispatcher notifications,
-    IdempotencyService idempotency, AuditService audit, ITokenService tokens, PlatformConfiguration platform, ICurrentUser currentUser, IClock clock)
+    IdempotencyService idempotency, AuditService audit, ITokenService tokens, PlatformConfiguration platform, ICurrentUser currentUser, IClock clock,
+    StagedUploadService uploads, EscalationService escalations, PublicTrackingService tracking, DocumentService documents,
+    SubmissionDraftService drafts, ILogger<ComplaintSubmissionService> logger)
 {
     private const string TrackingAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -115,7 +137,7 @@ public sealed class ComplaintSubmissionService(
 
         var errors = new List<FieldError>();
         var type = config.ComplaintType(s.ComplaintType);
-        if (type is not { Active: true }) errors.Add(l.Error("complaintType", type is null && string.IsNullOrEmpty(s.ComplaintType) ? "required" : "invalidOption"));
+        if (type is not { Active: true }) { errors.Add(l.Error("complaintType", type is null && string.IsNullOrEmpty(s.ComplaintType) ? "required" : "invalidOption")); type = null; }
         var category = config.Category(s.Category);
         if (category is not { Active: true } || (type is not null && category.ComplaintType != type.Code))
         { errors.Add(l.Error("category", string.IsNullOrEmpty(s.Category) ? "required" : "invalidOption")); category = null; }
@@ -128,23 +150,20 @@ public sealed class ComplaintSubmissionService(
             else subcategory = s.Subcategory;
         }
 
-        var confidentiality = s.Confidentiality switch
-        {
-            "public" => Confidentiality.Public,
-            "confidential" when config.Feature("confidentialSubmission") => Confidentiality.Confidential,
-            "anonymous" when config.Feature("anonymousSubmission") => Confidentiality.Anonymous,
-            _ => (Confidentiality?)null
-        };
+        var allowedModes = type is null ? ComplaintTypeDef.IdentityModeCodes.ToList() : ComplaintFormService.AllowedIdentityModes(type, config);
+        Confidentiality? confidentiality = s.Confidentiality is { } mode && allowedModes.Contains(mode)
+            ? mode switch { "confidential" => Confidentiality.Confidential, "anonymous" => Confidentiality.Anonymous, _ => Confidentiality.Public }
+            : null;
         if (confidentiality is null) errors.Add(l.Error("confidentiality", string.IsNullOrEmpty(s.Confidentiality) ? "required" : "invalidOption"));
 
         var subject = FieldValidator.Sanitize(s.Subject ?? "", multiline: false);
         var description = FieldValidator.Sanitize(s.Description ?? "", multiline: true);
-        CheckLength("subject", subject, config.ComplaintCategories.Subject, l, errors);
-        CheckLength("description", description, config.ComplaintCategories.Description, l, errors);
+        CheckText("subject", subject, config.ComplaintCategories.Subject, type?.SubjectMode ?? "required", l, errors);
+        CheckText("description", description, config.ComplaintCategories.Description, type?.DescriptionMode ?? "required", l, errors);
 
         Complainant? complainant = null;
         if (confidentiality is not Confidentiality.Anonymous)
-            complainant = ValidateComplainant(s.Complainant, config, l, errors, requireContact: !staff);
+            complainant = ValidateComplainant(s.Complainant, config, l, errors, staff ? null : type?.ContactRule ?? "phone-or-email");
 
         string? channel = null;
         if (staff && !string.IsNullOrEmpty(s.IntakeChannel))
@@ -154,18 +173,70 @@ public sealed class ComplaintSubmissionService(
         }
         else if (!staff && config.ListItem("intake-channel", "web") is not null) channel = "web";
 
+        // Escalation of a decided earlier-tier case: proven by its reference number and tracking code.
+        EscalationPlan? plan = null;
+        if (s.Escalation is { } esc && (!string.IsNullOrWhiteSpace(esc.ReferenceNumber) || !string.IsNullOrWhiteSpace(esc.TrackingCode)))
+        {
+            Complaint? parent = null;
+            TenantConfiguration? parentConfig = null;
+            try { (parent, parentConfig) = await tracking.FindAsync(esc.ReferenceNumber, esc.TrackingCode, ct); }
+            catch (NotFoundException) { errors.Add(l.Error("escalation", "escalation.notAvailable")); }
+            if (parent is not null && type is not null)
+            {
+                var check = await escalations.CheckAsync(parent, config, parentConfig!, ct);
+                if (check.Target is null) errors.Add(l.Error("escalation", "escalation.notAvailable"));
+                else if (check.Target.Code != type.Code) errors.Add(l.Error("complaintType", "escalation.wrongService"));
+                else if (check.Reason is not null) errors.Add(l.Error("escalation", check.Reason));
+                else plan = await escalations.PlanAsync(parent, type, check.Decision, config, ct);
+            }
+        }
+
         Dictionary<string, object?> values = [];
+        var fileFields = new List<FieldDef>();
         if (category is not null)
         {
             var audience = staff ? "staff" : "public";
+            var autoFilled = plan?.AutoFilledFields ?? new HashSet<string>();
+            var input = s.Fields ?? [];
+            // A document slot the earlier case fills automatically is not required from the applicant.
             var fields = config.ComplaintCategories.CommonFields.Concat(category.Fields)
-                .Where(f => f.Audience == "all" || f.Audience == audience).ToList();
+                .Where(f => f.Audience == "all" || f.Audience == audience)
+                .Select(f => f.Type == "file" && f.Required && autoFilled.Contains(f.Key) && !input.ContainsKey(f.Key) ? f.WithRequired(false) : f)
+                .ToList();
             object? Extra(string path) => path switch
             {
                 "subcategory" => subcategory, "category" => category.Code, "complaintType" => category.ComplaintType,
                 "confidentiality" => s.Confidentiality, "intakeChannel" => channel, _ => null
             };
-            values = await fieldValidator.ValidateAsync(fields, s.Fields ?? [], l, "fields.", "fields.", Extra, errors, ct);
+            values = await fieldValidator.ValidateAsync(fields, input, l, "fields.", "fields.", Extra, errors, ct);
+            fileFields = fields.Where(f => f.Type == "file" && values.ContainsKey(f.Key)).ToList();
+        }
+
+        // Files: every token must refer to a file uploaded for this application and not yet used.
+        var policy = UploadPolicies.For(platform, config);
+        var attachments = s.Attachments ?? [];
+        if (attachments.Count > 0 && type is { AdditionalEvidence: false }) errors.Add(l.Error("attachments", "invalidValue"));
+        var allTokens = fileFields.SelectMany(f => (List<string>)values[f.Key]!).Concat(attachments.Select(a => a.Upload ?? "")).ToList();
+        var staged = allTokens.Count == 0 ? new Dictionary<string, StagedUpload>() : await uploads.FindAsync(allTokens.Where(t => t.Length > 0), ct);
+        foreach (var f in fileFields)
+            if (((List<string>)values[f.Key]!).Any(t => !staged.ContainsKey(t))) errors.Add(l.Error($"fields.{f.Key}", "uploadExpired"));
+        for (var i = 0; i < attachments.Count; i++)
+        {
+            var a = attachments[i];
+            if (a.Upload is null || !staged.ContainsKey(a.Upload)) errors.Add(l.Error($"attachments[{i}]", "uploadExpired"));
+            if (config.ListItem("evidence-type", a.EvidenceType) is not { Active: true }) errors.Add(l.Error($"attachments[{i}].evidenceType", string.IsNullOrEmpty(a.EvidenceType) ? "required" : "invalidOption"));
+            if (a.Description is { Length: > 1000 }) errors.Add(l.Error($"attachments[{i}].description", "maxLength", new Dictionary<string, object?> { ["max"] = 1000 }));
+        }
+        if (allTokens.Count > policy.MaxFilesPerSubmission) errors.Add(l.Error("attachments", "tooManyFiles", new Dictionary<string, object?> { ["max"] = policy.MaxFilesPerSubmission }));
+
+        // Documents the category requires (e.g. a copy of the contested decision), from any slot or general attachment.
+        if (category is not null)
+        {
+            var present = fileFields.Select(f => f.EvidenceType).Concat(attachments.Select(a => a.EvidenceType))
+                .Concat((plan?.AutoFilledFields ?? new HashSet<string>()).Select(k => EscalationService.FieldsOf(config, category.ComplaintType).FirstOrDefault(f => f.Key == k)?.EvidenceType))
+                .Where(x => x is not null).ToHashSet();
+            foreach (var required in category.RequiredAttachments.Where(r => !present.Contains(r)))
+                errors.Add(l.Error("attachments", "attachmentRequired", new Dictionary<string, object?> { ["type"] = l.ListItem("evidence-type", required)?.Label ?? required }));
         }
         if (errors.Count > 0) throw new ValidationFailedException(errors, l.Message("validationFailed"));
 
@@ -183,47 +254,87 @@ public sealed class ComplaintSubmissionService(
         var stage = workflow.Stage(workflow.InitialStage)!;
         var priority = DeterminePriority(config, category!, values);
         var trackingCode = NewTrackingCode();
+        var routingUnit = type.RoutingField is { } rf && values.GetValueOrDefault(rf) is string unitCode && config.Unit(unitCode) is { Active: true }
+            ? unitCode : category!.RoutingUnit;
+        if (type.SubjectMode == "hidden" || subject.Length == 0) subject = ComposeSubject(config, type, values);
+        var actorName = user?.FullName ?? complainant?.FullName ?? l.Message("anonymous");
 
+        Complaint complaint;
+        ComplaintSubmissionResult result;
         for (var attempt = 1; ; attempt++)
         {
             try
             {
                 var now = clock.UtcNow;
                 var reference = await numbers.NextAsync(config, config.Tenant.ReferenceNumber, "complaint", category!.ReferenceCode, ct);
-                var complaint = new Complaint
+                complaint = new Complaint
                 {
                     ReferenceNumber = reference,
                     TrackingCodeHash = HashTrackingCode(tenant.TenantId!, reference, trackingCode),
                     ComplaintTypeCode = type.Code, CategoryCode = category.Code, SubcategoryCode = subcategory,
                     PriorityCode = priority, Subject = subject, Description = description,
                     Confidentiality = confidentiality!.Value, Complainant = complainant,
-                    FieldsJson = JsonSerializer.Serialize(values, JsonDefaults.Options),
-                    IntakeChannel = channel, RoutingUnitCode = category.RoutingUnit,
+                    IntakeChannel = channel, RoutingUnitCode = routingUnit,
                     ConfigurationVersionId = config.VersionId, WorkflowCode = workflow.Code,
                     StageCode = stage.Code, StatusCode = stage.Status, StageEnteredAt = now,
-                    SubmittedAt = now, LastUpdatedAt = now, CreatedByUserId = user?.UserId
+                    SubmittedAt = now, LastUpdatedAt = now, CreatedByUserId = user?.UserId, ParentComplaintId = plan?.Parent.Id
                 };
-                await DetectDuplicateAsync(config, complaint, values, ct);
                 db.Complaints.Add(complaint);
+
+                // Claim the staged files: document slots keep the evidence ids as their value.
+                var stored = new Dictionary<string, object?>(values);
+                var attached = 0;
+                foreach (var f in fileFields)
+                {
+                    var ids = new List<string>();
+                    foreach (var token in (List<string>)values[f.Key]!)
+                    {
+                        ids.Add(uploads.Claim(complaint, staged[token], f.EvidenceType!, f.Key, null, user?.UserId, actorName, now).Id.ToString());
+                        attached++;
+                    }
+                    stored[f.Key] = ids;
+                }
+                foreach (var a in attachments)
+                {
+                    var desc = a.Description is null ? null : FieldValidator.Sanitize(a.Description, multiline: true);
+                    uploads.Claim(complaint, staged[a.Upload!], a.EvidenceType!, null, string.IsNullOrWhiteSpace(desc) ? null : desc, user?.UserId, actorName, now);
+                    attached++;
+                }
+                if (plan is not null)
+                {
+                    var carried = await escalations.AttachAsync(complaint, plan, config, fileFields.Select(f => f.Key).ToHashSet(), l, now, ct);
+                    foreach (var (key, ids) in carried) { stored[key] = ids.Select(x => x.ToString()).ToList(); attached += ids.Count; }
+                    db.CaseEvents.Add(new CaseEvent
+                    {
+                        ComplaintId = plan.Parent.Id, Kind = CaseEventKind.System, ActionCode = "escalated", ActorName = actorName,
+                        OccurredAt = now, Remarks = reference, IsPublic = true
+                    });
+                    audit.Record("complaint.escalated", "Complaint", plan.Parent.Id.ToString(), new { from = plan.Parent.ReferenceNumber, to = reference },
+                        user?.UserId, user?.UserName ?? "public");
+                }
+                complaint.FieldsJson = JsonSerializer.Serialize(stored, JsonDefaults.Options);
+
+                await DetectDuplicateAsync(config, complaint, values, ct);
                 var task = StageTasks.Create(complaint, stage, config, now);
                 if (task is not null) db.Tasks.Add(task);
                 complaint.DueAt = task?.DueAt;
                 db.CaseEvents.Add(new CaseEvent
                 {
                     ComplaintId = complaint.Id, Kind = CaseEventKind.Submission, ActionCode = "submission", ToStage = stage.Code,
-                    ActorUserId = user?.UserId, ActorName = user?.FullName ?? complainant?.FullName ?? l.Message("anonymous"),
-                    OccurredAt = now, IsPublic = true
+                    ActorUserId = user?.UserId, ActorName = actorName, OccurredAt = now, IsPublic = true,
+                    Remarks = plan is null ? null : plan.Parent.ReferenceNumber
                 });
                 audit.Record(staff ? "complaint.registered-assisted" : "complaint.submitted", "Complaint", complaint.Id.ToString(),
-                    new { reference, category = category.Code, channel }, user?.UserId, user?.UserName ?? "public");
+                    new { reference, category = category.Code, channel, routingUnit, parent = plan?.Parent.ReferenceNumber, files = attached }, user?.UserId, user?.UserName ?? "public");
                 await notifications.RaiseAsync("complaint-submitted", complaint, config, new NotificationContext { TrackingCode = trackingCode }, ct);
 
                 var uploadToken = staff ? null
                     : tokens.CreateUploadToken(tenant.TenantId!, complaint.Id, now.AddMinutes(platform.Security.PublicUploadTokenMinutes));
-                var result = new ComplaintSubmissionResult(complaint.Id, reference, trackingCode, l.Status(complaint.StatusCode), now, uploadToken, complaint.IsPossibleDuplicate);
+                result = new ComplaintSubmissionResult(complaint.Id, reference, trackingCode, l.Status(complaint.StatusCode), now, uploadToken,
+                    complaint.IsPossibleDuplicate, type.ReceiptTemplate is not null && config.IsModuleEnabled("documents"), plan?.Parent.ReferenceNumber, attached);
                 idempotency.Record(idempotencyKey, "complaint.submit", user?.UserId, result with { UploadToken = null });
                 await db.SaveChangesAsync(ct);
-                return result;
+                break;
             }
             catch (DbUpdateException) when (attempt < 4)
             {
@@ -231,16 +342,57 @@ public sealed class ComplaintSubmissionService(
                 db.ClearChanges();
             }
         }
+
+        // After the case is safely stored: the receipt, and the draft it came from is no longer needed.
+        var receipt = await IssueReceiptAsync(complaint, type, config, actorName, ct);
+        try { await drafts.ConsumeAsync(s.Draft, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogWarning(ex, "The draft of {Reference} could not be removed.", complaint.ReferenceNumber); }
+        return result with { HasReceipt = receipt };
     }
 
-    private static void CheckLength(string field, string value, LengthRule rule, Labels l, List<FieldError> errors)
+    /// <summary>Issues the registration receipt configured for the service. A rendering failure does not undo the submission.</summary>
+    private async Task<bool> IssueReceiptAsync(Complaint complaint, ComplaintTypeDef type, TenantConfiguration config, string actorName, CancellationToken ct)
     {
-        if (value.Length == 0) errors.Add(l.Error(field, "required"));
+        if (type.ReceiptTemplate is null || !config.IsModuleEnabled("documents")) return false;
+        var template = config.DocumentTemplates.Templates.FirstOrDefault(t => t.Code == type.ReceiptTemplate);
+        if (template is null) return false;
+        try
+        {
+            await documents.IssueForAsync(complaint, template, config, null, null, actorName, null, ct);
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "The registration receipt for {Reference} could not be issued.", complaint.ReferenceNumber);
+            db.ClearChanges();
+            return false;
+        }
+    }
+
+    /// <summary>The subject of a service that does not ask for one: the service name and the chosen summary.</summary>
+    private static string ComposeSubject(TenantConfiguration config, ComplaintTypeDef type, Dictionary<string, object?> values)
+    {
+        var chain = config.LanguageChain(config.Tenant.DefaultLanguage);
+        var text = LocalizedTextResolver.Resolve(type.Label, chain);
+        if (type.SummaryField is { } key && values.GetValueOrDefault(key) is string code)
+        {
+            var field = config.ComplaintCategories.CommonFields.Concat(config.ComplaintCategories.Categories.SelectMany(c => c.Fields)).FirstOrDefault(f => f.Key == key);
+            if (field?.Options?.List is { } list && config.ListItem(list, code) is { } item) text = $"{text} — {LocalizedTextResolver.Resolve(item.Label, chain)}";
+        }
+        return text.Length > 200 ? text[..200] : text;
+    }
+
+    private static void CheckText(string field, string value, LengthRule rule, string mode, Labels l, List<FieldError> errors)
+    {
+        if (mode == "hidden") return;
+        if (value.Length == 0) { if (mode == "required") errors.Add(l.Error(field, "required")); }
         else if (value.Length < rule.MinLength) errors.Add(l.Error(field, "minLength", new Dictionary<string, object?> { ["min"] = rule.MinLength }));
         else if (value.Length > rule.MaxLength) errors.Add(l.Error(field, "maxLength", new Dictionary<string, object?> { ["max"] = rule.MaxLength }));
     }
 
-    private static Complainant? ValidateComplainant(ComplainantInput? input, TenantConfiguration config, Labels l, List<FieldError> errors, bool requireContact)
+    /// <summary>Applicant identity and contact. <paramref name="contactRule"/> is null for assisted (walk-in) registration.</summary>
+    private static Complainant? ValidateComplainant(ComplainantInput? input, TenantConfiguration config, Labels l, List<FieldError> errors, string? contactRule)
     {
         var name = FieldValidator.Sanitize(input?.FullName ?? "", multiline: false);
         var phone = FieldValidator.Sanitize(input?.Phone ?? "", multiline: false);
@@ -250,8 +402,12 @@ public sealed class ComplaintSubmissionService(
         else if (name.Length > 200) errors.Add(l.Error("complainant.fullName", "maxLength", new Dictionary<string, object?> { ["max"] = 200 }));
         if (phone.Length > 0 && !FieldValidator.IsPhone(phone)) errors.Add(l.Error("complainant.phone", "invalidPhone"));
         if (email.Length > 0 && !FieldValidator.IsEmail(email)) errors.Add(l.Error("complainant.email", "invalidEmail"));
-        // Online complainants must be reachable; walk-in (assisted) registration may record no contact details.
-        if (requireContact && phone.Length == 0 && email.Length == 0) errors.Add(l.Error("complainant.phone", "contactRequired"));
+        switch (contactRule)
+        {
+            case "phone-or-email" when phone.Length == 0 && email.Length == 0: errors.Add(l.Error("complainant.phone", "contactRequired")); break;
+            case "phone" or "phone-and-email" when phone.Length == 0: errors.Add(l.Error("complainant.phone", "phoneRequired")); break;
+        }
+        if (contactRule is "email" or "phone-and-email" && email.Length == 0) errors.Add(l.Error("complainant.email", "emailRequired"));
         var language = input?.PreferredLanguage is { } lang && config.Tenant.SupportedLanguages.Contains(lang) ? lang : null;
         if (input?.PreferredLanguage is not null && language is null) errors.Add(l.Error("complainant.preferredLanguage", "invalidOption"));
         return new Complainant { FullName = name, Phone = phone.Length > 0 ? phone : null, Email = email.Length > 0 ? email : null, PreferredLanguage = language ?? l.Language };

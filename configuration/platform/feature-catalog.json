@@ -21,6 +21,8 @@
     {"code": "confidentialSubmission", "module": "public-portal"},
     {"code": "citizenRegistration", "module": "public-portal"},
     {"code": "publicTracking", "module": "public-portal"},
+    {"code": "submissionDrafts", "module": "public-portal"},
+    {"code": "serviceRating", "module": "public-portal"},
     {"code": "assistedRegistration", "module": "complaint-registry"},
     {"code": "duplicateDetection", "module": "complaint-registry"}
   ]

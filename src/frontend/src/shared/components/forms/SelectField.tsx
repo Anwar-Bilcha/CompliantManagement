@@ -41,6 +41,7 @@ export function SelectField({ def, value, onChange, aria, parentValue, parentLab
     list: source?.list ?? '',
     parent,
     role: source?.role,
+    unitTypes: source?.unitTypes,
     search: searchable ? debouncedSearch : undefined,
     scope: source?.public ? 'public' : lookupScope,
     enabled: !!source?.list && !def.staticOptions && !waitingForParent,

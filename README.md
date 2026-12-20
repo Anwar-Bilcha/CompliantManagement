@@ -2,7 +2,7 @@
 
 A customer-independent, multi-tenant grievance and complaint management platform: one .NET 10 backend and one React + TypeScript SPA/PWA serve every institution. Each tenant's identity, organization, categories, workflows, legal references, appeal and panel rules, roles, SLA calendars, notification texts, dashboards and branding come from a **versioned, validated configuration package**. Nothing customer-specific is in the code.
 
-The Harari People's National Regional State Office of the Attorney General is configured as the first tenant (`configuration/tenants/harari-ag`). A fictional second tenant (`demo-municipality`) with a completely different structure, workflow, language set, calendar and a **dedicated database** demonstrates customer independence.
+The Harari People's National Regional State Attorney General Bureau is configured as the first tenant (`configuration/tenants/harari-ag`), with its four-tier grievance service. A fictional second tenant (`demo-municipality`) with a completely different structure, workflow, language set, calendar and a **dedicated database** demonstrates customer independence.
 
 | Document | Content |
 |---|---|
@@ -14,7 +14,9 @@ The Harari People's National Regional State Office of the Attorney General is co
 | [docs/security-and-records.md](docs/security-and-records.md) | Two-step verification, tamper-evident audit, records retention and legal hold, verifiable letters, citizen accounts, evidence copies |
 | [docs/operations.md](docs/operations.md) | Running GCMP in production: container, settings, backups and restore, health checks, monitoring, scaling, key protection, incidents |
 | [docs/translations.md](docs/translations.md) | Translation workbooks: exporting texts for translators and importing their work (`scripts/translations.py`) |
+| [docs/harari-tiers.md](docs/harari-tiers.md) | Harari AG four-tier grievance service: how the Bureau's documents are implemented, assumptions to confirm, switching it on (`scripts/push-config-draft.ps1`) |
 | [docs/audit/GCMS_audit.html](docs/audit/GCMS_audit.html) | Build inspection report (15 December 2026) and the follow-up of its findings |
+| [docs/audit/AGSurvey.html](docs/audit/AGSurvey.html) | Harari AG documents vs. build survey (18 December 2026) and the implementation status of its findings |
 | [src/frontend/README.md](src/frontend/README.md) | Frontend structure and conventions |
 
 ## Repository layout

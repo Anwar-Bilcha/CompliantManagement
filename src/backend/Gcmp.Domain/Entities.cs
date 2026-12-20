@@ -291,6 +291,8 @@ public sealed class Complaint : TenantEntity
     public int AppealLevel { get; set; }
     public bool IsPossibleDuplicate { get; set; }
     public Guid? DuplicateOfId { get; set; }
+    /// <summary>The earlier-tier case this application escalates (a decided case of the previous service).</summary>
+    public Guid? ParentComplaintId { get; set; }
     public Guid? CreatedByUserId { get; set; }
     public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 
@@ -361,6 +363,8 @@ public sealed class EvidenceItem : TenantEntity
 {
     public Guid ComplaintId { get; set; }
     public string EvidenceTypeCode { get; set; } = "";
+    /// <summary>The form's file field (document slot) the file was attached to, if any.</summary>
+    public string? FieldKey { get; set; }
     public string FileName { get; set; } = "";
     public string ContentType { get; set; } = "";
     public long SizeBytes { get; set; }
@@ -572,6 +576,48 @@ public sealed class IssuedDocument : TenantEntity
     public DateTimeOffset? RevokedAt { get; set; }
     public string? RevokedBy { get; set; }
     public string? RevokedReason { get; set; }
+}
+
+/// <summary>
+/// A file uploaded before the application is submitted. The applicant holds an unguessable token for it (only its hash is
+/// stored); the submission claims it and turns it into evidence. Unclaimed uploads expire and are deleted.
+/// </summary>
+public sealed class StagedUpload : TenantEntity
+{
+    public string TokenHash { get; set; } = "";
+    public string FileName { get; set; } = "";
+    public string ContentType { get; set; } = "";
+    public long SizeBytes { get; set; }
+    public string Sha256 { get; set; } = "";
+    public string StoragePath { get; set; } = "";
+    public Guid? UploadedByUserId { get; set; }
+    public Guid? DraftId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+}
+
+/// <summary>An application saved part-way ("Save as draft"), resumed with its number and a secret resume code.</summary>
+public sealed class SubmissionDraft : TenantEntity
+{
+    public string DraftNumber { get; set; } = "";
+    public string ResumeCodeHash { get; set; } = "";
+    public string? ComplaintTypeCode { get; set; }
+    public string DataJson { get; set; } = "{}";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+}
+
+/// <summary>The applicant's rating of the service (1–5 stars), once after submission and once after the decision.</summary>
+public sealed class ServiceRating : TenantEntity
+{
+    public Guid ComplaintId { get; set; }
+    /// <summary>intake | decision</summary>
+    public string Stage { get; set; } = "";
+    public int Stars { get; set; }
+    public string? Comment { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 }
 
 /// <summary>A one-time code sent to an email address or phone number (citizen sign-in).</summary>

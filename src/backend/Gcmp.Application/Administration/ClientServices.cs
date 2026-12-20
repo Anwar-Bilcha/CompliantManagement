@@ -17,7 +17,8 @@ public sealed record ContactInfo(string? Address, string? Phone, string? Email, 
 public sealed record BrandingInfo(
     string? LogoUrl, string? FaviconUrl, string PrimaryColor, string SecondaryColor, string AccentColor, string? FontFamily,
     string HeaderTitle, string? HeaderSubtitle, string? FooterText, string? LoginTitle, string? LoginMessage, ContactInfo Contact);
-public sealed record PublicPortalInfo(bool Enabled, bool AnonymousSubmission, bool ConfidentialSubmission, bool CitizenRegistration, bool Tracking, string? IntroText);
+public sealed record PublicPortalInfo(bool Enabled, bool AnonymousSubmission, bool ConfidentialSubmission, bool CitizenRegistration, bool Tracking, string? IntroText,
+    bool Drafts = false, bool Rating = false);
 public sealed record PublicTenantProfile(
     string TenantId, string Name, string ShortName, string DefaultLanguage, IReadOnlyList<LanguageInfo> Languages, string Calendar, string Timezone,
     BrandingInfo Branding, PublicPortalInfo PublicPortal, IReadOnlyDictionary<string, string> Terminology, int ConfigurationVersion);
@@ -75,7 +76,8 @@ public sealed class ClientConfigurationService(
                 l.T(b.Header.Title), l.TOrNull(b.Header.Subtitle), l.TOrNull(b.Footer.Text), l.TOrNull(b.Login.Title), l.TOrNull(b.Login.Message),
                 new ContactInfo(l.TOrNull(b.Contact.Address), b.Contact.Phone, b.Contact.Email, b.Contact.Website)),
             new PublicPortalInfo(c.IsModuleEnabled("public-portal"), c.Feature("anonymousSubmission"), c.Feature("confidentialSubmission"),
-                c.Feature("citizenRegistration"), c.Feature("publicTracking"), l.TOrNull(c.Ui.PublicPortal.IntroText)),
+                c.Feature("citizenRegistration"), c.Feature("publicTracking"), l.TOrNull(c.Ui.PublicPortal.IntroText),
+                c.Feature("submissionDrafts"), c.Feature("serviceRating")),
             Terminology(c, l), c.VersionNumber);
     }
 

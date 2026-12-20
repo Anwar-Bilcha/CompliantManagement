@@ -67,6 +67,16 @@ export async function downloadFile(path: string, query?: QueryParams, onProgress
   saveBlob(blob, fileName);
 }
 
+/**
+ * Downloads a file returned by a POST (the public tracking page proves access with the reference number and tracking
+ * code in the body, so the secret never appears in a URL).
+ */
+export async function downloadPostedFile(path: string, body: unknown, fallbackName = 'document.pdf'): Promise<void> {
+  const response = await apiFetch(path, { method: 'POST', body, auth: false, headers: { Accept: '*/*' } });
+  const fileName = filenameFromDisposition(response.headers.get('Content-Disposition'), fallbackName);
+  saveBlob(await response.blob(), fileName);
+}
+
 /** Opens a protected file inline in a new tab (evidence preview) without exposing the token in a URL. */
 export async function openBlobInNewTab(path: string, query?: QueryParams): Promise<void> {
   const preview = window.open('', '_blank');

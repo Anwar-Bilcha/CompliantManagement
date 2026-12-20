@@ -18,6 +18,16 @@ public sealed class TenantSection
     public List<string> Hosts { get; set; } = [];
     public NumberFormatDef ReferenceNumber { get; set; } = new();
     public NumberFormatDef? DecisionNumber { get; set; }
+    /// <summary>Optional, stricter upload limits for this tenant. They can only tighten the platform limits.</summary>
+    public TenantUploadPolicyDef? Uploads { get; set; }
+}
+
+public sealed class TenantUploadPolicyDef
+{
+    public int? MaxFileSizeMb { get; set; }
+    public int? MaxFiles { get; set; }
+    /// <summary>A subset of the platform's allowed extensions (e.g. ".pdf"); null keeps the platform list.</summary>
+    public List<string>? AllowedExtensions { get; set; }
 }
 
 public sealed class NumberFormatDef
@@ -136,10 +146,23 @@ public sealed class ComplaintCategoriesSection
     public List<CategoryDef> Categories { get; set; } = [];
     public List<PriorityRuleDef> PriorityRules { get; set; } = [];
     public DuplicateDetectionDef DuplicateDetection { get; set; } = new();
+    /// <summary>Headings that group complaint-form fields, and the wizard step each group appears on.</summary>
+    public List<FieldGroupDef> FieldGroups { get; set; } = [];
 }
 
 public sealed class LengthRule { public int MinLength { get; set; } public int MaxLength { get; set; } }
 
+public sealed class FieldGroupDef
+{
+    public string Code { get; set; } = "";
+    public LocalizedText Label { get; set; } = new();
+    /// <summary>about | details | attachments</summary>
+    public string Step { get; set; } = "details";
+
+    public static readonly string[] Steps = ["about", "details", "attachments"];
+}
+
+/// <summary>A service the public can apply for (complaint type): its form rules, instructions and escalation path.</summary>
 public sealed class ComplaintTypeDef
 {
     public string Code { get; set; } = "";
@@ -147,6 +170,50 @@ public sealed class ComplaintTypeDef
     public LocalizedText? Description { get; set; }
     public string Workflow { get; set; } = "";
     public bool Active { get; set; } = true;
+    /// <summary>Position in a tiered grievance ladder (1 = first tier); informational.</summary>
+    public int? Tier { get; set; }
+    /// <summary>Instructions and eligibility rules shown before the form (one paragraph or bullet per line; lines starting with "- " are bullets).</summary>
+    public LocalizedText? Instructions { get; set; }
+    /// <summary>The applicant must confirm having read the instructions.</summary>
+    public bool AcknowledgeInstructions { get; set; }
+    /// <summary>required | optional | hidden</summary>
+    public string SubjectMode { get; set; } = "required";
+    /// <summary>required | optional | hidden</summary>
+    public string DescriptionMode { get; set; } = "required";
+    /// <summary>When the subject is hidden: the select field whose label is used to compose it.</summary>
+    public string? SummaryField { get; set; }
+    /// <summary>phone-or-email | phone | email | phone-and-email</summary>
+    public string ContactRule { get; set; } = "phone-or-email";
+    /// <summary>Identity modes offered (public, confidential, anonymous); null offers all that the tenant features allow.</summary>
+    public List<string>? IdentityModes { get; set; }
+    /// <summary>Field whose value (an organisational unit) becomes the routing unit instead of the category's.</summary>
+    public string? RoutingField { get; set; }
+    /// <summary>Offer the general "other documents" uploader in addition to the configured file fields.</summary>
+    public bool AdditionalEvidence { get; set; } = true;
+    /// <summary>Overrides the label of the applicant's name (e.g. "full name with grandfather's name").</summary>
+    public LocalizedText? NameLabel { get; set; }
+    /// <summary>Document template issued automatically at submission (registration receipt).</summary>
+    public string? ReceiptTemplate { get; set; }
+    /// <summary>How a decided case of an earlier service is escalated into this service.</summary>
+    public EscalationDef? Escalation { get; set; }
+
+    public static readonly string[] TextModes = ["required", "optional", "hidden"];
+    public static readonly string[] ContactRules = ["phone-or-email", "phone", "email", "phone-and-email"];
+    public static readonly string[] IdentityModeCodes = ["public", "confidential", "anonymous"];
+}
+
+public sealed class EscalationDef
+{
+    /// <summary>Complaint types whose decided cases may be escalated into this one.</summary>
+    public List<string> From { get; set; } = [];
+    /// <summary>Days after the earlier decision within which escalation is possible; null means no limit.</summary>
+    public int? DeadlineDays { get; set; }
+    /// <summary>The earlier case must have a decision.</summary>
+    public bool RequireDecision { get; set; } = true;
+    /// <summary>File field satisfied by the earlier case's issued decision letter (attached automatically).</summary>
+    public string? ParentDecisionField { get; set; }
+    /// <summary>Target field key → source: fields.&lt;key&gt;, files.&lt;key&gt;, decision.date, decision.number, case.referenceNumber.</summary>
+    public Dictionary<string, string> Prefill { get; set; } = new(StringComparer.Ordinal);
 }
 
 public sealed class CategoryDef
@@ -255,6 +322,8 @@ public sealed class TransitionDef
     public AppealEffectDef? Appeal { get; set; }
     public PanelEffectDef? Panel { get; set; }
     public bool ComplainantResponse { get; set; }
+    /// <summary>Document template issued automatically when the transition completes (e.g. the decision letter).</summary>
+    public string? IssueDocument { get; set; }
 
     public static readonly string[] Tones = ["primary", "secondary", "danger", "success"];
 }

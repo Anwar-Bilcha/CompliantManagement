@@ -22,6 +22,8 @@
     "citizenRegistration": false,
     "publicTracking": true,
     "assistedRegistration": true,
-    "duplicateDetection": true
+    "duplicateDetection": true,
+    "submissionDrafts": true,
+    "serviceRating": true
   }
 }

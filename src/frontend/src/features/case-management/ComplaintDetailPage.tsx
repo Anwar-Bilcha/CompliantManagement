@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../core/api/client';
-import type { ComplaintDetail, TimelineEntry } from '../../core/api/contracts';
+import type { CaseLink, ComplaintDetail, TimelineEntry } from '../../core/api/contracts';
 import { describeError } from '../../core/error-handling/errors';
 import { useFormatters } from '../../core/localization/format';
 import { Alert } from '../../design-system/components/Alert';
@@ -55,15 +55,37 @@ export function ComplaintDetailPage() {
     void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
+  const caseLink = (link: CaseLink) => (
+    <span className="cluster">
+      {link.accessible ? <Link to={`/complaints/${link.id}`}>{link.referenceNumber}</Link> : <span>{link.referenceNumber}</span>}
+      <span className="text-muted text-small">{link.complaintType.label}</span>
+      <StatusBadge status={link.status} />
+      {!link.accessible && <span className="text-muted text-small">{t('caseLinks.noAccess')}</span>}
+    </span>
+  );
+
   const overview = (
     <div className="stack-lg">
-      <DetailSection id="summary" title={t('detail.summary')}>
-        <p className="preline">{c.description}</p>
-      </DetailSection>
+      {c.description && (
+        <DetailSection id="summary" title={t('detail.summary')}>
+          <p className="preline">{c.description}</p>
+        </DetailSection>
+      )}
+      {(c.escalatedFrom || !!c.escalatedTo?.length) && (
+        <DetailSection id="tiers" title={t('caseLinks.title')}>
+          <KeyValueList
+            items={[
+              { key: 'from', term: t('caseLinks.escalatedFrom'), value: c.escalatedFrom ? caseLink(c.escalatedFrom) : null, hidden: !c.escalatedFrom },
+              { key: 'to', term: t('caseLinks.escalatedTo'), value: <span className="stack-sm">{(c.escalatedTo ?? []).map((l) => <span key={l.id}>{caseLink(l)}</span>)}</span>, hidden: !c.escalatedTo?.length },
+            ]}
+          />
+        </DetailSection>
+      )}
       <DetailSection id="key-info" title={t('detail.keyInformation')}>
         <KeyValueList
           items={[
             { key: 'type', term: t('detail.type'), value: c.complaintType.label },
+            { key: 'tier', term: t('caseLinks.tier'), value: c.tier ? t('caseLinks.tierValue', { tier: c.tier }) : null, hidden: !c.tier },
             { key: 'category', term: t('detail.category'), value: c.category.label },
             { key: 'subcategory', term: t('detail.subcategory'), value: c.subcategory?.label, hidden: !c.subcategory },
             { key: 'priority', term: t('detail.priority'), value: <PriorityBadge priority={c.priority} /> },
@@ -123,6 +145,16 @@ export function ComplaintDetailPage() {
           </ul>
         )}
       </DetailSection>
+      {!!c.ratings?.length && (
+        <DetailSection id="ratings" title={t('caseLinks.ratings')}>
+          <KeyValueList
+            items={c.ratings.map((r) => ({
+              key: r.stage, term: t(`caseLinks.ratingStage.${r.stage}`),
+              value: <span className="stack-sm"><span>{t('rating.stars', { count: r.stars })} · {fmt.date(r.ratedAt)}</span>{r.comment && <span className="preline">{r.comment}</span>}</span>,
+            }))}
+          />
+        </DetailSection>
+      )}
     </div>
   );
 

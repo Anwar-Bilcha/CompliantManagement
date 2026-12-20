@@ -106,6 +106,20 @@ public sealed class UploadPolicy
     public int MaxFileSizeMb { get; set; } = 20;
     public int MaxFilesPerSubmission { get; set; } = 10;
     public List<AllowedFileType> AllowedTypes { get; set; } = [];
+
+    /// <summary>The limits that apply to one tenant: the platform limits, tightened (never loosened) by the tenant's own.</summary>
+    public UploadPolicy EffectiveFor(TenantUploadPolicyDef? tenant)
+    {
+        if (tenant is null) return this;
+        return new UploadPolicy
+        {
+            MaxFileSizeMb = tenant.MaxFileSizeMb is { } size && size > 0 ? Math.Min(size, MaxFileSizeMb) : MaxFileSizeMb,
+            MaxFilesPerSubmission = tenant.MaxFiles is { } files && files > 0 ? Math.Min(files, MaxFilesPerSubmission) : MaxFilesPerSubmission,
+            AllowedTypes = tenant.AllowedExtensions is { Count: > 0 } extensions
+                ? AllowedTypes.Where(t => extensions.Contains(t.Extension, StringComparer.OrdinalIgnoreCase)).ToList()
+                : AllowedTypes
+        };
+    }
 }
 
 public sealed class AllowedFileType

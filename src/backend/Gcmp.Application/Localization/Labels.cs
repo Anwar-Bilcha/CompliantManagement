@@ -59,7 +59,11 @@ public sealed class Labels(TenantConfiguration config, string language)
     public FieldDefinitionDto Field(FieldDef f) => new(
         f.Key, f.Type, T(f.Label), TOrNull(f.Help), TOrNull(f.Placeholder), f.Required,
         f.MinLength, f.MaxLength, f.Min, f.Max, f.Pattern, TOrNull(f.PatternMessage),
-        f.Options is null ? null : new FieldOptionsDto(f.Options.List, f.Options.DependsOn, f.Options.Role, f.Options.Searchable),
+        f.Options is null ? null : new FieldOptionsDto(f.Options.List, f.Options.DependsOn, f.Options.Role, f.Options.Searchable, f.Options.UnitTypes),
         f.VisibleWhen,
-        f.Validation is null ? null : new FieldValidationDto(f.Validation.NotAfter, f.Validation.NotBefore, f.Validation.MinItems, f.Validation.MaxItems));
+        f.Validation is null ? null : new FieldValidationDto(f.Validation.NotAfter, f.Validation.NotBefore, f.Validation.MinItems, f.Validation.MaxItems),
+        f.Group, f.EvidenceType, f.Multiple, f.Type == "file" ? FileFieldLimit(f) : f.MaxFiles);
+
+    /// <summary>How many files a file field accepts.</summary>
+    public static int FileFieldLimit(FieldDef f) => f.Multiple ? f.MaxFiles ?? 10 : 1;
 }

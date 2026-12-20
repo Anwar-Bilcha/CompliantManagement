@@ -167,6 +167,20 @@ public sealed class SlaMonitorWorker(IServiceScopeFactory scopes, ILogger<SlaMon
     }
 }
 
+/// <summary>Deletes files uploaded for applications that were never submitted, and expired drafts, every hour.</summary>
+public sealed class StagingCleanupWorker(IServiceScopeFactory scopes, ILogger<StagingCleanupWorker> logger)
+    : TenantWorker(scopes, logger, TimeSpan.FromHours(1))
+{
+    private readonly ILogger _logger = logger;
+
+    protected override async Task RunForTenantAsync(IServiceProvider services, string tenantId, CancellationToken ct)
+    {
+        var (uploads, drafts) = await services.GetRequiredService<Gcmp.Application.Complaints.StagedUploadService>().CleanupAsync(ct);
+        if (uploads + drafts > 0)
+            _logger.LogInformation("Clean-up for {Tenant}: {Uploads} unused uploads and {Drafts} expired drafts deleted.", tenantId, uploads, drafts);
+    }
+}
+
 /// <summary>Applies the records retention policy (archive, evidence purge, disposal proposals, audit purge) every six hours.</summary>
 public sealed class RetentionWorker(IServiceScopeFactory scopes, ILogger<RetentionWorker> logger)
     : TenantWorker(scopes, logger, TimeSpan.FromHours(6))

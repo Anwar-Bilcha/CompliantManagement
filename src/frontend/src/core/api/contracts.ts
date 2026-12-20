@@ -46,7 +46,7 @@ export type RuleCondition =
   | { not: RuleCondition }
   | { field: string; op: RuleOperator; value?: unknown };
 
-export interface FieldOptionsSource { list: string; dependsOn?: string | null; role?: string | null; searchable?: boolean }
+export interface FieldOptionsSource { list: string; dependsOn?: string | null; role?: string | null; searchable?: boolean; unitTypes?: string[] | null }
 
 export interface FieldDefinition {
   key: string;
@@ -64,6 +64,12 @@ export interface FieldDefinition {
   options?: FieldOptionsSource | null;
   visibleWhen?: RuleCondition | null;
   validation?: { notAfter?: string | null; notBefore?: string | null; minItems?: number | null; maxItems?: number | null } | null;
+  /** Complaint forms: the configured field group (heading and wizard step). */
+  group?: string | null;
+  /** File fields (document slots): the evidence type given to the files, and how many files the slot takes. */
+  evidenceType?: string | null;
+  multiple?: boolean;
+  maxFiles?: number | null;
 }
 
 // ---------- Public ----------
@@ -91,7 +97,13 @@ export interface PublicTenantProfile {
     loginMessage: string | null;
     contact: { address: string | null; phone: string | null; email: string | null; website: string | null };
   };
-  publicPortal: { enabled: boolean; anonymousSubmission: boolean; confidentialSubmission: boolean; citizenRegistration: boolean; tracking: boolean; introText: string | null };
+  publicPortal: {
+    enabled: boolean; anonymousSubmission: boolean; confidentialSubmission: boolean; citizenRegistration: boolean; tracking: boolean; introText: string | null;
+    /** "Save as draft" is offered on the application form. */
+    drafts?: boolean;
+    /** Applicants can rate the service (1–5 stars). */
+    rating?: boolean;
+  };
   terminology: Record<string, string>;
   configurationVersion: number;
 }
@@ -108,8 +120,28 @@ export interface CategoryDefinition {
 
 export interface UploadPolicy { allowedExtensions: string[]; maxFileSizeMb: number; maxFiles: number }
 
+export type TextMode = 'required' | 'optional' | 'hidden';
+export type ContactRule = 'phone-or-email' | 'phone' | 'email' | 'phone-and-email';
+
+/** A service the public applies for (complaint type), with its form rules. Reads as an Option. */
+export interface ComplaintTypeDefinition extends Option {
+  tier: number | null;
+  /** Instructions and eligibility rules shown before the form; lines starting with "- " are bullets. */
+  instructions: string | null;
+  acknowledgeInstructions: boolean;
+  subjectMode: TextMode;
+  descriptionMode: TextMode;
+  contactRule: ContactRule;
+  identityModes: Confidentiality[];
+  additionalEvidence: boolean;
+  nameLabel: string | null;
+  escalatesFrom: CodeLabel[];
+}
+
+export interface FieldGroup { code: string; label: string; step: 'about' | 'details' | 'attachments' }
+
 export interface ComplaintFormDefinition {
-  complaintTypes: Option[];
+  complaintTypes: ComplaintTypeDefinition[];
   categories: CategoryDefinition[];
   commonFields: FieldDefinition[];
   confidentialityOptions: Option[];
@@ -118,9 +150,15 @@ export interface ComplaintFormDefinition {
   upload: UploadPolicy;
   evidenceTypes: Option[];
   intakeChannels: Option[] | null;
+  fieldGroups: FieldGroup[];
+  /** "Save as draft" is available (public portal). */
+  drafts: boolean;
 }
 
 export type Confidentiality = 'public' | 'confidential' | 'anonymous';
+
+/** A file uploaded before submission; the token is what the submission (or a draft) refers to. */
+export interface StagedUpload { token: string; fileName: string; contentType: string; sizeBytes: number; expiresAt: string }
 
 export interface ComplaintSubmission {
   complaintType: string;
@@ -132,6 +170,12 @@ export interface ComplaintSubmission {
   fields: Record<string, unknown>;
   complainant?: { fullName: string; phone?: string | null; email?: string | null; preferredLanguage?: string | null } | null;
   intakeChannel?: string | null;
+  /** General documents (staged uploads), in addition to the files in document slots. */
+  attachments?: { upload: string; evidenceType: string; description?: string | null }[];
+  /** The decided earlier-tier case this application escalates. */
+  escalation?: { referenceNumber: string; trackingCode: string } | null;
+  /** The draft this application was completed from (removed after submission). */
+  draft?: { draftNumber: string; resumeCode: string } | null;
 }
 
 export interface ComplaintSubmissionResult {
@@ -142,7 +186,27 @@ export interface ComplaintSubmissionResult {
   submittedAt: string;
   uploadToken: string | null;
   possibleDuplicate: boolean;
+  hasReceipt?: boolean;
+  escalatedFrom?: string | null;
+  attachedFiles?: number;
 }
+
+export interface DraftSaveResult { draftNumber: string; resumeCode: string | null; expiresAt: string; codeSent: boolean }
+export interface DraftContent<T = unknown> { draftNumber: string; complaintType: string | null; data: T; expiresAt: string }
+
+export interface EscalationPrefill {
+  parentReference: string;
+  target: CodeLabel;
+  decisionNumber: string | null;
+  decisionDate: string | null;
+  fields: Record<string, unknown>;
+  complainant: { fullName: string | null; phone: string | null; email: string | null; preferredLanguage: string | null } | null;
+  confidentiality: Confidentiality;
+  autoAttachedFields: string[];
+}
+
+export interface ServiceRating { stage: 'intake' | 'decision'; stars: number; comment: string | null; ratedAt: string }
+export interface PublicDocument { id: string; title: string; issuedAt: string; verificationCode: string }
 
 export interface PublicTrackingResult {
   referenceNumber: string;
@@ -155,6 +219,20 @@ export interface PublicTrackingResult {
   requestedInformation: string | null;
   timeline: { at: string; label: string }[];
   decision: { number: string; type: string; decidedAt: string } | null;
+  service?: string | null;
+  tier?: number | null;
+  /** Issued receipt and decision letters the applicant can download. */
+  documents?: PublicDocument[] | null;
+  /** Taking the case to the next tier: available now, or why not. */
+  escalation?: { available: boolean; reason: string | null; target: CodeLabel; deadline: string | null } | null;
+  escalatedFrom?: string | null;
+  escalatedTo?: string | null;
+  /** Stages the applicant may (still) rate: intake, and decision once issued. Null when rating is off. */
+  ratingStages?: ('intake' | 'decision')[] | null;
+  ratings?: ServiceRating[] | null;
+  canUpload?: boolean;
+  upload?: UploadPolicy | null;
+  evidenceTypes?: Option[] | null;
 }
 
 // ---------- Auth ----------
@@ -315,7 +393,15 @@ export interface ComplaintDetail {
   decisions: { id: string; number: string; type: CodeLabel; summary: string; decidedAt: string; decidedBy: string; appealLevel: number }[];
   workflow: WorkflowState;
   capabilities: { canAddNote: boolean; canAddInternalNote: boolean; canUploadEvidence: boolean; canViewEvidence: boolean };
+  /** Tier of the service in a grievance ladder. */
+  tier?: number | null;
+  /** The earlier-tier case this one escalates, and the later cases that escalate it. */
+  escalatedFrom?: CaseLink | null;
+  escalatedTo?: CaseLink[] | null;
+  ratings?: ServiceRating[] | null;
 }
+
+export interface CaseLink { id: string; referenceNumber: string; complaintType: CodeLabel; status: StatusRef; accessible: boolean }
 
 export interface ChecklistAnswer { answer: string; comment?: string | null }
 

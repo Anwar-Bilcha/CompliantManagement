@@ -109,36 +109,24 @@ public sealed class EvidenceService(
         var config = await configs.GetActiveAsync(tenant.TenantId!, ct);
         if (!config.IsModuleEnabled("evidence")) throw new NotFoundException();
         var l = labelsFactory.For(config);
-        var policy = platform.Security.Uploads;
+        var policy = UploadPolicies.For(platform, config);
         var errors = new List<FieldError>();
         if (config.ListItem("evidence-type", evidenceType) is not { Active: true }) errors.Add(l.Error("evidenceType", string.IsNullOrEmpty(evidenceType) ? "required" : "invalidOption"));
         var desc = description is null ? null : FieldValidator.Sanitize(description, multiline: true);
         if (desc is { Length: > 1000 }) errors.Add(l.Error("description", "maxLength", new Dictionary<string, object?> { ["max"] = 1000 }));
-
-        var safeName = SafeFileName(file.FileName);
-        var extension = Path.GetExtension(safeName).ToLowerInvariant();
-        var type = policy.AllowedTypes.FirstOrDefault(t => t.Extension == extension);
-        if (type is null) errors.Add(l.Error("file", "invalidFile"));
-        else if (file.Length <= 0 || file.Length > policy.MaxFileSizeMb * 1024L * 1024L)
-            errors.Add(l.Error("file", "fileTooLarge", new Dictionary<string, object?> { ["max"] = policy.MaxFileSizeMb }));
         if (errors.Count > 0) throw new ValidationFailedException(errors, l.Message("validationFailed"));
 
-        await using var buffer = new MemoryStream();
-        await using (var source = file.OpenReadStream()) await source.CopyToAsync(buffer, ct);
-        var bytes = buffer.ToArray();
-        if (!MatchesSignature(bytes, type!))
-            throw new ValidationFailedException([l.Error("file", "fileContent")], l.Message("validationFailed"));
-
-        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-        buffer.Position = 0;
-        var path = await storage.SaveAsync(tenant.TenantId!, "evidence", buffer, extension, ct);
+        var inspected = await UploadInspector.InspectAsync(file, policy, l, ct);
+        var path = await storage.SaveAsync(tenant.TenantId!, "evidence", new MemoryStream(inspected.Bytes), inspected.Extension, ct);
         var now = clock.UtcNow;
         var item = new EvidenceItem
         {
-            ComplaintId = complaint.Id, EvidenceTypeCode = evidenceType!, FileName = safeName, ContentType = type!.ContentType,
-            SizeBytes = bytes.LongLength, Sha256 = hash, StoragePath = path, Description = string.IsNullOrWhiteSpace(desc) ? null : desc,
+            ComplaintId = complaint.Id, EvidenceTypeCode = evidenceType!, FileName = inspected.SafeName, ContentType = inspected.Type.ContentType,
+            SizeBytes = inspected.Bytes.LongLength, Sha256 = inspected.Sha256, StoragePath = path, Description = string.IsNullOrWhiteSpace(desc) ? null : desc,
             UploadedByUserId = userId, UploadedByName = userName, UploadedAt = now
         };
+        var safeName = inspected.SafeName;
+        var hash = inspected.Sha256;
         db.Evidence.Add(item);
         db.CaseEvents.Add(new CaseEvent
         {
@@ -251,15 +239,91 @@ public sealed class EvidenceService(
     }
 }
 
-/// <summary>Public tracking with reference number + secret tracking code, and responses to information requests.</summary>
+/// <summary>
+/// Public tracking with reference number + secret tracking code: status and timeline, responses to information requests,
+/// further documents while the case is open, the issued receipt and decision letter, the service rating and escalation of a
+/// decided case to the next tier.
+/// </summary>
 public sealed class PublicTrackingService(
     ITenantContext tenant, ITenantDbContext db, ITenantConfigurationProvider configs, LabelsFactory labelsFactory,
-    EvidenceService evidence, ITokenService tokens, AuditService audit, NotificationDispatcher notifications, IClock clock)
+    EvidenceService evidence, ITokenService tokens, AuditService audit, NotificationDispatcher notifications, IClock clock,
+    Gcmp.Application.Documents.DocumentService documents, EscalationService escalations, PlatformConfiguration platform)
 {
+    public static readonly string[] RatingStages = ["intake", "decision"];
+
     public async Task<PublicTrackingResult> TrackAsync(TrackingRequest request, CancellationToken ct)
     {
         var (complaint, _) = await FindAsync(request.ReferenceNumber, request.TrackingCode, ct);
         return await BuildAsync(complaint, ct);
+    }
+
+    /// <summary>Downloads an issued receipt or decision letter of the caller's case.</summary>
+    public async Task<(Stream Content, string FileName)> DocumentAsync(TrackingRequest request, Guid documentId, CancellationToken ct)
+    {
+        var (complaint, _) = await FindAsync(request.ReferenceNumber, request.TrackingCode, ct);
+        return await documents.OpenForComplainantAsync(complaint.Id, documentId, ct);
+    }
+
+    /// <summary>The next-tier application, pre-filled from the decided case.</summary>
+    public async Task<EscalationPrefill> EscalationAsync(TrackingRequest request, CancellationToken ct)
+    {
+        var (complaint, pinned) = await FindAsync(request.ReferenceNumber, request.TrackingCode, ct);
+        var current = await configs.GetActiveAsync(tenant.TenantId!, ct);
+        var l = labelsFactory.For(current);
+        var check = await escalations.CheckAsync(complaint, current, pinned, ct);
+        if (check.Target is null) throw new BusinessRuleException("escalation.notAvailable", l.Message("escalation.notAvailable"));
+        if (check.Reason is not null) throw new BusinessRuleException(check.Reason, l.Message(check.Reason));
+        var plan = await escalations.PlanAsync(complaint, check.Target, check.Decision, current, ct);
+        return escalations.Prefill(plan, current, l);
+    }
+
+    /// <summary>The applicant's 1–5 star rating of the intake (any time) or of the decision (once issued). Rating again replaces it.</summary>
+    public async Task<PublicTrackingResult> RateAsync(RatingRequest request, CancellationToken ct)
+    {
+        var (complaint, _) = await FindAsync(request.ReferenceNumber, request.TrackingCode, ct);
+        var current = await configs.GetActiveAsync(tenant.TenantId!, ct);
+        if (!current.Feature("serviceRating")) throw new NotFoundException();
+        var l = labelsFactory.For(current);
+        if (request.Stage is not { } stage || !RatingStages.Contains(stage)) throw new ValidationFailedException([l.Error("stage", "invalidOption")]);
+        if (request.Stars is < 1 or > 5) throw new ValidationFailedException([l.Error("stars", "rating.invalid")], l.Message("rating.invalid"));
+        if (stage == "decision" && !await db.Decisions.AnyAsync(d => d.ComplaintId == complaint.Id, ct))
+            throw new BusinessRuleException("rating.notYet", l.Message("rating.notYet"));
+        var comment = request.Comment is null ? null : FieldValidator.Sanitize(request.Comment, multiline: true);
+        if (comment is { Length: > 1000 }) throw new ValidationFailedException([l.Error("comment", "maxLength", new Dictionary<string, object?> { ["max"] = 1000 })]);
+        var now = clock.UtcNow;
+        var rating = await db.ServiceRatings.FirstOrDefaultAsync(r => r.ComplaintId == complaint.Id && r.Stage == stage, ct);
+        if (rating is null) db.ServiceRatings.Add(rating = new ServiceRating { ComplaintId = complaint.Id, Stage = stage, CreatedAt = now });
+        else rating.UpdatedAt = now;
+        rating.Stars = request.Stars;
+        rating.Comment = string.IsNullOrWhiteSpace(comment) ? null : comment;
+        db.CaseEvents.Add(new CaseEvent
+        {
+            ComplaintId = complaint.Id, Kind = CaseEventKind.System, ActionCode = "rated", ActorName = l.Message("complainantActor"), OccurredAt = now,
+            Remarks = $"{stage}: {request.Stars}/5"
+        });
+        audit.Record("complaint.rated", "Complaint", complaint.Id.ToString(), new { stage, request.Stars }, null, "public");
+        await db.SaveChangesAsync(ct);
+        return await BuildAsync(complaint, ct);
+    }
+
+    /// <summary>Adds a document to an open case from the tracking page (reference number + tracking code).</summary>
+    public async Task<EvidenceItemDto> UploadWithCodeAsync(string? referenceNumber, string? trackingCode, UploadedFile file, string? evidenceType, string? description, CancellationToken ct)
+    {
+        var (complaint, pinned) = await FindAsync(referenceNumber, trackingCode, ct);
+        var current = await configs.GetActiveAsync(tenant.TenantId!, ct);
+        var l = labelsFactory.For(current);
+        if (pinned.Workflow(complaint.WorkflowCode)?.Stage(complaint.StageCode)?.Final == true)
+            throw new BusinessRuleException("upload.closed", l.Message("uploadClosed"));
+        return await StorePublicAsync(complaint, current, file, evidenceType, description, ct);
+    }
+
+    private async Task<EvidenceItemDto> StorePublicAsync(Complaint complaint, TenantConfiguration config, UploadedFile file, string? evidenceType, string? description, CancellationToken ct)
+    {
+        var limit = UploadPolicies.For(platform, config).MaxFilesPerSubmission;
+        var count = await db.Evidence.CountAsync(e => e.ComplaintId == complaint.Id && e.UploadedByUserId == null, ct);
+        if (count >= limit) throw new BusinessRuleException("upload.limit", labelsFactory.For(config).Message("uploadLimit"));
+        var name = complaint.Confidentiality == Confidentiality.Anonymous ? labelsFactory.For(config).Message("anonymous") : complaint.Complainant?.FullName ?? "";
+        return await evidence.StoreAsync(complaint, file, evidenceType, description, null, name, ct);
     }
 
     public async Task<PublicTrackingResult> RespondAsync(RespondRequest request, CancellationToken ct)
@@ -321,15 +385,13 @@ public sealed class PublicTrackingService(
         var complaintId = uploadToken is null ? null : tokens.ValidateUploadToken(tenant.TenantId!, uploadToken, clock.UtcNow);
         var complaint = complaintId is null ? null
             : await db.Complaints.Include(c => c.Complainant).FirstOrDefaultAsync(c => c.Id == complaintId && c.ReferenceNumber == referenceNumber, ct);
-        if (complaint is null) throw new ForbiddenException("The upload link has expired. Please contact the institution to add documents.", "upload.expired");
+        if (complaint is null) throw new ForbiddenException("The upload link has expired. Add documents from the tracking page with your tracking code.", "upload.expired");
         var config = await configs.GetActiveAsync(tenant.TenantId!, ct);
-        var count = await db.Evidence.CountAsync(e => e.ComplaintId == complaint.Id, ct);
-        if (count >= 10) throw new BusinessRuleException("upload.limit", "The maximum number of files has been reached.");
-        var name = complaint.Confidentiality == Confidentiality.Anonymous ? labelsFactory.For(config).Message("anonymous") : complaint.Complainant?.FullName ?? "";
-        return await evidence.StoreAsync(complaint, file, evidenceType, description, null, name, ct);
+        return await StorePublicAsync(complaint, config, file, evidenceType, description, ct);
     }
 
-    private async Task<(Complaint, TenantConfiguration)> FindAsync(string? reference, string? code, CancellationToken ct, bool track = false)
+    /// <summary>The case behind a reference number and its secret tracking code, with the configuration version it is pinned to.</summary>
+    public async Task<(Complaint, TenantConfiguration)> FindAsync(string? reference, string? code, CancellationToken ct, bool track = false)
     {
         var config = await configs.GetActiveAsync(tenant.TenantId!, ct);
         var l = labelsFactory.For(config);
@@ -353,12 +415,36 @@ public sealed class PublicTrackingService(
         var stage = wf?.Stage(c.StageCode);
         var events = await db.CaseEvents.AsNoTracking().Where(e => e.ComplaintId == c.Id && e.IsPublic).OrderBy(e => e.OccurredAt).ToListAsync(ct);
         var decision = await db.Decisions.AsNoTracking().Where(d => d.ComplaintId == c.Id).OrderByDescending(d => d.DecidedAt).FirstOrDefaultAsync(ct);
+        var current = await configs.GetActiveAsync(tenant.TenantId!, ct);
+        var lc = labelsFactory.For(current);
+
+        var docs = config.IsModuleEnabled("documents")
+            ? (await documents.PublicDocumentsAsync(c.Id, ct)).Select(d => new PublicDocumentDto(d.Id, d.Title, d.IssuedAt, d.VerificationCode)).ToList()
+            : new List<PublicDocumentDto>();
+        var check = await escalations.CheckAsync(c, current, config, ct);
+        var escalation = check.Target is null ? null
+            : new EscalationOptionDto(check.Reason is null, check.Reason is null ? null : lc.Message(check.Reason), lc.ComplaintType(check.Target.Code), check.Deadline);
+        var escalatedFrom = c.ParentComplaintId is { } parentId
+            ? await db.Complaints.AsNoTracking().Where(x => x.Id == parentId).Select(x => x.ReferenceNumber).FirstOrDefaultAsync(ct) : null;
+        var ratings = current.Feature("serviceRating")
+            ? await db.ServiceRatings.AsNoTracking().Where(r => r.ComplaintId == c.Id).OrderBy(r => r.CreatedAt)
+                .Select(r => new ServiceRatingDto(r.Stage, r.Stars, r.Comment, r.UpdatedAt ?? r.CreatedAt)).ToListAsync(ct)
+            : null;
+        var ratingStages = ratings is null ? null : RatingStages.Where(s => s == "intake" || decision is not null).ToList();
+        var canUpload = stage is { Final: false } && current.IsModuleEnabled("evidence") && current.IsModuleEnabled("public-portal");
+        var policy = UploadPolicies.For(platform, current);
+
         return new PublicTrackingResult(
             c.ReferenceNumber, l.Status(c.StatusCode), stage is null ? c.StageCode : l.T(stage.Name), l.Category(c.CategoryCode).Label,
             c.SubmittedAt, c.LastUpdatedAt, stage?.WaitingOn == "complainant", stage?.WaitingOn == "complainant" ? c.RequestedInformation : null,
             events.Select(e => new TimelinePoint(e.OccurredAt,
-                e.ActionCode is "submission" or "complainant-response" ? l.Message($"event.{e.ActionCode}")
+                e.ActionCode is "submission" or "complainant-response" or "escalated" ? l.Message($"event.{e.ActionCode}")
+                : e.ActionCode == "document.issued" ? e.Remarks ?? ""
                 : e.ToStage is not null && wf?.Stage(e.ToStage) is { } st ? l.Status(st.Status).Label : e.ActionCode ?? "")).ToList(),
-            decision is null ? null : new PublicDecisionDto(decision.Number, l.ListItem("decision-type", decision.TypeCode)?.Label ?? decision.TypeCode, decision.DecidedAt));
+            decision is null ? null : new PublicDecisionDto(decision.Number, l.ListItem("decision-type", decision.TypeCode)?.Label ?? decision.TypeCode, decision.DecidedAt),
+            l.ComplaintType(c.ComplaintTypeCode).Label, config.ComplaintType(c.ComplaintTypeCode)?.Tier, docs, escalation,
+            escalatedFrom, check.Child?.ReferenceNumber, ratingStages, ratings,
+            canUpload, canUpload ? new UploadPolicyDto(policy.AllowedTypes.Select(t => t.Extension).ToList(), policy.MaxFileSizeMb, policy.MaxFilesPerSubmission) : null,
+            canUpload ? (current.List("evidence-type")?.Items ?? []).Where(i => i.Active).Select(i => new OptionDto(i.Code, lc.T(i.Label))).ToList() : null);
     }
 }
