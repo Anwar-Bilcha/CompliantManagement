@@ -87,7 +87,12 @@ real deployment, mount only the intended packages read-only over `/app/configura
 
 Production starts create no user accounts. A tenant created at Platform → Tenants gets the first administrator entered
 there; a package imported from disk starts without users. Creating the first platform administrator of a new
-installation is not covered by a production procedure yet.
+installation can be done once with `Bootstrap__PlatformAdmin__Enabled=true`, `Bootstrap__PlatformAdmin__UserName`,
+and `Bootstrap__PlatformAdmin__Password` set in the host's secure per-site environment settings. Optionally set
+`Bootstrap__PlatformAdmin__FullName` and `Bootstrap__PlatformAdmin__Email`. The bootstrap is disabled in Development,
+refuses to start if the new account's password does not meet the configured policy, and does nothing if a platform
+administrator already exists. After the first successful start, remove all `Bootstrap__PlatformAdmin__*` settings
+from the host and restart the application. Never put these values in source control, deployment packages, or logs.
 
 ### Migrations
 

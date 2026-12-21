@@ -32,6 +32,15 @@ public sealed class SeedOptions
     public bool SampleData { get; set; }
 }
 
+public sealed class PlatformAdminBootstrapOptions
+{
+    public bool Enabled { get; set; }
+    public string? UserName { get; set; }
+    public string? FullName { get; set; }
+    public string? Email { get; set; }
+    public string? Password { get; set; }
+}
+
 public sealed record AdminSeed(string UserName, string FullName, string? Email, string Password, List<string> Roles, string? UnitCode);
 
 public sealed class SeedUserDef

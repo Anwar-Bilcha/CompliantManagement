@@ -19,8 +19,26 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
     private static readonly string[] Databases = ["platform", "shared", "demo"];
     private readonly string _id = Guid.NewGuid().ToString("N");
     private readonly string _data;
+    private readonly string _environment;
+    private readonly bool _bootstrapAdminEnabled;
+    private readonly string? _bootstrapAdminUserName;
+    private readonly string? _bootstrapAdminFullName;
+    private readonly string? _bootstrapAdminEmail;
+    private readonly string? _bootstrapAdminPassword;
 
-    public GcmpApiFactory() => _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", _id);
+    public GcmpApiFactory() : this("Development") { }
+
+    internal GcmpApiFactory(string environment, bool bootstrapAdminEnabled = false, string? bootstrapAdminUserName = null,
+        string? bootstrapAdminFullName = null, string? bootstrapAdminEmail = null, string? bootstrapAdminPassword = null)
+    {
+        _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", _id);
+        _environment = environment;
+        _bootstrapAdminEnabled = bootstrapAdminEnabled;
+        _bootstrapAdminUserName = bootstrapAdminUserName;
+        _bootstrapAdminFullName = bootstrapAdminFullName;
+        _bootstrapAdminEmail = bootstrapAdminEmail;
+        _bootstrapAdminPassword = bootstrapAdminPassword;
+    }
 
     private string Connection(string database)
     {
@@ -34,8 +52,9 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Directory.CreateDirectory(_data);
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(_environment);
         builder.UseContentRoot(Path.Combine(TestPaths.RepositoryRoot, "src", "backend", "Gcmp.Api"));
+        builder.UseSetting("Platform:ConfigurationRoot", TestPaths.ConfigurationRoot);
         builder.UseSetting("Database:Provider", Provider);
         builder.UseSetting("ConnectionStrings:Platform", Connection("platform"));
         builder.UseSetting("ConnectionStrings:TenantShared", Connection("shared"));
@@ -44,6 +63,12 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("DataProtection:KeysPath", Path.Combine(_data, "keys"));
         builder.UseSetting("BackgroundWorkers", "false");
         builder.UseSetting("Seed:SampleData", "false");
+        builder.UseSetting("Jwt:SigningKey", "Integration-test-signing-key-10x-longer");
+        builder.UseSetting("Bootstrap:PlatformAdmin:Enabled", _bootstrapAdminEnabled.ToString());
+        if (_bootstrapAdminUserName is not null) builder.UseSetting("Bootstrap:PlatformAdmin:UserName", _bootstrapAdminUserName);
+        if (_bootstrapAdminFullName is not null) builder.UseSetting("Bootstrap:PlatformAdmin:FullName", _bootstrapAdminFullName);
+        if (_bootstrapAdminEmail is not null) builder.UseSetting("Bootstrap:PlatformAdmin:Email", _bootstrapAdminEmail);
+        if (_bootstrapAdminPassword is not null) builder.UseSetting("Bootstrap:PlatformAdmin:Password", _bootstrapAdminPassword);
         builder.UseSetting("RateLimitOverrides:LoginAttemptsPerMinute", "1000");
         builder.UseSetting("RateLimitOverrides:PublicSubmissionsPerHour", "1000");
         builder.UseSetting("RateLimitOverrides:TrackingRequestsPerMinute", "1000");

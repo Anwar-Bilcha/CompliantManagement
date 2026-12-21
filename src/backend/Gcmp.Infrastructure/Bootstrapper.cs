@@ -8,6 +8,7 @@ using Gcmp.Application.Platform;
 using Gcmp.Configuration;
 using Gcmp.Configuration.Model;
 using Gcmp.Domain;
+using Gcmp.Infrastructure.Security;
 using Gcmp.Infrastructure.Persistence;
 using Gcmp.SharedKernel;
 using Microsoft.EntityFrameworkCore;
@@ -25,12 +26,14 @@ namespace Gcmp.Infrastructure;
 public sealed class Bootstrapper(
     PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, ITenantScopeFactory scopes,
     PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData, DatabaseMigrator migrator,
-    IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger,
+    IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, IOptions<PlatformAdminBootstrapOptions> adminBootstrapOptions,
+    DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger,
     IHostEnvironment environment)
 {
     public async Task RunAsync(CancellationToken ct)
     {
         await migrator.MigrateAsync(platformDb, "platform", dbOptions.AutoMigrate, ct);
+        await BootstrapPlatformAdminAsync(ct);
         var seed = seedOptions.Value;
         var developmentSeeding = environment.IsDevelopment() && seed.Enabled;
         if (developmentSeeding && seed.DefaultPassword is { Length: > 0 } && !await platformDb.PlatformUsers.AnyAsync(ct))
@@ -74,6 +77,44 @@ public sealed class Bootstrapper(
             }
             catch (Exception ex) { logger.LogError(ex, "Database for tenant {Tenant} is not available.", tenant.Id); }
         }
+    }
+
+    private async Task BootstrapPlatformAdminAsync(CancellationToken ct)
+    {
+        var options = adminBootstrapOptions.Value;
+        if (!options.Enabled) return;
+        if (environment.IsDevelopment())
+            throw new InvalidOperationException("Bootstrap:PlatformAdmin is only supported outside Development.");
+        if (await platformDb.PlatformUsers.AnyAsync(ct))
+        {
+            logger.LogWarning("Platform administrator bootstrap was skipped because an administrator already exists. Remove Bootstrap:PlatformAdmin settings.");
+            return;
+        }
+
+        var userName = options.UserName?.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(userName) || userName.Length > 100 || string.IsNullOrWhiteSpace(options.Password))
+            throw new InvalidOperationException("Bootstrap:PlatformAdmin requires a username (up to 100 characters) and password.");
+        var passwordErrors = AuthService.PasswordPolicyErrors(options.Password, platform.Security.Password);
+        if (passwordErrors.Count > 0)
+            throw new InvalidOperationException($"Bootstrap:PlatformAdmin password does not meet the configured policy: {string.Join(", ", passwordErrors)}.");
+
+        platformDb.PlatformUsers.Add(new PlatformUser
+        {
+            UserName = userName,
+            FullName = string.IsNullOrWhiteSpace(options.FullName) ? "Platform Administrator" : options.FullName.Trim(),
+            Email = string.IsNullOrWhiteSpace(options.Email) ? null : options.Email.Trim(),
+            PasswordHash = hasher.Hash(options.Password),
+            CreatedAt = clock.UtcNow
+        });
+        platformDb.PlatformAudit.Add(new PlatformAuditRecord
+        {
+            OccurredAt = clock.UtcNow,
+            UserName = userName,
+            Action = "platform.admin.bootstrapped",
+            Details = "Initial platform administrator created through the one-time environment bootstrap."
+        });
+        await platformDb.SaveChangesAsync(ct);
+        logger.LogWarning("Initial platform administrator created. Remove Bootstrap:PlatformAdmin settings now.");
     }
 
     /// <summary>Adds configuration roles and notification templates that are not in the database yet (for example after an upgrade). Existing ones are never changed.</summary>
