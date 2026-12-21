@@ -222,7 +222,7 @@ public sealed class ComplaintDocumentsController(Gcmp.Application.Documents.Docu
 
 /// <summary>Signed-in citizens (public portal accounts, feature switch citizenRegistration).</summary>
 [Route("api/v1/citizen")]
-public sealed class CitizenController(CitizenService citizens, AuthService auth) : ApiControllerBase
+public sealed class CitizenController(CitizenService citizens, AuthService auth, Microsoft.AspNetCore.Hosting.IWebHostEnvironment environment) : ApiControllerBase
 {
     private const string RefreshCookie = "gcmp_crt";
     private const string CookiePath = "/api/v1/citizen/auth";
@@ -277,7 +277,7 @@ public sealed class CitizenController(CitizenService citizens, AuthService auth)
     {
         Response.Cookies.Append(RefreshCookie, result.RefreshToken, new CookieOptions
         {
-            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = CookiePath, Expires = result.RefreshExpiresAt
+            HttpOnly = true, Secure = !environment.IsDevelopment() || Request.IsHttps, SameSite = SameSiteMode.Strict, Path = CookiePath, Expires = result.RefreshExpiresAt
         });
         return new { result.AccessToken, result.ExpiresAt, result.User };
     }

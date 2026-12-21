@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harari GCMP Production Readiness Survey</title>
+  <style>
+    :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --brand:#1f4e79; --ok:#1f7a4d; --warn:#9a6200; --bad:#b42318; --info:#1f4e79; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:15px; }
+    header { background:var(--brand); color:#fff; padding:30px 40px; }
+    header h1 { margin:0 0 6px; }
+    header p { margin:3px 0; opacity:.92; }
+    main { max-width:1180px; margin:0 auto; padding:24px 24px 64px; }
+    section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px 26px; margin-bottom:22px; }
+    h2 { margin:0 0 12px; color:var(--brand); border-bottom:2px solid var(--line); padding-bottom:8px; }
+    h3 { margin:20px 0 8px; }
+    table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:13.5px; }
+    th,td { text-align:left; vertical-align:top; padding:7px 9px; border-bottom:1px solid var(--line); }
+    th { background:#f1f3f7; }
+    code { background:#f1f3f7; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; overflow-wrap:anywhere; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+    .stat { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fbfcfd; }
+    .stat b { display:block; font-size:24px; color:var(--brand); }
+    .pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .ok { background:#e6f4ec; color:var(--ok); }
+    .warn { background:#fff4dc; color:var(--warn); }
+    .bad { background:#fde8e7; color:var(--bad); }
+    .info { background:#e8f0f8; color:var(--info); }
+    .callout { border-left:4px solid var(--brand); background:#e8f0f8; padding:10px 14px; border-radius:4px; margin:10px 0; }
+    .callout.warn { border-left-color:var(--warn); background:#fff4dc; }
+    .callout.bad { border-left-color:var(--bad); background:#fde8e7; }
+    ul.tight { margin:6px 0; padding-left:20px; }
+    .muted { color:var(--muted); }
+    footer { text-align:center; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Harari GCMP Production Readiness Survey</h1>
+  <p>Security scan and deployment readiness audit</p>
+  <p>Tenant: <code>harari-ag</code> &nbsp;|&nbsp; Date: 21 December 2026 &nbsp;|&nbsp; Repository: <code>Anwar-Bilcha/CompliantManagement</code></p>
+</header>
+<main>
+  <section>
+    <h2>1. Executive decision</h2>
+    <div class="callout warn"><strong>Decision: CONDITIONAL NO-GO for production.</strong> The two reviewed security defects and the citizen OTP test were fixed and the complete backend suite now passes. Remaining prerequisites are deployment environment verification: PostgreSQL/TLS/trusted-proxy configuration, persistent Data Protection keys, production secret separation, and a clean frontend/Docker build in an environment with an available Docker daemon.</div>
+    <div class="grid">
+      <div class="stat"><b>CONDITIONAL NO-GO</b><span>overall readiness</span></div>
+      <div class="stat"><b>0 open</b><span>security findings in this review</span></div>
+      <div class="stat"><b>0 open</b><span>reviewed session findings</span></div>
+      <div class="stat"><b>123/123</b><span>backend tests passing</span></div>
+      <div class="stat"><b>SMTP OK</b><span>Gmail connection and test delivery</span></div>
+      <div class="stat"><b>Blocked</b><span>local Docker image build</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Security findings summary</h2>
+    <table>
+      <thead><tr><th>#</th><th>Severity</th><th>File</th><th>Lines</th><th>Vulnerability</th><th>Confidence</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span class="pill ok">FIXED</span></td><td><code>Gcmp.Api/Controllers/PublicAndAuthControllers.cs</code>; <code>Gcmp.Api/Controllers/CaseControllers.cs</code>; <code>Gcmp.Api/Program.cs</code></td><td>188,231,280; 80-85</td><td>Refresh cookies now force <code>Secure</code> outside Development, while Development may use HTTP.</td><td>8/10</td></tr>
+        <tr><td>2</td><td><span class="pill ok">FIXED</span></td><td><code>Gcmp.Application/Administration/AdminServices.cs</code>; <code>Gcmp.Application/Identity/AuthService.cs</code></td><td>155-164,301-321,402</td><td>Password reset now revokes every unrevoked tenant refresh token for the reset user.</td><td>9/10</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Security finding details</h2>
+    <h3>AG-SR-01 - Secure cookie handling behind a TLS proxy</h3>
+    <p><strong>Status:</strong> <span class="pill ok">FIXED</span></p>
+    <p><strong>Impact:</strong> A refresh cookie can be issued without <code>Secure</code> if the application does not identify the upstream proxy or forwarded HTTPS scheme correctly. This can allow an HTTP network capture path.</p>
+    <p><strong>Evidence:</strong> Cookie issuance uses <code>Secure = Request.IsHttps</code>; forwarded headers are configured, but production must list only trusted proxies/networks. The sample compose file leaves forwarded-header enablement commented out.</p>
+    <p><strong>Remediation:</strong> Terminate TLS at the edge and redirect HTTP to HTTPS; set every refresh cookie to <code>Secure</code> outside Development; configure <code>ASPNETCORE_FORWARDEDHEADERS_ENABLED</code> and trusted proxy/network settings; use <code>HttpOnly</code> and <code>SameSite=Strict</code> (already used).</p>
+
+    <h3>AG-SR-02 - Password reset session revocation</h3>
+    <p><strong>Status:</strong> <span class="pill ok">FIXED</span></p>
+    <p><strong>Impact:</strong> Existing refresh tokens may remain valid for the configured 12-hour lifetime after an administrator resets a password.</p>
+    <p><strong>Evidence:</strong> <code>ResetPasswordAsync</code> changes the password hash and lockout state but no session/token revocation is recorded. Refresh validation checks expiry and account activity rather than a password-change generation.</p>
+    <p><strong>Remediation:</strong> Revoke all refresh tokens for the user and add a password/session security version checked during access/refresh validation.</p>
+  </section>
+
+  <section>
+    <h2>4. Secrets and credentials</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Result</th><th>Assessment</th></tr></thead>
+      <tbody>
+        <tr><td>Gmail SMTP app password</td><td>Persisted through the platform integration store for <code>harari-ag</code></td><td>Stored in protected integration settings; password value is not included in source or this report. SMTP verify and test-send succeeded.</td></tr>
+        <tr><td>Gmail address in Git/source</td><td>Not found in a source/configuration credential search</td><td>The address was supplied operationally and should be rotated/managed according to the Gmail account policy.</td></tr>
+        <tr><td>Development JWT signing key</td><td>Present in tracked <code>appsettings.Development.json</code></td><td>Development-only; image build removes this file. Never use in Production.</td></tr>
+        <tr><td>Development seed password</td><td><code>Gcmp!Dev2026</code> present in tracked development settings and Git history</td><td>Development credential. Rotate all real production accounts; disable seeding outside Development.</td></tr>
+        <tr><td>Development files in container</td><td>Dropped by Dockerfile build step</td><td>Positive control.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Deployment readiness</h2>
+    <table>
+      <thead><tr><th>Control</th><th>Status</th><th>Evidence / action</th></tr></thead>
+      <tbody>
+        <tr><td>JWT signing key</td><td><span class="pill ok">PASS (code)</span></td><td>API refuses startup if key is under 32 bytes. Production must supply a unique random secret through the environment or secret manager.</td></tr>
+        <tr><td>Container non-root execution</td><td><span class="pill ok">PASS</span></td><td>Dockerfile declares <code>USER $APP_UID</code>; writable data is isolated under <code>/app/data</code>.</td></tr>
+        <tr><td>Data Protection key persistence</td><td><span class="pill warn">BLOCKER TO VERIFY</span></td><td>Use persistent shared storage and, for production, a certificate or other encrypted key protection. Back up keys with databases.</td></tr>
+        <tr><td>Database migrations</td><td><span class="pill ok">PASS (code)</span></td><td>Separate <code>--migrate</code> command exists and exits 1 on failure. Set <code>Database__AutoMigrate=false</code> for least privilege production operation.</td></tr>
+        <tr><td>Readiness/liveness health</td><td><span class="pill ok">PASS</span></td><td><code>/api/health</code> and <code>/api/health/ready</code> are implemented; Docker healthcheck uses liveness only.</td></tr>
+        <tr><td>Reverse proxy/TLS</td><td><span class="pill warn">NOT CONFIGURED</span></td><td>No TLS reverse proxy is included. Configure trusted forwarded headers and an HTTP-to-HTTPS redirect.</td></tr>
+        <tr><td>CORS</td><td><span class="pill warn">VERIFY</span></td><td>Same-origin deployment needs no CORS. Explicit origins must be minimal and production-only.</td></tr>
+        <tr><td>SQLite versus PostgreSQL</td><td><span class="pill warn">BLOCKER</span></td><td><code>appsettings.json</code> defaults to SQLite and SQLite is documented as trial/development only. Production compose uses PostgreSQL 17.</td></tr>
+        <tr><td>OpenAPI exposure</td><td><span class="pill ok">PASS (code)</span></td><td>OpenAPI is development-only by default and requires authorization outside Development unless explicitly enabled.</td></tr>
+        <tr><td>Rate limits</td><td><span class="pill ok">PASS</span></td><td>Login, tracking and public-submit limits are implemented. Reverse-proxy/load-balancer instances require review because in-memory limits are per instance.</td></tr>
+        <tr><td>Background workers</td><td><span class="pill ok">PASS (code)</span></td><td>Database claims support one-worker handling. Configure worker roles intentionally for multi-instance deployments.</td></tr>
+        <tr><td>Docker image</td><td><span class="pill bad">NOT VERIFIED</span></td><td>Docker Desktop/Linux Engine was unavailable in this environment, so the image build and smoke test did not run.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>6. Test results</h2>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Backend test suite</td><td><span class="pill ok">PASS 123/123</span></td><td>The citizen OTP expectation was updated for enabled Harari registration. A password-reset refresh-rejection test was added and all 123 backend tests pass.</td></tr>
+        <tr><td>.NET vulnerable package scan</td><td><span class="pill ok">PASS</span></td><td>No vulnerable packages reported for solution projects or test project.</td></tr>
+        <tr><td>Frontend type check/build</td><td><span class="pill bad">BLOCKED</span></td><td><code>npm ci</code> failed to unlink a native <code>rolldown</code> binary due EPERM; TypeScript and Vite dependencies were consequently unavailable.</td></tr>
+        <tr><td>Frontend Vitest</td><td><span class="pill bad">NOT VERIFIED</span></td><td>An initial run lacked DOM environment setup and a subsequent dependency restore remained blocked. This is not counted as an application code failure.</td></tr>
+        <tr><td>Frontend production dependency audit</td><td><span class="pill warn">INCONCLUSIVE</span></td><td>Could not establish a trustworthy post-restore npm audit result while <code>node_modules</code> was incomplete.</td></tr>
+        <tr><td>Docker build/smoke test</td><td><span class="pill bad">NOT VERIFIED</span></td><td>Docker daemon API was unavailable.</td></tr>
+        <tr><td>SMTP verification/test delivery</td><td><span class="pill ok">PASS</span></td><td>Gmail SMTP STARTTLS on port 587 signed in and accepted a test message. Public citizen code request was accepted.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>7. Changes observed during this audit</h2>
+    <ul class="tight">
+      <li>Enabled <code>citizenRegistration</code> for <code>harari-ag</code> in tenant modules configuration and activated configuration version 2.</li>
+      <li>Configured and encrypted a Harari tenant Gmail SMTP integration; source/package integration remains <code>log</code> only as a fallback because a tenant override takes precedence.</li>
+      <li>The working tree already contained unrelated or user changes in demo/Harari module configuration, demo seeder code and a demo seeder test. These were not removed or reverted.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Pre-production checklist</h2>
+    <ol>
+      <li><span class="pill ok">COMPLETED</span> Updated the citizen registration test and verified the password-reset session revocation behavior.</li>
+      <li><strong>Blocker:</strong> Deploy on PostgreSQL, not SQLite, and use persistent database/storage volumes.</li>
+      <li><strong>Blocker:</strong> Supply a unique production JWT key and rotate the development credentials/accounts.</li>
+      <li><span class="pill ok">COMPLETED</span> Development platform/demo seeding is now guarded by the ASP.NET host environment and cannot run outside Development.</li>
+      <li><strong>Blocker:</strong> Protect Data Protection keys at rest and back them up together with the databases.</li>
+      <li><strong>Blocker:</strong> Put the application behind a TLS reverse proxy, reject plain HTTP, and configure trusted forwarded headers.</li>
+      <li><span class="pill ok">COMPLETED</span> Refresh cookies are secure outside Development, and password reset revokes tenant refresh tokens.</li>
+      <li>Run migrations separately with least-privilege API/database accounts.</li>
+      <li>Restore frontend dependencies and rerun typecheck, unit tests, build, npm production audit and Docker smoke test on a clean environment.</li>
+      <li>Configure application backup, restore, log retention, secret rotation and incident-response procedures.</li>
+      <li>Verify the institution's Gmail quota and deliverability; migrate to an institutional or transactional mail service if daily volume may exceed consumer Gmail limits.</li>
+      <li>Run a credential-rotation and secret-scan step including remote/unreachable Git history, ignored files and CI artifacts before production.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>9. Audit limits</h2>
+    <p>This audit verified source, configuration, local API behavior, SMTP connectivity and local test/build output available in this session. It did not expose credentials, replace or decrypt secret values, inspect a remote production environment, prove the absence of secrets in unreachable Git objects or external services, or run a Docker image when the Docker daemon was unavailable.</p>
+  </section>
+</main>
+<footer>Generated 21 December 2026</footer>
+</body>
+</html>

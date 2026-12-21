@@ -11,6 +11,7 @@ using Gcmp.Domain;
 using Gcmp.Infrastructure.Persistence;
 using Gcmp.SharedKernel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -24,13 +25,15 @@ namespace Gcmp.Infrastructure;
 public sealed class Bootstrapper(
     PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, ITenantScopeFactory scopes,
     PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData, DatabaseMigrator migrator,
-    IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger)
+    IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger,
+    IHostEnvironment environment)
 {
     public async Task RunAsync(CancellationToken ct)
     {
         await migrator.MigrateAsync(platformDb, "platform", dbOptions.AutoMigrate, ct);
         var seed = seedOptions.Value;
-        if (seed.Enabled && seed.DefaultPassword is { Length: > 0 } && !await platformDb.PlatformUsers.AnyAsync(ct))
+        var developmentSeeding = environment.IsDevelopment() && seed.Enabled;
+        if (developmentSeeding && seed.DefaultPassword is { Length: > 0 } && !await platformDb.PlatformUsers.AnyAsync(ct))
         {
             platformDb.PlatformUsers.Add(new PlatformUser
             {
@@ -50,9 +53,9 @@ public sealed class Bootstrapper(
                 if (string.IsNullOrWhiteSpace(config.TenantId) || await platformDb.Tenants.AnyAsync(t => t.Id == config.TenantId, ct)) continue;
                 try
                 {
-                    var users = seed.Enabled ? LoadSeedUsers(root, config.TenantId) : [];
-                    var tenant = await provisioning.ProvisionAsync(package, null, users, seed.Enabled ? seed.DefaultPassword : null, "system", ct);
-                    if (seed.Enabled && seed.SampleData && tenant.Status == TenantStatus.Active) await demoData.SeedAsync(tenant.Id, ct);
+                    var users = developmentSeeding ? LoadSeedUsers(root, config.TenantId) : [];
+                    var tenant = await provisioning.ProvisionAsync(package, null, users, developmentSeeding ? seed.DefaultPassword : null, "system", ct);
+                    if (developmentSeeding && seed.SampleData && tenant.Status == TenantStatus.Active) await demoData.SeedAsync(tenant.Id, ct);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

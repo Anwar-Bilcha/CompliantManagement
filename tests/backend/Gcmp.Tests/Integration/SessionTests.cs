@@ -39,4 +39,27 @@ public class SessionTests(GcmpApiFactory factory) : IClassFixture<GcmpApiFactory
         Assert.Equal(HttpStatusCode.NoContent, (await PostWithCookie("/api/v1/auth/logout", cookie)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await PostWithCookie("/api/v1/auth/refresh", cookie)).StatusCode);
     }
+
+    [Fact]
+    public async Task Refresh_after_password_reset_is_rejected()
+    {
+        var cookie = await LoginCookieAsync();
+
+        var admin = await factory.LoginAsync("harari-ag", "admin");
+        var usersResponse = await admin.GetAsync("/api/v1/admin/users?page=1&pageSize=100");
+        usersResponse.EnsureSuccessStatusCode();
+        var users = await usersResponse.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        var registry = users.GetProperty("items").EnumerateArray()
+            .First(u => u.GetProperty("userName").GetString() == "registry");
+        var registryId = registry.GetProperty("id").GetString();
+
+        var reset = await admin.PostAsJsonAsync($"/api/v1/admin/users/{registryId}/reset-password",
+            new { newPassword = "ResetPassword-2026" });
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await PostWithCookie("/api/v1/auth/refresh", cookie)).StatusCode);
+
+        var restore = await admin.PostAsJsonAsync($"/api/v1/admin/users/{registryId}/reset-password",
+            new { newPassword = GcmpApiFactory.Password });
+        Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
+    }
 }

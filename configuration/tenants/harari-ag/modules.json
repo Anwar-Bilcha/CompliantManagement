@@ -19,7 +19,7 @@
   "features": {
     "anonymousSubmission": true,
     "confidentialSubmission": true,
-    "citizenRegistration": false,
+    "citizenRegistration": true,
     "publicTracking": true,
     "assistedRegistration": true,
     "duplicateDetection": true,

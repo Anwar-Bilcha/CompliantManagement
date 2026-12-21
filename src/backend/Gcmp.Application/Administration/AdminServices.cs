@@ -35,7 +35,7 @@ public sealed record UpdateUserRequest(string? FullName, string? Email, string? 
     bool? MfaRequired = null);
 public sealed record ResetPasswordRequest(string? NewPassword);
 
-public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor users, LabelsFactory labelsFactory, IPasswordHasher hasher,
+public sealed class UserAdminService(ITenantDbContext db, IPlatformDbContext platformDb, IUserContextAccessor users, LabelsFactory labelsFactory, IPasswordHasher hasher,
     PlatformConfiguration platform, AuditService audit, IExportService exporter, IClock clock)
 {
     private static readonly string[] SortFields = ["userName", "fullName", "email", "unit", "isActive", "lastLoginAt", "createdAt"];
@@ -162,8 +162,18 @@ public sealed class UserAdminService(ITenantDbContext db, IUserContextAccessor u
         user.PasswordHash = hasher.Hash(r.NewPassword!);
         user.LockoutEnd = null;
         user.FailedLoginCount = 0;
+        var now = clock.UtcNow;
+        var refreshTokens = await platformDb.RefreshTokens
+            .Where(t => t.TenantId == user.TenantId && t.UserId == user.Id && t.RevokedAt == null)
+            .ToListAsync(ct);
+        foreach (var token in refreshTokens)
+        {
+            token.RevokedAt = now;
+            token.RevokedReason = "password-reset";
+        }
         audit.Record("user.password-reset", "User", user.Id.ToString());
         await db.SaveChangesAsync(ct);
+        await platformDb.SaveChangesAsync(ct);
     }
 
     /// <summary>Switches two-step verification off for a user who lost their device; they enrol again at the next sign-in if it is required.</summary>

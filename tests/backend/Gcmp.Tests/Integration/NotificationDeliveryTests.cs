@@ -265,9 +265,9 @@ public class NotificationDeliveryTests(GcmpApiFactory factory) : IClassFixture<G
         var detail = await (await citizen.GetAsync($"/api/v1/citizen/complaints/{item.GetProperty("id").GetString()}")).JsonAsync();
         Assert.Equal(created.GetProperty("referenceNumber").GetString(), detail.GetProperty("referenceNumber").GetString());
 
-        // Citizen sessions have no staff access, and the feature is off where the institution has not enabled it.
+        // Citizen sessions have no staff access.
         Assert.Equal(HttpStatusCode.Forbidden, (await citizen.GetAsync("/api/v1/complaints")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await factory.Client("harari-ag").PostAsJsonAsync("/api/v1/citizen/auth/code",
+        Assert.Equal(HttpStatusCode.OK, (await factory.Client("harari-ag").PostAsJsonAsync("/api/v1/citizen/auth/code",
             new { channel = "email", destination = "resident@example.org" })).StatusCode);
     }
 }

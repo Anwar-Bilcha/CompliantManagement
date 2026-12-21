@@ -129,7 +129,7 @@ public sealed class PublicController(
 }
 
 [Route("api/v1/auth")]
-public sealed class AuthController(AuthService auth) : ApiControllerBase
+public sealed class AuthController(AuthService auth, Microsoft.AspNetCore.Hosting.IWebHostEnvironment environment) : ApiControllerBase
 {
     private const string RefreshCookie = "gcmp_rt";
 
@@ -185,14 +185,14 @@ public sealed class AuthController(AuthService auth) : ApiControllerBase
     {
         Response.Cookies.Append(RefreshCookie, result.RefreshToken, new CookieOptions
         {
-            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
+            HttpOnly = true, Secure = !environment.IsDevelopment() || Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
         });
         return new { result.AccessToken, result.ExpiresAt, result.User, result.RecoveryCodes };
     }
 }
 
 [Route("api/v1/platform/auth")]
-public sealed class PlatformAuthController(AuthService auth) : ApiControllerBase
+public sealed class PlatformAuthController(AuthService auth, Microsoft.AspNetCore.Hosting.IWebHostEnvironment environment) : ApiControllerBase
 {
     [AllowAnonymous]
     [HttpPost("login")]
@@ -228,7 +228,7 @@ public sealed class PlatformAuthController(AuthService auth) : ApiControllerBase
     {
         Response.Cookies.Append("gcmp_rt", result.RefreshToken, new CookieOptions
         {
-            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
+            HttpOnly = true, Secure = !environment.IsDevelopment() || Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth", Expires = result.RefreshExpiresAt
         });
         return new { result.AccessToken, result.ExpiresAt, result.User, result.RecoveryCodes };
     }
