@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Gcmp.Application.Abstractions;
 using Gcmp.Application.Localization;
 using Gcmp.Application.Administration;
@@ -27,7 +28,7 @@ public sealed class Bootstrapper(
     PlatformDbContext platformDb, TenantProvisioningService provisioning, ITenantDatabaseManager databases, ITenantScopeFactory scopes,
     PlatformConfiguration platform, IPasswordHasher hasher, DemoDataSeeder demoData, DatabaseMigrator migrator,
     IOptions<PlatformOptions> platformOptions, IOptions<SeedOptions> seedOptions, IOptions<PlatformAdminBootstrapOptions> adminBootstrapOptions,
-    DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger,
+    IOptions<TenantAdminBootstrapOptions> tenantAdminBootstrapOptions, DatabaseOptions dbOptions, IClock clock, ILogger<Bootstrapper> logger,
     IHostEnvironment environment)
 {
     public async Task RunAsync(CancellationToken ct)
@@ -77,6 +78,61 @@ public sealed class Bootstrapper(
             }
             catch (Exception ex) { logger.LogError(ex, "Database for tenant {Tenant} is not available.", tenant.Id); }
         }
+
+        await BootstrapTenantAdminAsync(ct);
+    }
+
+    /// <summary>
+    /// One-time first administrator of a tenant imported from disk, which starts without users in production.
+    /// Misconfiguration stops the start-up, like the platform administrator bootstrap; an existing user makes it a no-op.
+    /// </summary>
+    private async Task BootstrapTenantAdminAsync(CancellationToken ct)
+    {
+        var options = tenantAdminBootstrapOptions.Value;
+        if (!options.Enabled) return;
+        if (environment.IsDevelopment())
+            throw new InvalidOperationException("Bootstrap:TenantAdmin is only supported outside Development.");
+
+        var tenantId = options.TenantId?.Trim().ToLowerInvariant();
+        var tenant = string.IsNullOrEmpty(tenantId) ? null : await platformDb.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId, ct);
+        if (tenant is null || tenant.Status != TenantStatus.Active || tenant.ActiveConfigurationVersionId is null)
+            throw new InvalidOperationException($"Bootstrap:TenantAdmin:TenantId must name an active tenant; '{options.TenantId}' is not one.");
+
+        await using var scope = scopes.CreateScope(tenant.Id);
+        if (await scope.Services.GetRequiredService<ITenantDbContext>().Users.AnyAsync(ct))
+        {
+            logger.LogWarning("Tenant administrator bootstrap for {Tenant} was skipped because the tenant already has users. Remove Bootstrap:TenantAdmin settings.", tenant.Id);
+            return;
+        }
+
+        var userName = options.UserName?.Trim().ToLowerInvariant();
+        if (userName is null || !Regex.IsMatch(userName, "^[a-z0-9][a-z0-9._-]{2,49}$") || string.IsNullOrWhiteSpace(options.Password))
+            throw new InvalidOperationException("Bootstrap:TenantAdmin requires a username (3 to 50 lowercase letters, digits, '.', '_' or '-') and a password.");
+        var email = string.IsNullOrWhiteSpace(options.Email) ? null : options.Email.Trim();
+        if (email is not null && !Gcmp.Application.Common.FieldValidator.IsEmail(email))
+            throw new InvalidOperationException("Bootstrap:TenantAdmin:Email is not a valid email address.");
+        var passwordErrors = AuthService.PasswordPolicyErrors(options.Password, platform.Security.Password);
+        if (passwordErrors.Count > 0)
+            throw new InvalidOperationException($"Bootstrap:TenantAdmin password does not meet the configured policy: {string.Join(", ", passwordErrors)}.");
+
+        // The same role a tenant created at Platform → Tenants gives its first administrator.
+        var config = await scope.Services.GetRequiredService<ITenantConfigurationProvider>().GetActiveAsync(tenant.Id, ct);
+        var adminRole = config.Permissions.Assignments.FirstOrDefault(a => a.Value.Contains("admin.users") && a.Value.Contains("admin.configuration")).Key
+                        ?? throw new InvalidOperationException($"Bootstrap:TenantAdmin: the configuration of tenant '{tenant.Id}' has no administrator role.");
+        var fullName = string.IsNullOrWhiteSpace(options.FullName) ? "Tenant Administrator" : options.FullName.Trim();
+        if (!await provisioning.AddFirstAdministratorAsync(tenant.Id, new AdminSeed(userName, fullName, email, options.Password, [adminRole], null), "system", ct))
+            return;
+
+        platformDb.PlatformAudit.Add(new PlatformAuditRecord
+        {
+            OccurredAt = clock.UtcNow,
+            UserName = "system",
+            Action = "tenant.admin.bootstrapped",
+            TenantId = tenant.Id,
+            Details = $"First tenant administrator '{userName}' created through the one-time environment bootstrap."
+        });
+        await platformDb.SaveChangesAsync(ct);
+        logger.LogWarning("Initial administrator of tenant {Tenant} created. Remove Bootstrap:TenantAdmin settings now.", tenant.Id);
     }
 
     private async Task BootstrapPlatformAdminAsync(CancellationToken ct)

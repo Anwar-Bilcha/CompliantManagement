@@ -94,6 +94,37 @@ refuses to start if the new account's password does not meet the configured poli
 administrator already exists. After the first successful start, remove all `Bootstrap__PlatformAdmin__*` settings
 from the host and restart the application. Never put these values in source control, deployment packages, or logs.
 
+A tenant package imported from disk gets its first administrator the same way, once:
+`Bootstrap__TenantAdmin__Enabled=true`, `Bootstrap__TenantAdmin__TenantId` (an active tenant),
+`Bootstrap__TenantAdmin__UserName` and `Bootstrap__TenantAdmin__Password`, optionally `Bootstrap__TenantAdmin__FullName`
+and `Bootstrap__TenantAdmin__Email`. The account gets the role that a tenant created at Platform → Tenants gives its
+first administrator (the role holding `admin.users` and `admin.configuration`). The start-up stops if the settings are
+incomplete, the tenant is not active or the password does not meet the policy; the bootstrap does nothing once the
+tenant has any user. Remove the settings after the first start, as above. That administrator creates the other staff
+accounts at Administration → Users.
+
+### Shared IIS hosting (Web Deploy)
+
+Where the host offers only an IIS site with Web Deploy (for example MonsterASP.NET, `*.siteasp.net`),
+`scripts/deploy-webdeploy.ps1` builds the SPA and the API and deploys them with the host's `.publishSettings` file:
+
+```powershell
+./scripts/deploy-webdeploy.ps1 -PublishSettings <file>.publishSettings -Tenants harari-ag `
+    -TenantHosts @{ 'harari-ag' = '<public host name>' } [-WebConfig <web.config with the settings>]
+```
+
+* The settings above go into the site's `web.config` as `<environmentVariables>` of the `aspNetCore` element, because
+  such hosts offer no other secret store. Keep that file outside the repository and outside synced folders; the script
+  installs it only with `-WebConfig` and otherwise leaves the server's `web.config` as it is.
+* Only the listed tenant packages are deployed, never `configuration/dev-seed`. `-TenantHosts` adds the public host name
+  to a package's `hosts`, so visitors get that institution without `?tenant=`; it only matters before the first import.
+* The script never deletes `data` (keys and files), `logs` or `.well-known` (the host's certificate challenges) on the
+  server, and takes the site offline (`app_offline.htm`) while it copies files.
+* With one database for everything, `ConnectionStrings__Platform` and `ConnectionStrings__TenantShared` can be the same
+  connection string: the two schemas have no table in common and separate migration history tables.
+* IIS stops an idle site, and the background workers with it: notifications and SLA checks wait until the next request
+  starts the application again. Messages are queued, so none are lost.
+
 ### Migrations
 
 | Mode | How | Use when |

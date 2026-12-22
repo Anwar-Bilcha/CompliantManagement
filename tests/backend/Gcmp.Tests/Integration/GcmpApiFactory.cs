@@ -25,11 +25,13 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
     private readonly string? _bootstrapAdminFullName;
     private readonly string? _bootstrapAdminEmail;
     private readonly string? _bootstrapAdminPassword;
+    private readonly IReadOnlyDictionary<string, string>? _settings;
 
     public GcmpApiFactory() : this("Development") { }
 
     internal GcmpApiFactory(string environment, bool bootstrapAdminEnabled = false, string? bootstrapAdminUserName = null,
-        string? bootstrapAdminFullName = null, string? bootstrapAdminEmail = null, string? bootstrapAdminPassword = null)
+        string? bootstrapAdminFullName = null, string? bootstrapAdminEmail = null, string? bootstrapAdminPassword = null,
+        IReadOnlyDictionary<string, string>? settings = null)
     {
         _data = Path.Combine(Path.GetTempPath(), "gcmp-tests", _id);
         _environment = environment;
@@ -38,6 +40,7 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
         _bootstrapAdminFullName = bootstrapAdminFullName;
         _bootstrapAdminEmail = bootstrapAdminEmail;
         _bootstrapAdminPassword = bootstrapAdminPassword;
+        _settings = settings;
     }
 
     private string Connection(string database)
@@ -72,6 +75,7 @@ public sealed class GcmpApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("RateLimitOverrides:LoginAttemptsPerMinute", "1000");
         builder.UseSetting("RateLimitOverrides:PublicSubmissionsPerHour", "1000");
         builder.UseSetting("RateLimitOverrides:TrackingRequestsPerMinute", "1000");
+        foreach (var (key, value) in _settings ?? new Dictionary<string, string>()) builder.UseSetting(key, value);
     }
 
     public HttpClient Client(string tenant, string? token = null, string language = "en")

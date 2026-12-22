@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.PostConfigure<PlatformOptions>(o => o.ConfigurationRoot = Path.GetFullPath(Path.Combine(contentRoot, o.ConfigurationRoot)));
         services.Configure<SeedOptions>(configuration.GetSection("Seed"));
         services.Configure<PlatformAdminBootstrapOptions>(configuration.GetSection("Bootstrap:PlatformAdmin"));
+        services.Configure<TenantAdminBootstrapOptions>(configuration.GetSection("Bootstrap:TenantAdmin"));
         services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
         services.Configure<StorageOptions>(configuration.GetSection("Storage"));
         services.PostConfigure<StorageOptions>(o => o.Root = Path.GetFullPath(Path.Combine(contentRoot, o.Root)));

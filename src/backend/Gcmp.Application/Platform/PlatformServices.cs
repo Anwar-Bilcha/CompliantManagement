@@ -41,6 +41,20 @@ public sealed class PlatformAdminBootstrapOptions
     public string? Password { get; set; }
 }
 
+/// <summary>
+/// One-time creation of the first administrator of a tenant whose package was imported from disk (production imports
+/// create no users). Used once from the host's secure settings, then removed.
+/// </summary>
+public sealed class TenantAdminBootstrapOptions
+{
+    public bool Enabled { get; set; }
+    public string? TenantId { get; set; }
+    public string? UserName { get; set; }
+    public string? FullName { get; set; }
+    public string? Email { get; set; }
+    public string? Password { get; set; }
+}
+
 public sealed record AdminSeed(string UserName, string FullName, string? Email, string Password, List<string> Roles, string? UnitCode);
 
 public sealed class SeedUserDef
@@ -112,7 +126,28 @@ public sealed class TenantProvisioningService(
         return tenant;
     }
 
-    private void AddUser(ITenantDbContext db, string userName, string fullName, string? email, string? phone, string? unit, string? language,
+    /// <summary>
+    /// Creates the first administrator of a tenant that has no users yet (a package imported in production starts
+    /// without users) and records it in the tenant's audit trail. Returns false, changing nothing, when the tenant
+    /// already has users.
+    /// </summary>
+    public async Task<bool> AddFirstAdministratorAsync(string tenantId, AdminSeed admin, string createdBy, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateScope(tenantId);
+        var db = scope.Services.GetRequiredService<ITenantDbContext>();
+        if (await db.Users.AnyAsync(ct)) return false;
+        var now = clock.UtcNow;
+        var user = AddUser(db, admin.UserName, admin.FullName, admin.Email, null, admin.UnitCode, null, admin.Roles, admin.Password, now);
+        db.AuditRecords.Add(new AuditRecord
+        {
+            OccurredAt = now, UserName = createdBy, Action = "user.created", EntityType = "User", EntityId = user.Id.ToString(),
+            Details = JsonSerializer.Serialize(new { user.UserName, roles = admin.Roles, bootstrap = true }, JsonDefaults.Options)
+        });
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    private User AddUser(ITenantDbContext db, string userName, string fullName, string? email, string? phone, string? unit, string? language,
         List<string> roles, string password, DateTimeOffset now)
     {
         var user = new User
@@ -122,6 +157,7 @@ public sealed class TenantProvisioningService(
         };
         user.Roles = roles.Distinct().Select(r => new UserRole { UserId = user.Id, RoleCode = r }).ToList();
         db.Users.Add(user);
+        return user;
     }
 
     /// <summary>
